@@ -1,0 +1,107 @@
+{
+ "source": "Malik et al. S3CDA conflict data, set pure",
+ "contradictions": [
+  {
+   "a": "pure-requirements:2",
+   "b": "pure-requirements:1",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:3",
+   "b": "pure-requirements:4",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:15",
+   "b": "pure-requirements:14",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:18",
+   "b": "pure-requirements:17",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:22",
+   "b": "pure-requirements:21",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:23",
+   "b": "pure-requirements:24",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:25",
+   "b": "pure-requirements:26",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:29",
+   "b": "pure-requirements:30",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:32",
+   "b": "pure-requirements:31",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:37",
+   "b": "pure-requirements:36",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:39",
+   "b": "pure-requirements:40",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:42",
+   "b": "pure-requirements:43",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:46",
+   "b": "pure-requirements:45",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:48",
+   "b": "pure-requirements:49",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:53",
+   "b": "pure-requirements:54",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:56",
+   "b": "pure-requirements:57",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:59",
+   "b": "pure-requirements:58",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:62",
+   "b": "pure-requirements:61",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:64",
+   "b": "pure-requirements:63",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "pure-requirements:66",
+   "b": "pure-requirements:65",
+   "type": "labelled_conflict"
+  }
+ ],
+ "traps": [],
+ "note": "0 conflict pair(s) with two identical sentences dropped"
+}

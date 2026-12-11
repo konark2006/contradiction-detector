@@ -1,0 +1,121 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs,enumitem,xcolor,hyperref,graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\hypersetup{colorlinks,urlcolor=blue!60!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+
+\title{\vspace{-1.5cm}Finding contradictions in requirements:\\ how I got to the demo version}
+\author{Konark \quad--\quad Constructor Student Labs, Topic 7}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+
+\section*{How it evolved}
+
+v1--v2: ``just ask a model''. Ask Kev-4B (a small model trained to judge claims) whether each pair
+contradicts, and send the unsure ones to Qwen. Worked great on our own synthetic test set (F1 0.94--0.97), but that
+set was too easy.
+
+v3: add filters and logic. Only check pairs about the same thing (MiniLM similarity / same component),
+let DeBERTa(found online on Hugging Face, trained to answer contradiction questions) clear obvious non-conflicts fast, have Qwen turn each sentence into a ``fact card'', and run
+Prolog rules on those facts.
+
+v4: ALICE decides. Big idea from Gärtner's PhD thesis (TU Berlin 2024, method ALICE): don't ask one
+vague ``contradiction?'' question; ask small ones (same thing? do the demands clash? is one a changed copy?)
+and combine them. Kev answers them as probabilities.
+
+v5: more rules + more questions. Added five Prolog rules and three extra questions. This was dropped: no gain,
+Kev answered the new questions badly.
+
+v6: two judges. Judge~1 = our ALICE score (Kev). Judge~2 = Gärtner's original ALICE decision
+tree(split each requirement into parts and walk through a fixed set of yes/no questions), run with Qwen. Both agree $\Rightarrow$ Confirmed
+
+v7 = v6 + text rules (the demo). Four precise rules that read the sentences directly:
+flipped comparison ($<$ vs $>$), ``only'' cutting a list, opposite conditions (``has plans'' vs ``has no
+plans'' $\rightarrow$ not a conflict) and exact duplicates ($\rightarrow$ not a conflict). This change was kept.
+
+\section*{Does each piece help? (UAV dataset)}
+\begin{tabular}{lc}
+\toprule
+Setup & F1 \\ \midrule
+Gärtner's ALICE as in the thesis, on all pairs & 0.14 \ (126 false alarms) \\
++ our pre-filters & 0.61 \\
++ near-duplicate pairs & 0.63 \\
+Our ALICE judge (v6) & 0.75 \\
++ text rules (v7) & 0.77 \\ \bottomrule
+\end{tabular}
+
+\section*{Final results (v7, F1)}
+\begin{tabular}{lcccccc}
+\toprule
+& UAV & WorldVista & PURE & Small & ETCS (unseen) & Library (unseen) \\ \midrule
+v6 & 0.75 & 0.85 & 0.84 & 0.94 & 0.29 & -- \\
+v7 (demo) & 0.77 & 0.88 & 0.87 & 0.94 & 0.40 & 0.71 \\ \bottomrule
+\end{tabular}
+
+ETCS looks bad, but: 29 of its ``false alarms'' were duplicate sentences (now filtered), and many others are
+``X shall'' vs ``X shall not'' -- real conflicts the answer key simply doesn't list.
+
+\section*{Things I tried that didn't work}
+\begin{itemize}
+\item Fine-tuning Kev, three times (via cloud GPU with  Modal). Each version beat the
+original on its own test split, but got worse on unseen files.
+Lesson: the datasets don't agree on what a contradiction is and more training can't fix a disagreement in the labels.
+\item Qwen instead of Kev as Judge~1: worse, so it was dropped.
+\item Kev-9B on Modal: crashed on startup. Skipped for now.
+\end{itemize}
+
+\section*{The demo pipeline (v7)}
+\begin{enumerate}
+\item Split documents into requirements; keep pairs about the same thing.
+\item DeBERTa clears obvious non-conflicts; Qwen writes a fact card per sentence.
+\item Kev screens the rest; Prolog checks the fact cards.
+\item Judge 1: our ALICE questions (Kev). Text rules run on the same pairs.
+\item Judge 2: Gärtner's original ALICE tree (Qwen).
+\item Report: Confirmed / Likely / worth a look, each with the reason.
+\end{enumerate}
+Everything is free and runs on a 16\,GB MacBook, one model at a time, through a small
+web app.
+
+\section*{What I would like to go forward with and test out}
+I read about a standard idea from logic: two requirements contradict exactly when no situation can satisfy
+both of them. I would like to implement that. When a pair is flagged but no rule says why it's a
+contradiction, I'd ask the model a single question: ``Can you describe one situation where both requirements
+hold?'' If it can, it's not a contradiction. But only on the unexplained pairs, because that's where false alarms
+usually come from, and our runs have a lot of them.
+
+\newpage
+\section*{The prototype}
+A local web app: upload requirement documents, pick a mode, and follow the pipeline step by step. Below: a run on
+the unseen Library file (118 requirements, Thorough mode). It found 18 of the 20 hand-labelled conflicts in about
+18 minutes.
+
+\begin{center}
+\includegraphics[width=0.48\textwidth]{figures/app_1_start.png}\hfill
+\includegraphics[width=0.48\textwidth]{figures/app_2_started.png}\\[2pt]
+{\small (a) Start page \hfill (b) Library uploaded, run started}\\[10pt]
+\includegraphics[width=0.48\textwidth]{figures/app_3_facts.png}\hfill
+\includegraphics[width=0.48\textwidth]{figures/app_4_kev.png}\\[2pt]
+{\small (c) Step 3: Qwen writes fact cards \hfill (d) Step 5: Kev checks the unclear pairs}
+\end{center}
+
+\newpage
+\subsection*{The result}
+The finished report lists 31 contradictions (24 confirmed by both judges) and 7 more worth a look. The app doesn't
+know the answer key; comparing afterwards, 18 of the 20 hand-labelled conflicts are among these 31. Most of the other
+13 aren't in the key, and several of them look like real conflicts the key missed (e.g.\ ``accessible through
+Internet Explorer'' vs ``accessible through a mobile application only'').
+
+\begin{center}
+\includegraphics[height=0.43\textheight]{figures/app_5_report.png}\\[2pt]
+{\small (e) Report overview and the first findings: a Confirmed pair with Gärtner's tree verdict, and one also found by a Prolog rule}\\[12pt]
+\includegraphics[height=0.33\textheight]{figures/app_6_details.png}\\[2pt]
+{\small (f) ``Show details'': the ALICE scores behind a finding (same thing 96\%, demands clash 100\%) and its type}
+\end{center}
+
+\end{document}

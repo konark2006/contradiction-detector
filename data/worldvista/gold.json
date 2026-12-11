@@ -1,0 +1,110 @@
+{
+ "contradictions": [
+  {
+   "a": "worldvista-half-requirements:1",
+   "b": "worldvista-half-requirements:2",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:3",
+   "b": "worldvista-half-requirements:4",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:7",
+   "b": "worldvista-half-requirements:8",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:9",
+   "b": "worldvista-half-requirements:10",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:16",
+   "b": "worldvista-half-requirements:18",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:19",
+   "b": "worldvista-half-requirements:20",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:21",
+   "b": "worldvista-half-requirements:22",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:23",
+   "b": "worldvista-half-requirements:24",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:26",
+   "b": "worldvista-half-requirements:27",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:28",
+   "b": "worldvista-half-requirements:29",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:30",
+   "b": "worldvista-half-requirements:31",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:41",
+   "b": "worldvista-half-requirements:42",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:45",
+   "b": "worldvista-half-requirements:46",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:48",
+   "b": "worldvista-half-requirements:49",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:52",
+   "b": "worldvista-half-requirements:53",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:55",
+   "b": "worldvista-half-requirements:56",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:59",
+   "b": "worldvista-half-requirements:60",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:64",
+   "b": "worldvista-half-requirements:65",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:67",
+   "b": "worldvista-half-requirements:70",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:68",
+   "b": "worldvista-half-requirements:69",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "worldvista-half-requirements:74",
+   "b": "worldvista-half-requirements:75",
+   "type": "labelled_conflict"
+  }
+ ],
+ "traps": []
+}

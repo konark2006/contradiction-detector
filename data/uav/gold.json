@@ -1,0 +1,92 @@
+{
+ "source": "Malik et al. S3CDA conflict data, set uav",
+ "contradictions": [
+  {
+   "a": "uav-requirements:1",
+   "b": "uav-requirements:2",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:9",
+   "b": "uav-requirements:8",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:15",
+   "b": "uav-requirements:16",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:19",
+   "b": "uav-requirements:18",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:24",
+   "b": "uav-requirements:25",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:28",
+   "b": "uav-requirements:27",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:34",
+   "b": "uav-requirements:33",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:44",
+   "b": "uav-requirements:45",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:50",
+   "b": "uav-requirements:51",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:59",
+   "b": "uav-requirements:60",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:62",
+   "b": "uav-requirements:63",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:78",
+   "b": "uav-requirements:77",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:86",
+   "b": "uav-requirements:85",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:87",
+   "b": "uav-requirements:88",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:98",
+   "b": "uav-requirements:99",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:110",
+   "b": "uav-requirements:111",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "uav-requirements:114",
+   "b": "uav-requirements:115",
+   "type": "labelled_conflict"
+  }
+ ],
+ "traps": [],
+ "note": "1 conflict pair(s) with two identical sentences dropped"
+}

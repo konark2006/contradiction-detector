@@ -1,0 +1,106 @@
+{
+ "source": "RE'24 NLI dataset (Fazelnia et al.), Zenodo 11000349, CC-BY-4.0, task 3",
+ "contradictions": [
+  {
+   "a": "library-requirements:3",
+   "b": "library-requirements:56",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:3",
+   "b": "library-requirements:46",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:6",
+   "b": "library-requirements:56",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:6",
+   "b": "library-requirements:46",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:7",
+   "b": "library-requirements:44",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:7",
+   "b": "library-requirements:45",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:8",
+   "b": "library-requirements:61",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:19",
+   "b": "library-requirements:79",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:19",
+   "b": "library-requirements:106",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:31",
+   "b": "library-requirements:118",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:32",
+   "b": "library-requirements:65",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:46",
+   "b": "library-requirements:56",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:2",
+   "b": "library-requirements:52",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:81",
+   "b": "library-requirements:118",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:85",
+   "b": "library-requirements:65",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:93",
+   "b": "library-requirements:61",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:103",
+   "b": "library-requirements:61",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:106",
+   "b": "library-requirements:79",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:106",
+   "b": "library-requirements:114",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "library-requirements:79",
+   "b": "library-requirements:114",
+   "type": "labelled_conflict"
+  }
+ ],
+ "traps": []
+}

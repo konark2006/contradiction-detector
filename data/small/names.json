@@ -1,0 +1,46 @@
+{
+ "services": {
+  "payment_service": [
+   "Payment Service"
+  ],
+  "delivery_service": [
+   "Delivery Service"
+  ],
+  "marketing_service": [
+   "Marketing Service"
+  ],
+  "notification_service": [
+   "Notification Service"
+  ],
+  "order_service": [
+   "Order Service"
+  ],
+  "restaurant_service": [
+   "Restaurant Service"
+  ]
+ },
+ "data": {
+  "card_number": [
+   "full card numbers",
+   "full card number",
+   "card numbers",
+   "card number",
+   "card"
+  ],
+  "customer_address": [
+   "customer addresses",
+   "customer address"
+  ],
+  "phone_number": [
+   "customer phone numbers",
+   "customer phone number",
+   "phone numbers"
+  ],
+  "order_history": [
+   "order history"
+  ],
+  "menu": [
+   "menu data"
+  ]
+ }
+}

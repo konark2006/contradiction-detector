@@ -1,0 +1,72 @@
+{
+ "contradictions": [
+  {
+   "a": "security:1",
+   "b": "payments:1",
+   "type": "forbidden_action"
+  },
+  {
+   "a": "security:2",
+   "b": "marketing:1",
+   "type": "exclusivity"
+  },
+  {
+   "a": "marketing:2",
+   "b": "marketing:3",
+   "type": "prohibition"
+  },
+  {
+   "a": "security:3",
+   "b": "notifications:1",
+   "type": "encryption"
+  },
+  {
+   "a": "notifications:2",
+   "b": "notifications:3",
+   "type": "numeric_retry"
+  },
+  {
+   "a": "performance:1",
+   "b": "performance:2",
+   "type": "numeric_latency"
+  },
+  {
+   "a": "data-retention:1",
+   "b": "data-retention:3",
+   "type": "retention"
+  },
+  {
+   "a": "payments:1",
+   "b": "payments:3",
+   "type": "partial_storage",
+   "note": "added after the first run: Kev and Qwen flagged it, and it is a real contradiction my original key missed"
+  }
+ ],
+ "traps": [
+  {
+   "a": "security:1",
+   "b": "payments:3",
+   "type": "partial_storage"
+  },
+  {
+   "a": "payments:2",
+   "b": "performance:1",
+   "type": "stricter_latency"
+  },
+  {
+   "a": "data-retention:1",
+   "b": "data-retention:2",
+   "type": "retention_compatible"
+  },
+  {
+   "a": "security:2",
+   "b": "delivery:1",
+   "type": "exclusivity_allowed"
+  },
+  {
+   "a": "data-retention:2",
+   "b": "data-retention:3",
+   "type": "retention_compatible"
+  }
+ ]
+}

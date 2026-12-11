@@ -1,0 +1,116 @@
+{
+ "source": "RE'24 NLI dataset (Fazelnia et al.), Zenodo 11000349, CC-BY-4.0, task 3",
+ "contradictions": [
+  {
+   "a": "etcs-requirements:13",
+   "b": "etcs-requirements:3",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:17",
+   "b": "etcs-requirements:9",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:23",
+   "b": "etcs-requirements:44",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:23",
+   "b": "etcs-requirements:45",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:24",
+   "b": "etcs-requirements:53",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:29",
+   "b": "etcs-requirements:72",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:30",
+   "b": "etcs-requirements:72",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:32",
+   "b": "etcs-requirements:53",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:45",
+   "b": "etcs-requirements:44",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:50",
+   "b": "etcs-requirements:38",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:45",
+   "b": "etcs-requirements:22",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:62",
+   "b": "etcs-requirements:6",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:67",
+   "b": "etcs-requirements:52",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:69",
+   "b": "etcs-requirements:17",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:69",
+   "b": "etcs-requirements:9",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:72",
+   "b": "etcs-requirements:23",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:72",
+   "b": "etcs-requirements:44",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:72",
+   "b": "etcs-requirements:45",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:74",
+   "b": "etcs-requirements:43",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:74",
+   "b": "etcs-requirements:38",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:11",
+   "b": "etcs-requirements:6",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "etcs-requirements:11",
+   "b": "etcs-requirements:12",
+   "type": "labelled_conflict"
+  }
+ ],
+ "traps": []
+}

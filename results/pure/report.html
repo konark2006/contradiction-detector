@@ -1,0 +1,215 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Contradiction report: pure</title>
+<style>
+body{font:15px/1.5 -apple-system,system-ui,Segoe UI,sans-serif;max-width:860px;margin:32px auto;padding:0 16px;color:#1d1d1f;background:#fff}
+h1{font-size:24px;margin-bottom:4px} .meta{color:#666;margin-top:0}
+.warn{background:#fff6e6;border:1px solid #e8c58a;color:#7a5200;border-radius:8px;padding:8px 12px;font-size:14px}
+.card{border:1px solid #ddd;border-radius:10px;padding:14px 18px;margin:14px 0;break-inside:avoid}
+.card h2{font-size:16px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid #c0392b;background:#fbf4f3}
+cite{display:block;font-style:normal;font-size:13px;color:#555;margin-top:2px}
+.who{font-size:13px;color:#555;margin:6px 0 0}
+.badge{font-size:12px;padding:1px 8px;border-radius:10px;background:#e7f7ef;color:#16865b;white-space:nowrap}
+.badge.likely{background:#fff6e6;color:#7a5200} .badge.possible{background:#eee;color:#555}
+h2.maybe{font-size:17px;margin-top:28px;color:#555}
+</style></head><body>
+<h1>Contradiction report: pure</h1><p class="meta">67 requirements from 1 documents. 1329 candidate pairs: Kev and DeBERTa screened them, Prolog checked the extracted facts, and the 65 pairs any branch suggested (plus near-identical sentences) went through ALICE&#x27;s questions. Generated 2026-12-11 11:20.</p>
+
+<section class="card">
+  <h2>1. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge confirmed">✓ Confirmed · ALICE</span></h2>
+  <blockquote>“If the operational history report is selected, the THEMAS system shall select all the events from the event database, sort the events by date and time, and create the ASCII report file.”<cite>pure-requirements.md, line 64 (pure-requirements:63)</cite></blockquote>
+  <blockquote>“If the operational history report is selected, the THEMAS system shall select a few events from the event database, sort the events by date and time, and create the ASCII report file.”<cite>pure-requirements.md, line 65 (pure-requirements:64)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 88%: same thing 91%, demands clash 97%, one is a changed copy of the other 58%. Type: contrary (different demands for the same thing); same situation. Also found by: Prolog. Prolog: different_spec [qualifiers,[all,from_event_database],[ascii]]; exclusive_values [all,none] Gärtner&#x27;s original ALICE tree (Qwen): contradiction, idem contrary.</p>
+</section>
+<section class="card">
+  <h2>2. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge confirmed">✓ Confirmed · ALICE</span></h2>
+  <blockquote>“If the system detects an invalid temperature, Generate_Alarm_Data shall output a continuous series of alternating 500 Hz and 700 Hz beeps on the supervisor’s computer.”<cite>pure-requirements.md, line 51 (pure-requirements:50)</cite></blockquote>
+  <blockquote>“If the system detects a temperature limit has been exceeded, Generate_Alarm_Data shall output a continuous series of alternating 1000 Hz and 1500 Hz beeps on the supervisor’s computer.”<cite>pure-requirements.md, line 53 (pure-requirements:52)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 83%: same thing 95%, demands clash 87%. Type: contrary (different demands for the same thing); different situations that can co-occur. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): contradiction, alius contrary.</p>
+</section>
+<section class="card">
+  <h2>3. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge confirmed">✓ Confirmed · ALICE</span></h2>
+  <blockquote>“The THEMAS system shall record each event by a description and the current system time for that event.”<cite>pure-requirements.md, line 57 (pure-requirements:56)</cite></blockquote>
+  <blockquote>“The THEMAS system should record each event by a description for that event.”<cite>pure-requirements.md, line 58 (pure-requirements:57)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 68%: same thing 88%, demands clash 77%, one is a changed copy of the other 55%. Type: subaltern (one is a narrower version of the other); always applies. Also found by: Prolog. Prolog: different_spec [qualifiers,[current_system_time],[by_description]]; exclusive_values [all,none]; exclusive_values [none,all] Gärtner&#x27;s original ALICE tree (Qwen): contradiction, simplex contrary.</p>
+</section>
+<section class="card">
+  <h2>4. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge confirmed">✓ Confirmed · ALICE</span></h2>
+  <blockquote>“In order to provide an indication of the status of the heating or cooling unit back to the requesting thermostat, Generate_H/C_Signal shall output the status information of the heating or cooling unit.”<cite>pure-requirements.md, line 43 (pure-requirements:42)</cite></blockquote>
+  <blockquote>“In order to provide an indication of the status of the heating or cooling unit back to the requesting thermostat, Generate_H/C_Signal should output the status information of the heating unit.”<cite>pure-requirements.md, line 44 (pure-requirements:43)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 66%: same thing 81%, demands clash 82%, one is a changed copy of the other 76%. Type: subaltern (one is a narrower version of the other); always applies. Also found by: Prolog. Prolog: different_spec [qualifiers,[heating_or_cooling_unit],[heating_unit]] Gärtner&#x27;s original ALICE tree (Qwen): contradiction, simplex contrary.</p>
+</section>
+<section class="card">
+  <h2>5. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge confirmed">✓ Confirmed · ALICE</span></h2>
+  <blockquote>“The supervisor’s interface to the THEMAS system shall provide a mechanism to select between an operational history report or a statistical summary report.”<cite>pure-requirements.md, line 62 (pure-requirements:61)</cite></blockquote>
+  <blockquote>“The supervisor’s interface to the THEMAS system shall provide a mechanism to select between an operational history report or a dynamic summary report.”<cite>pure-requirements.md, line 63 (pure-requirements:62)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 65%: same thing 84%, demands clash 77%, one is a changed copy of the other 67%. Type: contrary (different demands for the same thing); always applies. Also found by: Prolog. Prolog: different_spec [qualifiers,[to_select_between_operational_history_report_or_statistical_summary_report],[to_select_between_operational_history_report_or_dynamic_summary_report]] Gärtner&#x27;s original ALICE tree (Qwen): contradiction, simplex contrary.</p>
+</section>
+<section class="card">
+  <h2>6. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge confirmed">✓ Confirmed · ALICE</span></h2>
+  <blockquote>“The themas system shall process two types of temperature data, the temperature setting and current temperature”<cite>pure-requirements.md, line 15 (pure-requirements:14)</cite></blockquote>
+  <blockquote>“The themas system shall only process current temperature”<cite>pure-requirements.md, line 16 (pure-requirements:15)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 62%: same thing 63%, demands clash 98%, one is a changed copy of the other 53%. Type: subaltern (one is a narrower version of the other); always applies. Also found by: Kev + DeBERTa. Gärtner&#x27;s original ALICE tree (Qwen): contradiction, simplex contrary.</p>
+</section>
+<section class="card">
+  <h2>7. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge confirmed">✓ Confirmed · ALICE</span></h2>
+  <blockquote>“The maximum number of concurrently running units shall be read from the initialization file and stored in the THEMAS system.”<cite>pure-requirements.md, line 2 (pure-requirements:1)</cite></blockquote>
+  <blockquote>“The maximum number of concurrently running units must be read from the initialization file and replicated in the THEMAS system.”<cite>pure-requirements.md, line 3 (pure-requirements:2)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 60%: same thing 88%, demands clash 43%, one is a changed copy of the other 68%. Type: subaltern (one is a narrower version of the other); always applies. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): contradiction, simplex contrary.</p>
+</section>
+<section class="card">
+  <h2>8. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge confirmed">✓ Confirmed · ALICE</span></h2>
+  <blockquote>“This system event shall consist of a description of the event type (a request denied event), a designation of the thermostat that made the request, and a designation of the heating or cooling unit that was not turned on.”<cite>pure-requirements.md, line 40 (pure-requirements:39)</cite></blockquote>
+  <blockquote>“This system event shall consist of a description of the event type (a request denied event), and a designation of the heating or cooling unit that was not turned on.”<cite>pure-requirements.md, line 41 (pure-requirements:40)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 51%: same thing 56%, demands clash 92%, one is a changed copy of the other 58%. Type: contrary (different demands for the same thing); always applies. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): contradiction, simplex contrary.</p>
+</section>
+<section class="card">
+  <h2>9. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge confirmed">✓ Confirmed · ALICE</span></h2>
+  <blockquote>“This process shall first determine a known state of all the heating and cooling units by issuing a request to turn off all the units”<cite>pure-requirements.md, line 4 (pure-requirements:3)</cite></blockquote>
+  <blockquote>“This process shall first determine a known state of all the heating and cooling units by issuing a request to turn off any unit”<cite>pure-requirements.md, line 5 (pure-requirements:4)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 48%: same thing 55%, demands clash 86%, one is a changed copy of the other 64%. Type: contrary (different demands for the same thing); always applies. Also found by: Prolog. Prolog: different_spec [manner,by_issuing_request_to_turn_off_all_unit,by_issuing_request_to_turn_off_any_unit] Gärtner&#x27;s original ALICE tree (Qwen): contradiction, simplex contrary.</p>
+</section>
+<section class="card">
+  <h2>10. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge confirmed">✓ Confirmed · ALICE</span></h2>
+  <blockquote>“This process shall first determine a known state of all the heating and cooling units by issuing a request to turn off all the units”<cite>pure-requirements.md, line 4 (pure-requirements:3)</cite></blockquote>
+  <blockquote>“When a request to turn off a heating or cooling unit is received, this process shall check the queue of waiting heating and cooling requests.”<cite>pure-requirements.md, line 35 (pure-requirements:34)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 40%: same thing 52%, demands clash 77%. Type: contrary (different demands for the same thing); different situations that can co-occur. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): contradiction, idem contrary.</p>
+</section>
+<section class="card">
+  <h2>11. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge confirmed">✓ Confirmed · ALICE</span></h2>
+  <blockquote>“If the statistical report is selected, the THEMAS system shall present the operator with a list of available months from which to make a selection.”<cite>pure-requirements.md, line 66 (pure-requirements:65)</cite></blockquote>
+  <blockquote>“If the statistical report is selected, the THEMAS system shall present the operator with a list of available dates from which to make a selection.”<cite>pure-requirements.md, line 67 (pure-requirements:66)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 40%: same thing 43%, demands clash 93%, one is a changed copy of the other 65%. Type: contrary (different demands for the same thing); same situation. Also found by: Prolog. Prolog: different_spec [qualifiers,[available_month],[available_date]] Gärtner&#x27;s original ALICE tree (Qwen): contradiction, idem contrary.</p>
+</section>
+<section class="card">
+  <h2>12. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge likely">Likely · ALICE</span></h2>
+  <blockquote>“The THEMAS system shall compare the reported temperature value to the temperature setting and detect when the temperature value exceeds the specified limits.”<cite>pure-requirements.md, line 22 (pure-requirements:21)</cite></blockquote>
+  <blockquote>“The THEMAS system must compare the reported temperature values to the temperature setting and detect when the temperature value exceeds the specified limits.”<cite>pure-requirements.md, line 23 (pure-requirements:22)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 78%: same thing 98%, demands clash 17%, one is a changed copy of the other 80%. Type: contrary (different demands for the same thing); same situation. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): no contradiction.</p>
+</section>
+<section class="card">
+  <h2>13. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge likely">Likely · ALICE</span></h2>
+  <blockquote>“If LO &lt; = T &lt; = UO, then this process shall output the temperature status.”<cite>pure-requirements.md, line 26 (pure-requirements:25)</cite></blockquote>
+  <blockquote>“If LO &lt; = T &lt; UO, then this process shall output the temperature status.”<cite>pure-requirements.md, line 27 (pure-requirements:26)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 66%: same thing 88%, demands clash 75%, one is a changed copy of the other 65%. Type: subaltern (one is a narrower version of the other); same situation. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): no contradiction.</p>
+</section>
+<section class="card">
+  <h2>14. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge likely">Likely · ALICE</span></h2>
+  <blockquote>“When a request to turn on or off a heating or cooling unit is made, Generate_H/C_Request shall generate the appropriate request to carry out that request.”<cite>pure-requirements.md, line 46 (pure-requirements:45)</cite></blockquote>
+  <blockquote>“When a request to turn off a heating or cooling unit is made, Generate_H/C_Request shall generate the appropriate request to carry out that request”<cite>pure-requirements.md, line 47 (pure-requirements:46)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 66%: same thing 81%, demands clash 76%, one is a changed copy of the other 81%. Type: subaltern (one is a narrower version of the other); same situation. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): no contradiction.</p>
+</section>
+<section class="card">
+  <h2>15. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge likely">Likely · ALICE</span></h2>
+  <blockquote>“Each time an alarm is requested, an alarm event shall be recorded.”<cite>pure-requirements.md, line 54 (pure-requirements:53)</cite></blockquote>
+  <blockquote>“If an alarm is requested for the first time, an alarm event shall be recorded.”<cite>pure-requirements.md, line 55 (pure-requirements:54)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 65%: same thing 88%, demands clash 74%. Type: subaltern (one is a narrower version of the other); same situation. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): no contradiction.</p>
+</section>
+<section class="card">
+  <h2>16. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge likely">Likely · ALICE</span></h2>
+  <blockquote>“The supervisor’s interface shall display the available thermostats and the individual current temperature settings.”<cite>pure-requirements.md, line 59 (pure-requirements:58)</cite></blockquote>
+  <blockquote>“The supervisor’s interface must display the thermostats and the individual temperature settings.”<cite>pure-requirements.md, line 60 (pure-requirements:59)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 61%: same thing 91%, demands clash 54%, one is a changed copy of the other 66%. Type: subaltern (one is a narrower version of the other); always applies. Also found by: Prolog. Prolog: different_spec [qualifiers,[available,current_temperature_setting],[individual_temperature_setting]] Gärtner&#x27;s original ALICE tree (Qwen): no contradiction.</p>
+</section>
+<section class="card">
+  <h2>17. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge likely">Likely · ALICE</span></h2>
+  <blockquote>“If that thermostat still needs a heating or cooling unit turned on, this process shall submit a request to turn that unit on.”<cite>pure-requirements.md, line 37 (pure-requirements:36)</cite></blockquote>
+  <blockquote>“If that thermostat requires no more heating or cooling unit turned on, this process shall submit a request to turn that unit on.”<cite>pure-requirements.md, line 38 (pure-requirements:37)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 54%: same thing 65%, demands clash 83%. Type: contrary (different demands for the same thing); different situations that can co-occur. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): no contradiction.</p>
+</section>
+<section class="card">
+  <h2>18. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge likely">Likely · ALICE</span></h2>
+  <blockquote>“If the current temperature value is strictly less than the lower value of the valid temperature range or if the received temperature value is strictly greater than the upper value of the valid temperature range, then the THEMAS system shall identify the current temperature value as an invalid temperature and shall output an invalid temperature status.; Otherwise, the THEMAS system shall output a valid temperature status.”<cite>pure-requirements.md, line 18 (pure-requirements:17)</cite></blockquote>
+  <blockquote>“If the current temperature value is less than the lower value of the valid temperature range or if the received temperature value is strictly greater than the upper value of the valid temperature range, then the THEMAS system shall identify the current temperature value as an invalid temperature and shall output an invalid temperature status.; Otherwise, the THEMAS system shall output a valid temperature status.”<cite>pure-requirements.md, line 19 (pure-requirements:18)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 50%: same thing 87%, demands clash 57%, one is a changed copy of the other 52%. Type: subaltern (one is a narrower version of the other); same situation. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): no contradiction.</p>
+</section>
+<section class="card">
+  <h2>19. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge likely">Likely · ALICE</span></h2>
+  <blockquote>“If T &lt; LO or UO &lt; T then the THEMAS system shall recognize this condition as the temperature limit has been exceeded.”<cite>pure-requirements.md, line 24 (pure-requirements:23)</cite></blockquote>
+  <blockquote>“If T &gt; LO or UO &lt; T then the THEMAS system shall recognize this condition as the temperature limit has been exceeded.”<cite>pure-requirements.md, line 25 (pure-requirements:24)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 34%: same thing 40%, demands clash 84%, one is a changed copy of the other 52%. Type: contrary (different demands for the same thing); different situations that can co-occur. Found as a variant (near-identical sentences); no other branch flagged it. Logic rule operator_flip: LT vs GT. Gärtner&#x27;s original ALICE tree (Qwen): no contradiction.</p>
+</section>
+<h2 class='maybe'>Worth a look (not counted: ALICE was unsure)</h2>
+<section class="card">
+  <h2>20. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge possible">Worth a look · ALICE</span></h2>
+  <blockquote>“When a request to turn off a heating or cooling unit is received, this process shall check the queue of waiting heating and cooling requests.”<cite>pure-requirements.md, line 35 (pure-requirements:34)</cite></blockquote>
+  <blockquote>“This process shall first determine a known state of all the heating and cooling units by issuing a request to turn off any unit”<cite>pure-requirements.md, line 5 (pure-requirements:4)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 36%: same thing 49%, demands clash 73%. Type: contrary (different demands for the same thing); different situations that can co-occur. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): contradiction, idem contrary.</p>
+</section>
+<section class="card">
+  <h2>21. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge possible">Worth a look · ALICE</span></h2>
+  <blockquote>“The themas system shall only process current temperature”<cite>pure-requirements.md, line 16 (pure-requirements:15)</cite></blockquote>
+  <blockquote>“If the temperature setting value is strictly less than the lower value of the valid temperature range or if the temperature setting value is strictly greater than the upper value of the valid temperature range, then the THEMAS system shall identify the temperature setting as an invalid temperature and shall output an invalid temperature status.Otherwise, the THEMAS system shall realize the value for that thermostat’s temperature setting.”<cite>pure-requirements.md, line 21 (pure-requirements:20)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 35%: same thing 51%, demands clash 68%. Type: contrary (different demands for the same thing); same situation. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): contradiction, idem contrary.</p>
+</section>
+<section class="card">
+  <h2>22. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge possible">Worth a look · ALICE</span></h2>
+  <blockquote>“The system shall read the intialization file and the definitions shall be derived from the initialization data in the file.”<cite>pure-requirements.md, line 6 (pure-requirements:5)</cite></blockquote>
+  <blockquote>“Establish_Valid_Temperature_Range shall read the initialization file and establish the valid temperature range from the data in it.”<cite>pure-requirements.md, line 10 (pure-requirements:9)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 34%: same thing 57%, demands clash 61%. Type: subaltern (one is a narrower version of the other); always applies. Also found by: Prolog. Prolog: different_spec [qualifiers,[initialization],[]] Gärtner&#x27;s original ALICE tree (Qwen): no contradiction.</p>
+</section>
+<section class="card">
+  <h2>23. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge possible">Worth a look · ALICE</span></h2>
+  <blockquote>“If the settings reflect a need for a heating or cooling unit to be turned on, the process shall issue a request to turn on the appropriate unit.”<cite>pure-requirements.md, line 14 (pure-requirements:13)</cite></blockquote>
+  <blockquote>“If the queue is not empty, this process shall remove one request from the LIFO queue and check the current state of the thermostat for which the queued request was made.”<cite>pure-requirements.md, line 36 (pure-requirements:35)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 25%: same thing 37%, demands clash 67%. Type: contrary (different demands for the same thing); different situations that can co-occur. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): contradiction, alius contrary.</p>
+</section>
+<section class="card">
+  <h2>24. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge possible">Worth a look · ALICE</span></h2>
+  <blockquote>“This process shall first determine a known state of all the heating and cooling units by issuing a request to turn off all the units”<cite>pure-requirements.md, line 4 (pure-requirements:3)</cite></blockquote>
+  <blockquote>“If the maximum number of heating or cooling units is not running, this process will generate a request to turn on the requested unit.”<cite>pure-requirements.md, line 34 (pure-requirements:33)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 24%: same thing 34%, demands clash 70%. Type: contrary (different demands for the same thing); different situations that can co-occur. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): contradiction, idem contrary.</p>
+</section>
+<section class="card">
+  <h2>25. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge possible">Worth a look · ALICE</span></h2>
+  <blockquote>“When a request to turn off a heating or cooling unit is received, this process shall check the queue of waiting heating and cooling requests.”<cite>pure-requirements.md, line 35 (pure-requirements:34)</cite></blockquote>
+  <blockquote>“If that thermostat still needs a heating or cooling unit turned on, this process shall submit a request to turn that unit on.”<cite>pure-requirements.md, line 37 (pure-requirements:36)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 23%: same thing 32%, demands clash 73%. Type: contrary (different demands for the same thing); different situations that can co-occur. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): contradiction, alius contrary.</p>
+</section>
+<section class="card">
+  <h2>26. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge possible">Worth a look · ALICE</span></h2>
+  <blockquote>“If the current temperature value is less than the lower value of the valid temperature range or if the received temperature value is strictly greater than the upper value of the valid temperature range, then the THEMAS system shall identify the current temperature value as an invalid temperature and shall output an invalid temperature status.; Otherwise, the THEMAS system shall output a valid temperature status.”<cite>pure-requirements.md, line 19 (pure-requirements:18)</cite></blockquote>
+  <blockquote>“If the temperature setting value is strictly less than the lower value of the valid temperature range or if the temperature setting value is strictly greater than the upper value of the valid temperature range, then the THEMAS system shall identify the temperature setting as an invalid temperature and shall output an invalid temperature status.Otherwise, the THEMAS system shall realize the value for that thermostat’s temperature setting.”<cite>pure-requirements.md, line 21 (pure-requirements:20)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 22%: same thing 38%, demands clash 58%, one is a changed copy of the other 51%. Type: contrary (different demands for the same thing); same situation. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): contradiction, alius contrary.</p>
+</section>
+<section class="card">
+  <h2>27. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge possible">Worth a look · ALICE</span></h2>
+  <blockquote>“If the maximum number of heating or cooling units is not running, this process will generate a request to turn on the requested unit.”<cite>pure-requirements.md, line 34 (pure-requirements:33)</cite></blockquote>
+  <blockquote>“This process shall first determine a known state of all the heating and cooling units by issuing a request to turn off any unit”<cite>pure-requirements.md, line 5 (pure-requirements:4)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 21%: same thing 32%, demands clash 67%. Type: contrary (different demands for the same thing); different situations that can co-occur. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): contradiction, idem contrary.</p>
+</section>
+<section class="card">
+  <h2>28. <span class="docs">pure-requirements.md ↔ pure-requirements.md</span>
+      <span class="badge possible">Worth a look · ALICE</span></h2>
+  <blockquote>“If the current temperature value is strictly less than the lower value of the valid temperature range or if the received temperature value is strictly greater than the upper value of the valid temperature range, then the THEMAS system shall identify the current temperature value as an invalid temperature and shall output an invalid temperature status.; Otherwise, the THEMAS system shall output a valid temperature status.”<cite>pure-requirements.md, line 18 (pure-requirements:17)</cite></blockquote>
+  <blockquote>“If the temperature setting value is strictly less than the lower value of the valid temperature range or if the temperature setting value is strictly greater than the upper value of the valid temperature range, then the THEMAS system shall identify the temperature setting as an invalid temperature and shall output an invalid temperature status.Otherwise, the THEMAS system shall realize the value for that thermostat’s temperature setting.”<cite>pure-requirements.md, line 21 (pure-requirements:20)</cite></blockquote>
+  <p class="who">Decided by: ALICE (Kev) 20%: same thing 35%, demands clash 57%, one is a changed copy of the other 52%. Type: contrary (different demands for the same thing); same situation. Found as a variant (near-identical sentences); no other branch flagged it. Gärtner&#x27;s original ALICE tree (Qwen): contradiction, alius contrary.</p>
+</section>
+</body></html>

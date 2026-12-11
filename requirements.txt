@@ -1,0 +1,11 @@
+# Python 3.11+ on an Apple Silicon Mac (MLX runs Qwen). Versions are the ones the results were made with.
+torch==2.8.0
+transformers==5.17.0
+sentencepiece==0.2.2
+protobuf==6.33.6
+mlx==0.32.2
+mlx-lm==0.31.3
+httpx==0.28.1
+fastapi==0.141.1
+uvicorn==0.53.0
+pydantic==2.13.5

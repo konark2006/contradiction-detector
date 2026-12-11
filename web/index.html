@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8f9fc">
+<title>Contradiction Finder</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg:#f7f8fc;
+  --surface:#fff;
+  --surface2:#f1f3f9;
+  --text:#192033;
+  --muted:#737d91;
+  --border:#e5e8f0;
+  --accent:#6757e8;
+  --accent2:#8b7cf6;
+  --accent-bg:#efedff;
+  --green:#16865b;
+  --green-bg:#e7f7ef;
+  --red:#d94b55;
+  --red-bg:#fff0f0;
+  --amber:#b77a20;
+  --amber-bg:#fff6e6;
+  --shadow:0 12px 35px rgba(30,40,80,.055);
+  --radius:16px;
+}
+@media(prefers-color-scheme:dark) {
+ :root {
+  --bg:#10131d;--surface:#191e2b;--surface2:#222838;
+  --text:#edf0fa;--muted:#9ba5ba;--border:#30384a;
+  --accent:#a397ff;--accent2:#8d7bfa;--accent-bg:#302c50;
+  --green:#61d6a0;--green-bg:#17392f;
+  --red:#ff858b;--red-bg:#43272d;
+  --amber:#f0c16f;--amber-bg:#3e3423;
+  --shadow:0 12px 35px rgba(0,0,0,.2);
+ }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ font-size:14px;line-height:1.55;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,.dropzone:focus-visible{
+ outline:3px solid var(--accent2);outline-offset:3px
+}
+.container{width:min(1040px,calc(100% - 40px));margin:auto}
+header{
+ height:70px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;background:var(--surface);
+}
+.nav{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:16px;letter-spacing:-.4px}
+.logo{
+ width:35px;height:35px;border-radius:11px;background:var(--accent);
+ display:grid;place-items:center;color:white;font-size:19px;
+}
+.local{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;background:var(--green);border-radius:50%}
+.kev-box{display:flex;align-items:center;gap:9px}
+.kev-dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.kev-dot.ready{background:var(--green)}
+.kev-dot.loading{background:var(--amber);animation:pulse 1s ease-in-out infinite}
+.kev-dot.error{background:var(--red)}
+@keyframes pulse{50%{opacity:.3}}
+.kev-text{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kev-btn{padding:6px 11px;font-size:11px}
+.hero{padding:65px 0 38px;text-align:center}
+.eyebrow{
+ display:inline-flex;align-items:center;gap:7px;
+ background:var(--accent-bg);color:var(--accent);
+ border-radius:30px;padding:6px 12px;font-size:11px;font-weight:750;
+ letter-spacing:.6px;text-transform:uppercase;
+}
+h1{
+ font-size:clamp(34px,6vw,53px);letter-spacing:-2.3px;
+ line-height:1.1;margin:20px 0 14px;font-weight:800;
+}
+.gradient{color:var(--accent)}
+.hero p{max-width:620px;margin:0 auto;color:var(--muted);font-size:15px;line-height:1.8}
+.pipeline{
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ margin:26px auto 0;flex-wrap:wrap;
+}
+.pipeline-item{
+ display:flex;align-items:center;gap:8px;
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:10px;padding:9px 13px;font-size:12px;font-weight:650;
+}
+.pipeline-icon{color:var(--accent);font-size:17px}
+.pipeline-arrow{color:var(--muted)}
+main{padding-bottom:80px}
+.panel{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--radius);box-shadow:var(--shadow);
+ padding:25px;margin-bottom:19px;
+}
+.section-heading{display:flex;align-items:center;gap:12px;margin-bottom:7px}
+.section-number{
+ width:29px;height:29px;border-radius:9px;background:var(--accent-bg);
+ color:var(--accent);display:grid;place-items:center;font-weight:750;font-size:12px;
+}
+h2{font-size:17px;letter-spacing:-.4px;margin:0;font-weight:750}
+.subheading{color:var(--muted);font-size:12px;margin:0 0 21px 41px}
+.dropzone{
+ border:1.5px dashed var(--border);border-radius:13px;
+ background:var(--bg);padding:36px 15px;text-align:center;
+ transition:.2s;cursor:pointer;
+}
+.dropzone:hover,.dropzone.dragover{border-color:var(--accent);background:var(--accent-bg)}
+.upload-icon{
+ width:47px;height:47px;border-radius:14px;background:var(--accent-bg);
+ color:var(--accent);display:grid;place-items:center;margin:0 auto 13px;font-size:22px;
+}
+.dropzone strong{display:block;font-size:14px;margin-bottom:5px}
+.dropzone p{color:var(--muted);font-size:12px;margin:0}
+.dropzone input{display:none}
+.actions{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ padding:10px 15px;border-radius:9px;border:1px solid var(--border);
+ background:var(--surface);color:var(--text);font-size:12px;font-weight:700;
+ transition:.2s;text-decoration:none;
+}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.primary{background:var(--accent);color:white;border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.file-list{display:grid;gap:8px;margin-top:16px}
+.file-row{
+ display:flex;align-items:center;gap:12px;padding:11px 13px;
+ background:var(--bg);border:1px solid var(--border);border-radius:10px;
+ min-width:0;
+}
+.file-icon{font-size:18px;color:var(--accent)}
+.file-info{flex:1;min-width:0}
+.file-name{font-weight:650;font-size:12px;overflow-wrap:anywhere}
+.file-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.remove{
+ border:0;background:transparent;color:var(--muted);padding:7px;
+ border-radius:7px;font-size:16px;
+}
+.remove:hover{color:var(--red);background:var(--red-bg)}
+.upload-footer{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;margin-top:16px;flex-wrap:wrap;
+}
+.file-count{font-size:12px;color:var(--muted)}
+.mode-wrap{margin-top:25px}
+.mode-title{font-size:12px;font-weight:750;margin-bottom:10px}
+.mode-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode-option{
+ border:1.5px solid var(--border);background:var(--surface);
+ border-radius:12px;padding:15px;text-align:left;color:var(--text);
+ transition:.2s;
+}
+.mode-option.selected{border-color:var(--accent);background:var(--accent-bg)}
+.mode-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.mode-name{font-size:13px;font-weight:750}
+.mode-tag{font-size:10px;color:var(--accent);font-weight:750}
+.mode-description{font-size:11px;color:var(--muted);line-height:1.6}
+.mode-check{color:var(--accent);font-size:16px}
+.start-wrap{margin-top:20px}
+.start-btn{width:100%;padding:14px;font-size:13px}
+.hidden{display:none!important}
+#progress{animation:appear .35s ease}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.progress-top{display:flex;justify-content:space-between;gap:15px;align-items:center}
+.status-pill{
+ border-radius:30px;padding:5px 10px;background:var(--accent-bg);
+ color:var(--accent);font-size:10px;font-weight:750;
+}
+.elapsed{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stepper{display:grid;grid-template-columns:repeat(7,1fr);margin:29px 0 25px;position:relative}
+.stepper:before{
+ content:"";position:absolute;top:15px;left:8%;right:8%;
+ height:2px;background:var(--border);
+}
+.step{position:relative;text-align:center;z-index:1;min-width:0}
+.step-circle{
+ width:30px;height:30px;border-radius:50%;background:var(--surface2);
+ border:2px solid var(--border);margin:auto auto 9px;
+ display:grid;place-items:center;font-size:11px;font-weight:750;color:var(--muted);
+ transition:.3s;
+}
+.step.active .step-circle{background:var(--accent);border-color:var(--accent);color:white;box-shadow:0 0 0 5px var(--accent-bg)}
+.step.complete .step-circle{background:var(--green);border-color:var(--green);color:white}
+.step-label{font-size:10px;color:var(--muted);line-height:1.4;padding:0 3px}
+.step.active .step-label{color:var(--accent);font-weight:750}
+.live-box{
+ background:var(--bg);border:1px solid var(--border);border-radius:12px;
+ padding:17px;display:flex;gap:12px;align-items:flex-start;
+}
+.spinner{
+ width:19px;height:19px;flex-shrink:0;border:2px solid var(--border);
+ border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.live-text{font-size:12px;font-weight:600;line-height:1.7;overflow-wrap:anywhere}
+.live-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.queue{
+ display:inline-flex;align-items:center;gap:7px;margin-top:13px;
+ padding:7px 10px;background:var(--amber-bg);color:var(--amber);
+ border-radius:8px;font-size:11px;font-weight:700;
+}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.stat{
+ background:var(--bg);border:1px solid var(--border);
+ border-radius:12px;padding:17px;min-width:0;
+}
+.stat-label{font-size:11px;color:var(--muted);font-weight:600}
+.stat-value{font-size:27px;font-weight:800;letter-spacing:-1px;margin-top:5px}
+.stat-icon{font-size:16px;margin-bottom:9px}
+.results-toolbar{
+ display:flex;justify-content:space-between;gap:12px;align-items:center;
+ flex-wrap:wrap;margin:23px 0 15px;
+}
+.filters{display:flex;gap:5px;flex-wrap:wrap}
+.filter{
+ border:1px solid var(--border);background:var(--surface);color:var(--muted);
+ border-radius:8px;padding:8px 11px;font-size:11px;font-weight:650;
+}
+.filter.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.search{
+ padding:9px 12px;border:1px solid var(--border);border-radius:8px;
+ background:var(--surface);color:var(--text);font-size:12px;
+ width:min(230px,100%);
+}
+.contradiction-list{display:grid;gap:12px}
+.contra-card{
+ border:1px solid var(--border);border-radius:13px;overflow:hidden;
+ transition:.2s;background:var(--surface);
+}
+.contra-head{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:13px 15px;gap:10px;border-bottom:1px solid var(--border);
+}
+.contra-id{font-size:11px;font-weight:750;color:var(--muted)}
+.decision{
+ border-radius:6px;padding:5px 9px;font-size:10px;font-weight:750;
+}
+.decision.kev{background:var(--green-bg);color:var(--green)}
+.decision.llm{background:var(--accent-bg);color:var(--accent)}
+.decision.prolog{background:var(--amber-bg);color:var(--amber)}
+.status{border-radius:6px;padding:5px 9px;font-size:10px;font-weight:800;margin-right:6px}
+.status.confirmed{background:var(--green);color:#fff}
+.status.likely{background:var(--surface2);color:var(--muted)}
+.rule{margin-top:12px;font-size:11px;color:var(--muted);background:var(--bg);border:1px dashed var(--border);
+ border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
+.rule strong{color:var(--text)}
+.contra-body{padding:16px}
+.sentences{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sentence{
+ background:var(--bg);border:1px solid var(--border);
+ border-radius:10px;padding:14px;min-width:0;
+}
+.sentence-label{
+ font-size:10px;font-weight:800;color:var(--muted);
+ letter-spacing:.6px;text-transform:uppercase;margin-bottom:9px;
+}
+.sentence p{font-size:12px;line-height:1.75;margin:0;overflow-wrap:anywhere}
+.citation{margin-top:11px;font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.citation strong{color:var(--text)}
+.confidence{margin-top:17px}
+.confidence-head{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:7px}
+.bar{height:6px;border-radius:20px;background:var(--surface2);overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:20px;transition:width .6s}
+.expand-btn{
+ width:100%;border:0;background:transparent;border-top:1px solid var(--border);
+ color:var(--muted);font-size:11px;padding:11px;font-weight:650;
+}
+.expand-btn:hover{color:var(--accent);background:var(--bg)}
+.extra{padding:0 16px 15px;font-size:11px;color:var(--muted)}
+.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}
+.downloads{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.downloads .btn{flex:1;min-width:120px}
+.error-box{
+ border:1px solid var(--red);background:var(--red-bg);
+ padding:17px;border-radius:11px;color:var(--red);
+ font-size:12px;line-height:1.7;margin-top:16px;overflow-wrap:anywhere;
+}
+.success-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.success-tag{color:var(--green);background:var(--green-bg);padding:5px 10px;border-radius:20px;font-size:10px;font-weight:750}
+footer{padding:25px 0 35px;border-top:1px solid var(--border);color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:650px){
+ .container{width:calc(100% - 26px)}
+ .hero{padding:44px 0 29px}
+ .hero p{font-size:13px}
+ .panel{padding:17px}
+ .subheading{margin-left:0;margin-top:7px}
+ .mode-options{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr);gap:8px}
+ .stat{padding:13px}
+ .stat-value{font-size:23px}
+ .stepper{gap:2px}
+ .step-label{font-size:8px}
+ .step-circle{width:25px;height:25px;font-size:9px}
+ .stepper:before{top:12px}
+ .sentences{grid-template-columns:1fr}
+ .results-toolbar{align-items:stretch}
+ .search{width:100%}
+ .local{font-size:10px}
+ .pipeline{gap:6px}
+ .pipeline-item{padding:7px 9px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="container nav">
+  <div class="brand"><div class="logo">⚡</div> Contradiction Finder</div>
+  <div class="kev-box">
+   <span class="kev-dot" id="kevDot"></span>
+   <span class="kev-text" id="kevText" aria-live="polite">Kev: checking…</span>
+   <button class="btn kev-btn" id="kevBtn" disabled>Load Kev</button>
+  </div>
+ </div>
+</header>
+
+<section class="hero container">
+ <div class="eyebrow">✦ Requirements intelligence</div>
+ <h1>Find the conflicts.<br><span class="gradient">Before they find you.</span></h1>
+ <p>Upload your software requirements and let AI uncover contradictions before they become expensive bugs. Fast screening, intelligent verification, clear results.</p>
+ <div class="pipeline">
+  <div class="pipeline-item"><span class="pipeline-icon">◎</span> DeBERTa · Clears the obvious pairs</div>
+  <span class="pipeline-arrow">→</span>
+  <div class="pipeline-item"><span class="pipeline-icon">⚡</span> Kev · Checks the rest</div>
+  <span class="pipeline-arrow">→</span>
+  <div class="pipeline-item"><span class="pipeline-icon">✧</span> Qwen · Settles disagreements</div>
+  <span class="pipeline-arrow">+</span>
+  <div class="pipeline-item"><span class="pipeline-icon">⊢</span> Prolog · Rules over extracted facts</div>
+ </div>
+</section>
+
+<main class="container">
+ <section class="panel" id="uploadPanel">
+  <div class="section-heading">
+   <div class="section-number">01</div><h2>Upload your documents</h2>
+  </div>
+  <p class="subheading">Add Markdown or plain-text requirement documents to get started.</p>
+
+  <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose or drop Markdown and text files">
+   <div class="upload-icon">↑</div>
+   <strong>Drop your files here</strong>
+   <p>or click to browse your computer</p>
+   <p style="margin-top:9px">Supported formats: .md and .txt</p>
+   <input type="file" id="fileInput" accept=".md,.txt,text/plain,text/markdown" multiple>
+  </div>
+
+  <div class="actions">
+   <button class="btn" id="exampleBtn">✧ Use example documents</button>
+  </div>
+  <div class="file-list" id="fileList" aria-live="polite"></div>
+
+  <div class="upload-footer">
+   <span class="file-count" id="fileCount">No documents added yet</span>
+   <button class="btn" id="clearBtn" disabled>Clear all</button>
+  </div>
+
+  <div class="mode-wrap">
+   <div class="mode-title">02 · Choose analysis mode</div>
+   <div class="mode-options">
+    <button class="mode-option selected" data-mode="fast" aria-pressed="true">
+     <div class="mode-top">
+      <span class="mode-name">⚡ Quick</span><span class="mode-check">✓</span>
+     </div>
+     <div class="mode-description">Recommended. Two judges check every suspicious pair: our ALICE score (Kev) and Gärtner's original ALICE tree (Qwen), plus precise logic rules (flipped limits, &quot;only&quot;, opposite conditions, duplicates). About 7 minutes for 115 requirements.</div>
+    </button>
+    <button class="mode-option" data-mode="think" aria-pressed="false">
+     <div class="mode-top">
+      <span class="mode-name">✧ Thorough</span><span class="mode-check"></span>
+     </div>
+     <div class="mode-description">Same as Quick, plus Qwen gives its own step-by-step opinion on the pairs the screens disagreed on. Slower; it did not change the scores in our tests.</div>
+    </button>
+   </div>
+  </div>
+
+  <div class="start-wrap">
+   <button class="btn primary start-btn" id="startBtn" disabled>Find contradictions <span>→</span></button>
+  </div>
+  <div class="error-box hidden" id="uploadError" role="alert"></div>
+ </section>
+
+ <section class="panel hidden" id="progress">
+  <div class="progress-top">
+   <div class="section-heading"><div class="section-number">03</div><h2>Analysis in progress</h2></div>
+   <span class="status-pill" id="statusPill">INITIALIZING</span>
+  </div>
+  <div class="stepper" id="stepper">
+   <div class="step"><div class="step-circle">1</div><div class="step-label">Reading<br>documents</div></div>
+   <div class="step"><div class="step-circle">2</div><div class="step-label">Finding<br>pairs</div></div>
+   <div class="step"><div class="step-circle">3</div><div class="step-label">DeBERTa +<br>fact extraction</div></div>
+   <div class="step"><div class="step-circle">4</div><div class="step-label">Starting<br>Kev</div></div>
+   <div class="step"><div class="step-circle">5</div><div class="step-label">Kev checks<br>unclear pairs</div></div>
+   <div class="step"><div class="step-circle">6</div><div class="step-label">Prolog, ALICE<br>+ logic rules</div></div>
+   <div class="step"><div class="step-circle">7</div><div class="step-label">Original<br>ALICE tree</div></div>
+   <div class="step"><div class="step-circle">8</div><div class="step-label">Report</div></div>
+  </div>
+  <div class="live-box">
+   <div class="spinner" id="spinner"></div>
+   <div>
+    <div class="live-text" id="liveDetail" aria-live="polite">Preparing your documents...</div>
+    <div class="live-sub" id="liveSub">Your analysis will begin shortly.</div>
+   </div>
+  </div>
+  <div class="queue hidden" id="queue"></div>
+  <div class="elapsed" style="margin-top:15px">Elapsed time: <strong id="elapsed">00:00</strong></div>
+ </section>
+
+ <section class="panel hidden" id="errorPanel" aria-live="assertive">
+  <div class="section-heading">
+   <div class="section-number" style="background:var(--red-bg);color:var(--red)">!</div>
+   <h2>Something went wrong</h2>
+  </div>
+  <div class="error-box" id="jobError"></div>
+  <div class="actions" style="justify-content:flex-start">
+   <button class="btn primary" id="retryBtn">↻ Try again</button>
+  </div>
+ </section>
+
+ <section class="panel hidden" id="results">
+  <div class="success-heading">
+   <div>
+    <div class="section-heading"><div class="section-number">04</div><h2>Analysis complete</h2></div>
+    <p class="subheading" id="reportTitle" style="margin-bottom:0">Your results are ready.</p>
+   </div>
+   <span class="success-tag">✓ COMPLETED</span>
+  </div>
+
+  <p id="reportSummary" style="font-size:12px;color:var(--muted);line-height:1.8;margin:18px 0"></p>
+  <div id="reportWarnings"></div>
+
+  <div class="stats">
+   <div class="stat"><div class="stat-icon">▤</div><div class="stat-label">Requirements</div><div class="stat-value" id="statReq">0</div></div>
+   <div class="stat"><div class="stat-icon">⇄</div><div class="stat-label">Pairs checked</div><div class="stat-value" id="statPairs">0</div></div>
+   <div class="stat"><div class="stat-icon">✧</div><div class="stat-label">Judged by ALICE</div><div class="stat-value" id="statEsc">0</div></div>
+   <div class="stat"><div class="stat-icon">⚠</div><div class="stat-label">Contradictions</div><div class="stat-value" id="statContra">0</div></div>
+  </div>
+
+  <div class="results-toolbar">
+   <div class="filters" role="group" aria-label="Filter contradictions">
+    <button class="filter active" data-filter="all">All</button>
+    <button class="filter" data-filter="confirmed">✓ Confirmed</button>
+    <button class="filter" data-filter="likely">Likely</button>
+    <button class="filter" data-filter="kind:contradictory">Contradictory</button>
+    <button class="filter" data-filter="kind:contrary">Contrary</button>
+    <button class="filter" data-filter="kind:subaltern">Subaltern</button>
+    <button class="filter" data-filter="possible">Worth a look</button>
+   </div>
+   <input class="search" type="search" id="search" placeholder="⌕ Search contradictions..." aria-label="Search contradictions">
+  </div>
+  <div class="contradiction-list" id="contradictionList"></div>
+
+  <div class="downloads">
+   <a class="btn" id="downloadHtml" target="_blank" rel="noopener">↓ HTML report</a>
+   <a class="btn" id="downloadMd" target="_blank" rel="noopener">↓ Markdown</a>
+   <a class="btn" id="downloadJson" target="_blank" rel="noopener">↓ JSON</a>
+  </div>
+  <div style="margin-top:20px">
+   <button class="btn" id="newAnalysis">＋ New analysis</button>
+  </div>
+ </section>
+</main>
+
+<footer>
+ <div class="container">Contradiction Finder · Local document analysis · Your requirements, made consistent.</div>
+</footer>
+
+<script>
+(() => {
+ "use strict";
+
+ const $ = id => document.getElementById(id);
+ const API = "/api";
+ const state = {
+   files: [],
+   mode: "fast",
+   jobId: null,
+   pollTimer: null,
+   elapsedTimer: null,
+   startedAt: null,
+   filter: "all",
+   report: null,
+   expanded: new Set(),
+   busy: false
+ };
+
+ const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[char]));
+
+ const formatTime = seconds => {
+   const mins = Math.floor(seconds / 60);
+   const secs = seconds % 60;
+   return String(mins).padStart(2,"0") + ":" + String(secs).padStart(2,"0");
+ };
+
+ const lineCount = text => {
+   if (!text) return 0;
+   return text.split(/\r\n|\r|\n/).length;
+ };
+
+ async function api(url, options = {}) {
+   const response = await fetch(url, options);
+   let data;
+   try { data = await response.json(); }
+   catch { data = null; }
+   if (!response.ok) {
+     throw new Error(data?.detail || `Request failed (${response.status})`);
+   }
+   return data;
+ }
+
+ function updateFiles() {
+   $("fileList").innerHTML = state.files.map((file,index) => `
+     <div class="file-row">
+       <div class="file-icon">▤</div>
+       <div class="file-info">
+         <div class="file-name">${escapeHTML(file.name)}</div>
+         <div class="file-meta">${lineCount(file.text).toLocaleString()} lines · ${(new Blob([file.text]).size / 1024).toFixed(1)} KB</div>
+       </div>
+       <button class="remove" data-remove="${index}" aria-label="Remove ${escapeHTML(file.name)}">×</button>
+     </div>
+   `).join("");
+
+   $("fileCount").textContent = state.files.length
+     ? `${state.files.length} document${state.files.length === 1 ? "" : "s"} added`
+     : "No documents added yet";
+
+   $("clearBtn").disabled = !state.files.length;
+   $("startBtn").disabled = !state.files.some(f => f.text.trim()) || state.busy;
+ }
+
+ async function addFiles(fileList) {
+   const files = Array.from(fileList);
+   const invalid = files.filter(f => !/\.(md|txt)$/i.test(f.name));
+
+   if (invalid.length) {
+     showUploadError("Only .md and .txt files are supported.");
+   }
+
+   const valid = files.filter(f => /\.(md|txt)$/i.test(f.name));
+
+   try {
+     for (const file of valid) {
+       const text = await file.text();
+       const existing = state.files.findIndex(f => f.name === file.name);
+       const entry = {name:file.name,text};
+       if (existing >= 0) state.files[existing] = entry;
+       else state.files.push(entry);
+     }
+     updateFiles();
+     if (valid.length) hideUploadError();
+   } catch (error) {
+     showUploadError("Could not read one of your files: " + error.message);
+   }
+ }
+
+ $("dropzone").addEventListener("click", e => {
+   if (e.target !== $("fileInput")) $("fileInput").click();
+ });
+ $("dropzone").addEventListener("keydown", e => {
+   if (e.key === "Enter" || e.key === " ") {
+     e.preventDefault();
+     $("fileInput").click();
+   }
+ });
+ $("fileInput").addEventListener("change", async e => {
+   await addFiles(e.target.files);
+   e.target.value = "";
+ });
+
+ ["dragenter","dragover"].forEach(event => {
+   $("dropzone").addEventListener(event,e => {
+     e.preventDefault();
+     $("dropzone").classList.add("dragover");
+   });
+ });
+ ["dragleave","drop"].forEach(event => {
+   $("dropzone").addEventListener(event,e => {
+     e.preventDefault();
+     $("dropzone").classList.remove("dragover");
+   });
+ });
+ $("dropzone").addEventListener("drop",e => addFiles(e.dataTransfer.files));
+
+ $("fileList").addEventListener("click",e => {
+   const button = e.target.closest("[data-remove]");
+   if (!button) return;
+   state.files.splice(Number(button.dataset.remove),1);
+   updateFiles();
+ });
+
+ $("clearBtn").addEventListener("click",() => {
+   state.files = [];
+   updateFiles();
+   hideUploadError();
+ });
+
+ $("exampleBtn").addEventListener("click",async () => {
+   const button = $("exampleBtn");
+   button.disabled = true;
+   button.textContent = "Loading examples...";
+   try {
+     const examples = await api(API + "/example");
+     if (!Array.isArray(examples)) throw new Error("Invalid example response.");
+     state.files = examples.map(file => ({
+       name:String(file.name ?? "example.md"),
+       text:String(file.text ?? "")
+     }));
+     updateFiles();
+     hideUploadError();
+   } catch(error) {
+     showUploadError(error.message);
+   } finally {
+     button.disabled = false;
+     button.textContent = "✧ Use example documents";
+   }
+ });
+
+ document.querySelectorAll(".mode-option").forEach(button => {
+   button.addEventListener("click",() => {
+     state.mode = button.dataset.mode;
+     document.querySelectorAll(".mode-option").forEach(option => {
+       const selected = option === button;
+       option.classList.toggle("selected",selected);
+       option.setAttribute("aria-pressed",String(selected));
+       option.querySelector(".mode-check").textContent = selected ? "✓" : "";
+     });
+   });
+ });
+
+ function showUploadError(message) {
+   $("uploadError").textContent = message;
+   $("uploadError").classList.remove("hidden");
+ }
+ function hideUploadError() {
+   $("uploadError").classList.add("hidden");
+ }
+
+ function showSection(id) {
+   $(id).classList.remove("hidden");
+ }
+
+ function hideSection(id) {
+   $(id).classList.add("hidden");
+ }
+
+ function clearTimers() {
+   clearTimeout(state.pollTimer);
+   clearInterval(state.elapsedTimer);
+   state.pollTimer = null;
+   state.elapsedTimer = null;
+ }
+
+ function startElapsedTimer(started) {
+   state.startedAt = started ? started * 1000 : Date.now();
+   clearInterval(state.elapsedTimer);
+   const update = () => {
+     $("elapsed").textContent = formatTime(
+       Math.max(0,Math.floor((Date.now() - state.startedAt)/1000))
+     );
+   };
+   update();
+   state.elapsedTimer = setInterval(update,1000);
+ }
+
+ function updateProgress(job) {
+   const steps = document.querySelectorAll(".step");
+   const current = Number.isInteger(job.step) ? job.step : -1;
+
+   steps.forEach((element,index) => {
+     element.classList.toggle("complete",index < current);
+     element.classList.toggle("active",index === current);
+     element.querySelector(".step-circle").textContent =
+       index < current ? "✓" : String(index + 1);
+   });
+
+   $("statusPill").textContent = String(job.state || "running").toUpperCase();
+   $("liveDetail").textContent = job.detail || "Working on your documents...";
+   $("liveSub").textContent = job.state === "waiting"
+     ? "Your job is in the processing queue."
+     : "Analysis is running. You can leave this page open while we work.";
+
+   if (job.state === "waiting" && job.position > 0) {
+     $("queue").textContent = `◷ Queue position: ${job.position}`;
+     showSection("queue");
+   } else {
+     hideSection("queue");
+   }
+ }
+
+ async function startAnalysis() {
+   if (state.busy) return;
+   if (!state.files.some(file => file.text.trim())) {
+     showUploadError("Please add at least one non-empty document.");
+     return;
+   }
+
+   state.busy = true;
+   updateFiles();
+   hideUploadError();
+   hideSection("errorPanel");
+   hideSection("results");
+   showSection("progress");
+
+   $("uploadPanel").scrollIntoView({behavior:"smooth",block:"start"});
+   $("liveDetail").textContent = "Submitting your documents...";
+   $("statusPill").textContent = "SUBMITTING";
+
+   try {
+     const job = await api(API + "/jobs",{
+       method:"POST",
+       headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({
+         files:state.files,
+         mode:state.mode
+       })
+     });
+
+     state.jobId = job.id;
+     startElapsedTimer(job.started);
+     await pollJob();
+   } catch(error) {
+     failJob(error.message);
+   }
+ }
+
+ async function pollJob() {
+   if (!state.jobId) return;
+
+   try {
+     const job = await api(`${API}/jobs/${encodeURIComponent(state.jobId)}`);
+     updateProgress(job);
+
+     if (job.state === "done") {
+       clearTimers();
+       $("spinner").classList.add("hidden");
+       state.busy = false;
+       updateFiles();
+       renderResults(job.report || {});
+       return;
+     }
+
+     if (job.state === "failed") {
+       failJob(job.error || job.detail || "The analysis failed.");
+       return;
+     }
+
+     state.pollTimer = setTimeout(pollJob,1500);
+   } catch(error) {
+     // Temporary network failures should not immediately terminate the job.
+     $("liveSub").textContent = "Connection interrupted. Retrying shortly...";
+     state.pollTimer = setTimeout(pollJob,3000);
+   }
+ }
+
+ function failJob(message) {
+   clearTimers();
+   state.busy = false;
+   updateFiles();
+   hideSection("progress");
+   showSection("errorPanel");
+   $("jobError").textContent = message;
+   $("spinner").classList.remove("hidden");
+   $("errorPanel").scrollIntoView({behavior:"smooth",block:"center"});
+ }
+
+ $("startBtn").addEventListener("click",startAnalysis);
+ $("retryBtn").addEventListener("click",() => {
+   hideSection("errorPanel");
+   startAnalysis();
+ });
+
+ function renderResults(report) {
+   state.report = report;
+   state.expanded.clear();
+
+   hideSection("progress");
+   showSection("results");
+   $("results").scrollIntoView({behavior:"smooth",block:"start"});
+
+   $("reportTitle").textContent = report.title || "Contradiction analysis report";
+   $("reportSummary").textContent = report.summary || "";
+   $("reportWarnings").innerHTML = (report.warnings || []).map(w =>
+     `<div class="queue" style="display:flex;margin:0 0 10px">⚠ ${escapeHTML(w)}</div>`).join("");
+
+   $("statReq").textContent = report.requirements ?? 0;
+   $("statPairs").textContent = report.pairs ?? 0;
+   $("statEsc").textContent = report.alice_checked ?? report.escalated ?? 0;
+
+   const contradictions = Array.isArray(report.contradictions)
+     ? report.contradictions : [];
+
+   $("statContra").textContent = contradictions.length + (report.possible?.length ? ` +${report.possible.length}?` : "") +
+     (report.confirmed !== undefined ? ` (${report.confirmed} ✓)` : "");
+
+   const base = `${API}/jobs/${encodeURIComponent(state.jobId)}`;
+   $("downloadHtml").href = base + "/report.html";
+   $("downloadMd").href = base + "/report.md";
+   $("downloadJson").href = base + "/report.json";
+
+   state.filter = "all";
+   $("search").value = "";
+   document.querySelectorAll(".filter").forEach(button => {
+     button.classList.toggle("active",button.dataset.filter === "all");
+   });
+
+   renderContradictions();
+ }
+
+ function renderContradictions() {
+   const report = state.report || {};
+   const contradictions = state.filter === "possible" ? (report.possible || []) : (report.contradictions || []);
+   const query = $("search").value.trim().toLowerCase();
+
+   const filtered = contradictions.map((item,index) => ({item,index}))
+     .filter(({item}) => {
+       const who = item.decided_by;
+       const f = state.filter;
+       if ((f === "confirmed" || f === "likely") && item.status !== f) return false;
+       if (f.startsWith("kind:") && item.alice_kind !== f.slice(5)) return false;
+       if (["screener", "llm", "prolog"].includes(f) && who !== f) return false;
+
+       const searchable = [
+         item.a?.text,item.a?.doc,item.a?.citation,item.a?.project,
+         item.b?.text,item.b?.doc,item.b?.citation,item.b?.project,
+         item.who
+       ].join(" ").toLowerCase();
+
+       return searchable.includes(query);
+     });
+
+   if (!filtered.length) {
+     $("contradictionList").innerHTML =
+       '<div class="empty">No contradictions match your search. Try another filter or search term.</div>';
+     return;
+   }
+
+   $("contradictionList").innerHTML = filtered.map(({item,index}) => {
+     const a = item.a || {};
+     const b = item.b || {};
+     const decided = {llm: "Qwen", prolog: "Prolog", screener: "Kev + DeBERTa", alice: "ALICE · " +
+       [item.alice_kind, item.alice_situation].filter(Boolean).join(", ")}[item.decided_by] || "Kev + DeBERTa";
+     const decisionClass = {llm: "llm", prolog: "prolog"}[item.decided_by] || "kev";
+     const statusTag = {confirmed: '<span class="status confirmed">✓ CONFIRMED BY BOTH JUDGES</span>',
+       possible: '<span class="status likely">WORTH A LOOK</span>'}[item.status] || '<span class="status likely">LIKELY</span>';
+     const rules = (item.prolog_rules || []).map(r => `<strong>${escapeHTML(r.rule)}</strong> ${escapeHTML(r.why)}`).join("<br>");
+     const pct = v => (v === null || v === undefined) ? "–" : (Number(v) * 100).toFixed(0) + "%";
+     const isAlice = item.alice_score !== undefined;
+     const confidence = Math.max(0,Math.min(100,Number(isAlice ? item.alice_score : (item.p_kev ?? item.p_contra ?? 0))*100));
+     const expanded = state.expanded.has(index);
+
+     const citation = requirement => {
+       const citationText = requirement.citation ||
+         `${requirement.doc || "Unknown document"}, line ${requirement.line ?? "?"} (${requirement.id ?? "?"})`;
+       return escapeHTML(citationText);
+     };
+
+     return `
+       <article class="contra-card">
+         <div class="contra-head">
+           <span class="contra-id">CONTRADICTION #${index+1}</span>
+           <span>${statusTag}<span class="decision ${decisionClass}">✧ ${decided}</span></span>
+         </div>
+         <div class="contra-body">
+           <div class="sentences">
+             <div class="sentence">
+               <div class="sentence-label">Requirement A</div>
+               <p>${escapeHTML(a.text || "No requirement text provided.")}</p>
+               <div class="citation">📄 <strong>${escapeHTML(a.doc || "Unknown document")}</strong><br>
+               Line ${escapeHTML(a.line ?? "?")} · ID ${escapeHTML(a.id ?? "?")}</div>
+               ${a.citation ? `<div class="citation">${citation(a)}</div>` : ""}
+             </div>
+             <div class="sentence">
+               <div class="sentence-label">Requirement B</div>
+               <p>${escapeHTML(b.text || "No requirement text provided.")}</p>
+               <div class="citation">📄 <strong>${escapeHTML(b.doc || "Unknown document")}</strong><br>
+               Line ${escapeHTML(b.line ?? "?")} · ID ${escapeHTML(b.id ?? "?")}</div>
+               ${b.citation ? `<div class="citation">${citation(b)}</div>` : ""}
+             </div>
+           </div>
+           ${rules ? `<div class="rule">⊢ Prolog rule: ${rules}</div>` : ""}
+           ${"alice_tree" in item ? `<div class="rule">⑂ Gärtner's original ALICE tree (Qwen): ${item.alice_tree ? "contradiction, " + escapeHTML(item.alice_tree) : "no contradiction"}</div>` : ""}
+           <div class="confidence">
+             <div class="confidence-head">
+               <span>${isAlice ? `Same thing ${pct(item.alice_same)} · suggested by ${escapeHTML((item.found_by || []).join(", ") || "near-duplicate check")} · ` : ""}Kev screen ${pct(item.p_kev)} · DeBERTa ${pct(item.p_nli)}${item.decided_by === "llm" ? " · final say: Qwen" : ""}</span>
+               <strong>${isAlice ? "ALICE" : "Kev"} ${confidence.toFixed(0)}%</strong>
+             </div>
+             <div class="bar"><div class="bar-fill" style="width:${confidence}%"></div></div>
+           </div>
+         </div>
+         <button class="expand-btn" data-expand="${index}" aria-expanded="${expanded}">
+           ${expanded ? "⌃ Hide details" : "⌄ Show details"}
+         </button>
+         ${expanded ? `
+           <div class="extra">
+             <strong>Decision model:</strong> ${escapeHTML(item.who || decided)}<br>
+             <strong>Decision method:</strong> ${escapeHTML(item.decided_by || "Unknown")}
+           </div>` : ""}
+       </article>
+     `;
+   }).join("");
+ }
+
+ $("contradictionList").addEventListener("click",e => {
+   const button = e.target.closest("[data-expand]");
+   if (!button) return;
+   const index = Number(button.dataset.expand);
+   if (state.expanded.has(index)) state.expanded.delete(index);
+   else state.expanded.add(index);
+   renderContradictions();
+ });
+
+ document.querySelectorAll(".filter").forEach(button => {
+   button.addEventListener("click",() => {
+     state.filter = button.dataset.filter;
+     document.querySelectorAll(".filter").forEach(option => {
+       option.classList.toggle("active",option === button);
+     });
+     renderContradictions();
+   });
+ });
+
+ $("search").addEventListener("input",renderContradictions);
+
+ $("newAnalysis").addEventListener("click",() => {
+   clearTimers();
+   state.jobId = null;
+   state.report = null;
+   state.busy = false;
+   state.expanded.clear();
+   $("spinner").classList.remove("hidden");
+   hideSection("results");
+   hideSection("errorPanel");
+   hideSection("progress");
+   updateFiles();
+   $("uploadPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ });
+
+ // ---------- Kev status in the header: load the model before uploading a file ----------
+ let kevState = null;
+ function renderKev(k) {
+   kevState = k;
+   $("kevDot").className = "kev-dot " + k.state;
+   const text = {
+     off: "Kev: not loaded",
+     loading: `Kev: loading… ${k.seconds}s`,
+     ready: "Kev: ready",
+     error: "Kev: failed to load"
+   }[k.state] || "Kev: " + k.state;
+   $("kevText").textContent = text;
+   $("kevText").title = k.error || "";
+   const btn = $("kevBtn");
+   btn.disabled = k.state === "loading" || (k.state === "ready" && k.job_running);
+   btn.textContent = k.state === "ready" ? "Unload" : k.state === "loading" ? "Loading…" : "Load Kev";
+ }
+ async function pollKev() {
+   try { renderKev(await api(API + "/kev")); }
+   catch { $("kevText").textContent = "Kev: app not reachable"; }
+   setTimeout(pollKev, (kevState && kevState.state === "loading") ? 1000 : 3000);
+ }
+ $("kevBtn").addEventListener("click", async () => {
+   $("kevBtn").disabled = true;
+   try {
+     renderKev(await api(API + (kevState && kevState.state === "ready" ? "/kev/stop" : "/kev/start"), {method: "POST"}));
+   } catch (error) {
+     $("kevText").textContent = error.message;
+   }
+ });
+ pollKev();
+
+ // Prevent accidental loss of work when navigating away during analysis.
+ window.addEventListener("beforeunload",e => {
+   if (!state.busy) return;
+   e.preventDefault();
+   e.returnValue = "";
+ });
+
+ updateFiles();
+})();
+</script>
+</body>
+</html>
