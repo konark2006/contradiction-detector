@@ -73,3 +73,8 @@ def limit_mlx_memory(gb=8.0):
     import mlx.core as mx
     mx.set_memory_limit(int(gb * 1e9))
     mx.set_cache_limit(int(0.5e9))
+
+
+def checked_pairs(run):
+    """The pairs the judges look at (checked.json, written by alice.py or select_fast.py), as (a, b) tuples."""
+    return [tuple(p) for p in load(Path(run) / "checked.json")]

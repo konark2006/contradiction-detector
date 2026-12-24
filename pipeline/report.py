@@ -120,6 +120,8 @@ def main():
     prolog = {(c["a"], c["b"]): c["rules"] for c in load(prolog_file)["conflicts"]} if prolog_file.exists() else {}
     alice = load(run / "alice.json")
     tree = {(f["a"], f["b"]): f["type"] for f in load(run / "alice_faithful.json")["found"]}
+    groups_file = run / "doc_llm.json"
+    groups = {(p["a"], p["b"]) for p in load(groups_file)["pairs"]} if groups_file.exists() else set()
     text_hit = {}
     for f in load(run / "text_rules.json")["found"]:
         text_hit.setdefault((f["a"], f["b"]), f)
@@ -130,7 +132,8 @@ def main():
         d = decisions.get(k) or {"p_kev": None, "p_nli": 0.0, "decision": "fine"}
         others = (["Kev + DeBERTa"] if d["decision"] == "contradiction" else []) + \
                  (["Qwen"] if d["decision"] == "llm" and llm.get(k) == "contradicts" else []) + \
-                 (["Prolog"] if k in prolog else [])
+                 (["Prolog"] if k in prolog else []) + \
+                 (["topic group (Qwen)"] if k in groups else [])
         tree_type = tree.get(k)
         status, rule_note = apply_text_rule(status_of(r["score"], tree_type, others), text_hit.get(k))
         if status is None:

@@ -7,6 +7,7 @@ them as probabilities. All questions go in ONE Kev request per pair, asked in bo
 Which pairs are checked (everything else stays "no contradiction"):
   - pairs the router marked as contradiction or sent to Qwen   (the neural branch)
   - pairs a Prolog rule flagged                                (the logic branch)
+  - pairs Qwen found when reading whole topic groups (doc_llm.py, if it ran)   (the topic-group branch)
   - "variants": two sentences that are mostly the same words  (word similarity >= 0.6); a requirement written
     twice with one detail changed is the most common contradiction in real specifications.
 
@@ -110,6 +111,9 @@ def pairs_to_check(run, text):
     prolog = run / "prolog.json"
     for c in (load(prolog)["conflicts"] if prolog.exists() else []):
         why.setdefault(pair_key(c["a"], c["b"]), []).append("prolog")
+    groups = run / "doc_llm.json"
+    for p in (load(groups)["pairs"] if groups.exists() else []):
+        why.setdefault(pair_key(p["a"], p["b"]), []).append("topic group")
     for p in load(run / "candidates.json"):
         if word_similarity(text[p["a"]], text[p["b"]]) >= VARIANT:
             why.setdefault(pair_key(p["a"], p["b"]), []).append("variant")
@@ -122,6 +126,7 @@ def main():
     text = texts(run)
     why = pairs_to_check(run, text)
     pairs = sorted(why)
+    save(run / "checked.json", pairs)    # the pairs both judges look at
     old = run / "alice.json"         # answers from an earlier run of this step: only new pairs go to Kev
     cache = {(r["a"], r["b"]): r for r in load(old)["results"]
              if r.get("questions") == QUESTION_VERSION} if old.exists() else {}

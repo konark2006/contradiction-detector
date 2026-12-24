@@ -18,7 +18,7 @@ import re
 import time
 from collections import Counter
 
-from common import dataset_arg, load, out_dir, save, texts
+from common import checked_pairs, dataset_arg, load, out_dir, save, texts
 
 OPS = [("at least", "MIN"), ("no less than", "MIN"), ("not less than", "MIN"), ("minimum", "MIN"),
        ("more than", "GT"), ("greater than", "GT"), ("above", "GT"), ("exceed", "GT"), ("over", "GT"),
@@ -95,8 +95,9 @@ def main():
     t0 = time.time()
     text = texts(run)
     found = []
-    for r in load(run / "alice.json")["results"]:
-        a, b = text[r["a"]], text[r["b"]]
+    for pa, pb in checked_pairs(run):
+        r = {"a": pa, "b": pb}
+        a, b = text[pa], text[pb]
         for name, fn in (("identical_text", identical_text), ("operator_flip", operator_flip),
                          ("only_list", only_list), ("opposite_conditions", opposite_conditions)):
             w = fn(a, b)

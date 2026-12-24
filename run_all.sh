@@ -2,8 +2,11 @@
 # Run the whole pipeline on one dataset (data/<dataset>/docs/*.md|*.txt), one model at a time:
 #   ./run_all.sh uav                 quick (default)
 #   ./run_all.sh uav thorough        + Qwen's own opinion on the disputed pairs (slower)
-# Results: runs/<dataset>/report.md / .html / .json, and a score in runs/scores.md if data/<dataset>/gold.json exists.
+#   ./run_all.sh uav fast            no Kev: topic groups, Prolog, DeBERTa and Judge 2 must agree (much faster)
+# Results: runs/<dataset>/report.md / .html / .json, the time of every step in runs/<dataset>/timing.tsv,
+# and a score in runs/scores.md if data/<dataset>/gold.json exists.
 # KEV_DIR: where the kev repository is (default: ../kev). PY: the Python to use (default: python).
+# TOPIC_GROUPS=0 skips the topic-group step in quick/thorough mode (the v7 pipeline as it was).
 set -e
 cd "$(dirname "$0")"
 DS=${1:-small}
@@ -12,28 +15,55 @@ PY=${PY:-python}
 KEV_DIR=${KEV_DIR:-../kev}
 P=pipeline
 
-$PY $P/split.py $DS                    # 1. documents -> requirements (one per sentence)
-$PY $P/candidates.py $DS 0.3           # 2. pairs about the same thing (MiniLM similarity >= 0.3 or same component)
-$PY $P/screen_nli.py $DS               # 3. DeBERTa screens every pair
-$PY $P/facts.py $DS                    #    Qwen writes one fact card per sentence (cached)
+mkdir -p runs/$DS
+rm -f runs/$DS/checked.json runs/$DS/doc_llm.json
+TIMING=runs/$DS/timing.tsv
+printf "step\tseconds\n" > $TIMING
+START=$(date +%s)
+timed() {   # timed <name> <command...>: run a step and note how long it took (model loading included)
+  local name=$1; shift
+  local t0=$(date +%s)
+  "$@"
+  printf "%s\t%s\n" "$name" $(( $(date +%s) - t0 )) >> $TIMING
+}
 
-# 4. start the Kev server if it is not running, and wait until it answers
-if ! curl -s -o /dev/null http://127.0.0.1:8009/docs; then
-  mkdir -p runs
-  (cd "$KEV_DIR" && uv run --extra serve python -m kev.serve --run jaredpalmer/kev-4b --port 8009) > runs/kev_server.log 2>&1 &
-  until curl -s -o /dev/null http://127.0.0.1:8009/docs; do sleep 2; done
+timed split      $PY $P/split.py $DS                # 1. documents -> requirements (one per sentence)
+timed candidates $PY $P/candidates.py $DS 0.3       # 2. pairs about the same thing (MiniLM >= 0.3 or same component)
+timed deberta    $PY $P/screen_nli.py $DS           # 3. DeBERTa screens every pair
+timed facts      $PY $P/facts.py $DS                #    Qwen writes one fact card per sentence (cached)
+if [ "$MODE" = fast ] || [ "${TOPIC_GROUPS:-1}" = 1 ]; then
+  timed topic_groups $PY $P/doc_llm.py $DS          #    Qwen reads whole topic groups at once
 fi
-$PY $P/screen_kev.py $DS               #    Kev screens the pairs DeBERTa did not clear
-$PY $P/router.py $DS 0.8               # 5. Kev + DeBERTa: which pairs look like contradictions
-$PY $P/prolog_check.py $DS             # 6. Prolog rules over the fact cards
-$PY $P/alice.py $DS                    # 7. Judge 1: our ALICE questions, answered by Kev
-$PY $P/text_rules.py $DS               #    text logic rules (operator flip, only-list, opposite conditions, duplicates)
-pkill -f "python -m kev.serve" || true #    free the memory for Qwen
-$PY $P/alice_faithful.py $DS           # 8. Judge 2: Gärtner's original ALICE tree (Qwen)
-if [ "$MODE" = thorough ]; then
-  $PY $P/judge_llm.py $DS              #    optional: Qwen's own opinion on the disputed pairs
-  $PY $P/report.py $DS thorough        # 9. report
+
+if [ "$MODE" = fast ]; then
+  timed prolog       $PY $P/prolog_check.py $DS     # 6. Prolog rules over the fact cards
+  timed select       $PY $P/select_fast.py $DS      # 5. no Kev: the pairs any cheap signal suggests
+  timed text_rules   $PY $P/text_rules.py $DS       #    text logic rules
+  timed judge2       $PY $P/alice_faithful.py $DS   # 8. Judge 2: Gärtner's ALICE tree (Qwen)
+  timed report       $PY $P/report_fast.py $DS      # 9. report: two or more checks must agree
 else
-  $PY $P/report.py $DS
+  # 4. start the Kev server if it is not running, and wait until it answers
+  t0=$(date +%s)
+  if ! curl -s -o /dev/null http://127.0.0.1:8009/docs; then
+    (cd "$KEV_DIR" && uv run --extra serve python -m kev.serve --run jaredpalmer/kev-4b --port 8009) > runs/kev_server.log 2>&1 &
+    until curl -s -o /dev/null http://127.0.0.1:8009/docs; do sleep 2; done
+  fi
+  printf "kev_start\t%s\n" $(( $(date +%s) - t0 )) >> $TIMING
+  timed kev_screen $PY $P/screen_kev.py $DS         #    Kev screens the pairs DeBERTa did not clear
+  timed router     $PY $P/router.py $DS 0.8         # 5. Kev + DeBERTa: which pairs look like contradictions
+  timed prolog     $PY $P/prolog_check.py $DS       # 6. Prolog rules over the fact cards
+  timed judge1     $PY $P/alice.py $DS              # 7. Judge 1: our ALICE questions, answered by Kev
+  timed text_rules $PY $P/text_rules.py $DS         #    text logic rules (operator flip, only-list, ...)
+  pkill -f "python -m kev.serve" || true            #    free the memory for Qwen
+  timed judge2     $PY $P/alice_faithful.py $DS     # 8. Judge 2: Gärtner's original ALICE tree (Qwen)
+  if [ "$MODE" = thorough ]; then
+    timed judge_llm $PY $P/judge_llm.py $DS         #    optional: Qwen's own opinion on the disputed pairs
+    timed report    $PY $P/report.py $DS thorough   # 9. report
+  else
+    timed report    $PY $P/report.py $DS
+  fi
 fi
-if [ -f data/$DS/gold.json ]; then $PY $P/score_report.py $DS "${LABEL:-v7 $MODE}"; fi
+TOTAL=$(( $(date +%s) - START ))
+printf "total\t%s\n" $TOTAL >> $TIMING
+echo "time: $(awk -F'\t' 'NR>1 && $1!="total" {printf "%s %ss · ", $1, $2}' $TIMING)total $((TOTAL / 60)) min $((TOTAL % 60)) s"
+if [ -f data/$DS/gold.json ]; then $PY $P/score_report.py $DS "${LABEL:-v7 $MODE} ($((TOTAL / 60)) min $((TOTAL % 60)) s)"; fi
