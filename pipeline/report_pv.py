@@ -34,7 +34,9 @@ def decide(r, cfg=CONFIG):
     rules = r["rules"]
     if any(k in rules for k in CONFLICT_RULES) and status in (None, "possible"):
         status = "likely"
-    if any(k in rules for k in NO_CONFLICT_RULES) and status in ("confirmed", "likely"):
+    soft = ("both_prohibit", "subset")      # pattern vetoes: they give way when the verifier says conflict twice
+    veto = [k for k in rules if k in NO_CONFLICT_RULES and not (k in soft and n_ok == 2)]
+    if veto and status in ("confirmed", "likely"):
         status = "possible"
     return status
 

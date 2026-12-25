@@ -21,6 +21,9 @@ def main():
     reqs = load(run / "requirements.json")
     text = {r["id"]: r["text"] for r in reqs}
     neighbours = neighbour_pairs(reqs, sentence_vectors([r["text"] for r in reqs]))
+    # drop candidates that only an older neighbour rule had added
+    pv["results"] = [r for r in pv["results"] if r["proposed_in"] or r["variant"]
+                     or pair_key(r["a"], r["b"]) in neighbours]
     have = {pair_key(r["a"], r["b"]): r for r in pv["results"]}
     for k, r in have.items():
         r["neighbour"] = k in neighbours

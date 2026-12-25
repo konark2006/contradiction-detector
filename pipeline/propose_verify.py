@@ -85,20 +85,31 @@ FREQ = re.compile(r"\b(daily|weekly|monthly|yearly|annually|hourly|every \w+|onc
                   r"\d+(?:\.\d+)?\s*(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|times|%|percent)?)\b", re.I)
 
 
+# wider "restriction" rule: tested on dev (uav, small, promise-p2, broker) and rejected: +1 real conflict for
+# 4 false alarms. RESTRICT_K = 0 switches it off; 4 / 0.45 is the tested setting.
+RESTRICT_K, RESTRICT_SIM = 0, 0.45
+
+
 def neighbour_pairs(reqs, vectors, k=2):
     """Extra candidates (no model call): each requirement's k most similar requirements (MiniLM), when one of the
     two has a restriction word (only, never, prevent, ...) or the two state different frequencies or numbers.
     Catches pairs Qwen did not list or that fell into different topic groups. Chosen on the dev files (uav, small,
     promise-p2, broker): real conflicts among the candidates 46/51 -> 49/51, for about 0.2 extra pairs per
-    requirement."""
+    requirement.
+    Plus a wider "restriction" rule: exactly one of the two has a restriction word, one is among the other's
+    RESTRICT_K most similar, cosine >= RESTRICT_SIM ("Only the seller agent shall mark it sold" vs "the system
+    marks it sold automatically")."""
     sims = (vectors @ vectors.T).clone()
     sims.fill_diagonal_(-1)
     freq = [{m.group(0).lower() for m in FREQ.finditer(r["text"])} for r in reqs]
+    marked = [bool(MARK.search(r["text"])) for r in reqs]
     out = set()
     for i in range(len(reqs)):
         for j in sims[i].topk(min(k, len(reqs) - 1)).indices.tolist():
-            a, b = reqs[i]["text"], reqs[j]["text"]
-            if MARK.search(a) or MARK.search(b) or (freq[i] and freq[j] and freq[i] != freq[j]):
+            if marked[i] or marked[j] or (freq[i] and freq[j] and freq[i] != freq[j]):
+                out.add(pair_key(reqs[i]["id"], reqs[j]["id"]))
+        for j in (sims[i].topk(min(RESTRICT_K, len(reqs) - 1)).indices.tolist() if RESTRICT_K else []):
+            if marked[i] != marked[j] and sims[i, j] >= RESTRICT_SIM:
                 out.add(pair_key(reqs[i]["id"], reqs[j]["id"]))
     return out
 
