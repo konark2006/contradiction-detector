@@ -3,6 +3,7 @@
 #   ./run_all.sh uav                 quick (default)
 #   ./run_all.sh uav thorough        + Qwen's own opinion on the disputed pairs (slower)
 #   ./run_all.sh uav fast            no Kev: topic groups, Prolog, DeBERTa and Judge 2 must agree (much faster)
+#   ./run_all.sh uav pv              propose and verify: one Qwen process reads topic groups, then checks each pair
 # Results: runs/<dataset>/report.md / .html / .json, the time of every step in runs/<dataset>/timing.tsv,
 # and a score in runs/scores.md if data/<dataset>/gold.json exists.
 # KEV_DIR: where the kev repository is (default: ../kev). PY: the Python to use (default: python).
@@ -28,6 +29,14 @@ timed() {   # timed <name> <command...>: run a step and note how long it took (m
 }
 
 timed split      $PY $P/split.py $DS                # 1. documents -> requirements (one per sentence)
+if [ "$MODE" = pv ]; then
+  timed propose_verify $PY $P/propose_verify.py $DS ${K:-3}   # topic groups -> Qwen proposes -> Qwen verifies
+  timed report         $PY $P/report_pv.py $DS
+  TOTAL=$(( $(date +%s) - START )); printf "total\t%s\n" $TOTAL >> $TIMING
+  echo "time: $(awk -F'\t' 'NR>1 && $1!="total" {printf "%s %ss · ", $1, $2}' $TIMING)total $((TOTAL / 60)) min $((TOTAL % 60)) s"
+  if [ -f data/$DS/gold.json ]; then $PY $P/score_report.py $DS "${LABEL:-pv} ($((TOTAL / 60)) min $((TOTAL % 60)) s)"; fi
+  exit 0
+fi
 timed candidates $PY $P/candidates.py $DS 0.3       # 2. pairs about the same thing (MiniLM >= 0.3 or same component)
 timed deberta    $PY $P/screen_nli.py $DS           # 3. DeBERTa screens every pair
 timed facts      $PY $P/facts.py $DS                #    Qwen writes one fact card per sentence (cached)

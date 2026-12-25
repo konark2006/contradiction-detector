@@ -37,9 +37,9 @@ Reply with JSON only, like [{{"a": 1, "b": 4, "reason": "..."}}], or [] if there
 {listing}"""
 
 
-def split_by_meaning(idx, vectors):
+def split_by_meaning(idx, vectors, size=GROUP):
     """Split a list of sentence indices into groups of at most GROUP, by repeated 2-means on the vectors."""
-    if len(idx) <= GROUP:
+    if len(idx) <= size:
         return [idx]
     x = vectors[idx]
     far = int(torch.argmin(x @ x[0]))                        # two seeds far apart
@@ -54,11 +54,11 @@ def split_by_meaning(idx, vectors):
     right = [i for i, s in zip(idx, side) if s == 1]
     if not left or not right:                                # all on one side: split in the middle
         left, right = idx[: len(idx) // 2], idx[len(idx) // 2:]
-    return split_by_meaning(left, vectors) + split_by_meaning(right, vectors)
+    return split_by_meaning(left, vectors, size) + split_by_meaning(right, vectors, size)
 
 
-def topic_groups(vectors):
-    groups = split_by_meaning(list(range(len(vectors))), vectors)
+def topic_groups(vectors, size=GROUP):
+    groups = split_by_meaning(list(range(len(vectors))), vectors, size)
     centres = torch.nn.functional.normalize(torch.stack([vectors[g].mean(0) for g in groups]), dim=1)
     sims = vectors @ centres.T
     extra = [[] for _ in groups]
