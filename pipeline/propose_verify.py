@@ -25,7 +25,6 @@ from common import QWEN, dataset_arg, limit_mlx_memory, load, out_dir, pair_key,
 from doc_llm import topic_groups
 from text_rules import identical_text, only_list, operator_flip, opposite_conditions
 
-K = int(sys.argv[2]) if len(sys.argv) > 2 else 3
 BATCH = 6
 ONE_GROUP = 40           # documents up to this size are read as one group (Qwen handles 40 short lines)
 GROUP = 24               # larger documents: topic groups of at most this many requirements
@@ -102,6 +101,7 @@ def verdict(text):
 
 def main():
     ds = dataset_arg()
+    K = int(sys.argv[2]) if len(sys.argv) > 2 else 3       # readings per topic group
     run = out_dir(ds)
     reqs = load(run / "requirements.json")
     text = {r["id"]: r["text"] for r in reqs}
