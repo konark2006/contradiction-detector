@@ -16,9 +16,14 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 from common import load, save  # noqa: E402
 from propose_verify import VERIFY, verdict  # noqa: E402
 from report_pv import decide  # noqa: E402
+from alice import word_similarity  # noqa: E402
 import os  # noqa: E402
 
-BATCH = 4
+BATCH = int(os.environ.get("BATCH", 4))   # answers generated together (6 fits at 12.3 GB but is only ~5% faster)
+CHUNK = int(os.environ.get("CHUNK", BATCH))   # prompts per call; > BATCH (continuous batching) ran out of GPU memory
+PREFILL = 2                           # prompts read in at once (reading in needs the most memory: 8 ran out)
+MAX_TOKENS = 1000                     # only looping answers (never readable) go past this
+WEAK_VARIANT = 0.75                   # near-identical pairs below this that Qwen never proposed: not asked
 ORDERS = os.environ.get("ORDERS", "either")   # "either": b->a only when a->b found nothing; "ab": a->b only
 
 
@@ -59,6 +64,11 @@ def main():
     #  - b->a is only asked when a->b did not already find a conflict
     #  - answers are cached by model + prompt (runs/<ds>/verify_cache.json), so a re-run asks nothing again
     def settled(r):
+        # near-identical only (never proposed), similarity 0.60-0.75: gpt-oss found no conflict in any of them on
+        # the dev files (uav, small), so they are not asked
+        if r["variant"] and not r["proposed_in"] and not r.get("neighbour") and \
+                word_similarity(text[r["a"]], text[r["b"]]) < WEAK_VARIANT:
+            return True
         yes = {"conflict": True, "witness": None, "same_subject": True, "why": ""}
         hi, lo = dict(r, verify_ab=yes, verify_ba=yes), dict(r, verify_ab=None, verify_ba=None)
         reported = lambda x: decide(x) in ("confirmed", "likely")
@@ -72,9 +82,11 @@ def main():
     def ask(prompts):
         keys = [f"{model_dir}|{effort}|{p}" for p in prompts]
         todo = [k for k in dict.fromkeys(keys) if k not in cache]
-        for i in range(0, len(todo), BATCH):
-            chunk = todo[i:i + BATCH]
-            outs = batch_generate(model, tok, [enc(k.split("|", 2)[2]) for k in chunk], max_tokens=1200).texts
+        for i in range(0, len(todo), CHUNK):    # within a call, finished slots refill (continuous batching)
+            chunk = todo[i:i + CHUNK]
+            kw = {} if CHUNK == BATCH else {"completion_batch_size": BATCH, "prefill_batch_size": PREFILL}
+            outs = batch_generate(model, tok, [enc(k.split("|", 2)[2]) for k in chunk], max_tokens=MAX_TOKENS,
+                                  **kw).texts
             cache.update(zip(chunk, outs))
             asked[0] += len(chunk)
             save(cache_file, cache)
@@ -96,7 +108,7 @@ def main():
     verify_s = round(time.time() - t1, 1)
     unreadable = sum(r["raw_ab"] is not None and r["verify_ab"] is None for r in rows) + \
         sum(r["raw_ba"] is not None and r["verify_ba"] is None for r in rows)
-    pv["verifier"] = {"model": model_dir, "reasoning_effort": effort, "orders": ORDERS, "load_s": load_s,
+    pv["verifier"] = {"peak_memory_gb": round(mx.get_peak_memory() / 1e9, 2), "batch": BATCH, "model": model_dir, "reasoning_effort": effort, "orders": ORDERS, "load_s": load_s,
                       "verify_s": verify_s, "asked": asked[0], "settled_by_rules": len(rows) - len(need),
                       "unreadable": unreadable}
     pv["timing"]["verify"] = verify_s

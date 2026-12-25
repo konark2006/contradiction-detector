@@ -78,6 +78,30 @@ Reply with JSON only:
   "conflict": true/false, "why": "one short sentence"}}"""
 
 
+MARK = re.compile(r"\b(only|never|not|no|none|prevent|prevents|forbid|forbidden|cannot|can't|except|unless|"
+                  r"stop|stops|disallow|deny|denied|exclusively|restricted|prohibit|prohibited|without)\b", re.I)
+FREQ = re.compile(r"\b(daily|weekly|monthly|yearly|annually|hourly|every \w+|once (?:a|per|every) \w+|"
+                  r"\d+(?:\.\d+)?\s*(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|times|%|percent)?)\b", re.I)
+
+
+def neighbour_pairs(reqs, vectors, k=2):
+    """Extra candidates (no model call): each requirement's k most similar requirements (MiniLM), when one of the
+    two has a restriction word (only, never, prevent, ...) or the two state different frequencies or numbers.
+    Catches pairs Qwen did not list or that fell into different topic groups. Chosen on the dev files (uav, small,
+    promise-p2, broker): real conflicts among the candidates 46/51 -> 49/51, for about 0.2 extra pairs per
+    requirement."""
+    sims = (vectors @ vectors.T).clone()
+    sims.fill_diagonal_(-1)
+    freq = [{m.group(0).lower() for m in FREQ.finditer(r["text"])} for r in reqs]
+    out = set()
+    for i in range(len(reqs)):
+        for j in sims[i].topk(min(k, len(reqs) - 1)).indices.tolist():
+            a, b = reqs[i]["text"], reqs[j]["text"]
+            if MARK.search(a) or MARK.search(b) or (freq[i] and freq[j] and freq[i] != freq[j]):
+                out.add(pair_key(reqs[i]["id"], reqs[j]["id"]))
+    return out
+
+
 def objects(text):
     """Every {...} JSON object in an answer, read one by one (Qwen sometimes breaks the list around them)."""
     out = []
@@ -108,8 +132,8 @@ def main():
     text = {r["id"]: r["text"] for r in reqs}
     timing = {}
     t0 = time.time()
-    groups = [list(range(len(reqs)))] if len(reqs) <= ONE_GROUP else \
-        topic_groups(sentence_vectors([r["text"] for r in reqs]), GROUP)
+    vectors = sentence_vectors([r["text"] for r in reqs])
+    groups = [list(range(len(reqs)))] if len(reqs) <= ONE_GROUP else topic_groups(vectors, GROUP)
     timing["groups"] = round(time.time() - t0, 1)
     print(f"pv: {len(reqs)} requirements in {len(groups)} topic groups {sorted(len(g) for g in groups)}", flush=True)
 
@@ -167,7 +191,8 @@ def main():
     timing["propose"] = round(time.time() - t, 1)
     variants = {pair_key(x["id"], y["id"]) for x, y in combinations(reqs, 2)
                 if word_similarity(x["text"], y["text"]) >= VARIANT}
-    cands = sorted(set(proposed) | variants)
+    neighbours = neighbour_pairs(reqs, vectors)
+    cands = sorted(set(proposed) | variants | neighbours)
     print(f"pv: proposed {len(proposed)} pairs in {timing['propose']}s, + {len(variants - set(proposed))} "
           f"near-identical -> {len(cands)} to verify", flush=True)
 
@@ -186,6 +211,7 @@ def main():
                  if (w := fn(text[a], text[b]))}
         p = proposed.get((a, b))
         results.append({"a": a, "b": b, "proposed_in": sorted(p["samples"]) if p else [],
+                        "neighbour": (a, b) in neighbours,
                         "clash": p["clash"] if p else None, "variant": (a, b) in variants, "rules": rules,
                         "verify_ab": verdict(vouts[n]), "verify_ba": verdict(vouts[n + len(cands)]),
                         "raw_ab": vouts[n][-400:], "raw_ba": vouts[n + len(cands)][-400:]})

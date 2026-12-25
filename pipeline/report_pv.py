@@ -3,7 +3,7 @@
 Decision (settings in CONFIG; chosen on the dev files uav + small only, with tools/ablate_pv.py):
   verified    the verifier says "conflict" in both orders (orders = "both") or in one (orders = "either"),
               and, if no_witness is set, it found no behaviour that satisfies both
-  support     how many of the K proposer samples listed the pair (near-identical pairs count as proposed)
+  support     how many of the K proposer samples listed the pair (near-identical and neighbour pairs count as 1)
   REPORTED    verified and support >= min_support            CONFIRMED  ... and support >= confirm_support
   worth a look  the verifier said "conflict" in only one order
 Text rules: operator_flip / only_list report a pair as at least "likely" (precise on dev);
@@ -24,7 +24,7 @@ def decide(r, cfg=CONFIG):
     ok = [x["conflict"] and x["same_subject"] and (x["witness"] is None or not cfg["no_witness"]) for x in v]
     n_ok = sum(ok)
     verified = n_ok == 2 if cfg["orders"] == "both" else n_ok >= 1
-    support = len(r["proposed_in"]) + (1 if r["variant"] and not r["proposed_in"] else 0)
+    support = len(r["proposed_in"]) + (1 if (r["variant"] or r.get("neighbour")) and not r["proposed_in"] else 0)
     status = None
     if verified and support >= cfg["min_support"]:
         status = "confirmed" if support >= cfg["confirm_support"] else "likely"
