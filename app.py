@@ -313,9 +313,11 @@ def process(job):
     run_step(job, ["text_rules.py", ds])
 
     step(6, "freeing memory for Qwen-9B")
-    stop_kev()                               # second judge: Gärtner's original tree; confirms our findings
-    run_step(job, ["alice_faithful.py", ds])
+    stop_kev()
     thorough = job["mode"] == "think"
+    (out_dir(ds) / "alice_faithful.json").unlink(missing_ok=True)
+    if thorough:                             # Gärtner's original tree: only labels findings "confirmed", never
+        run_step(job, ["alice_faithful.py", ds])   # changes which are reported, so only in Thorough mode
     if thorough and load(out_dir(ds) / "route.json")["counts"]["llm"]:
         run_step(job, ["judge_llm.py", ds])  # Thorough: Qwen's own opinion on the disputed pairs as well
 

@@ -8,6 +8,7 @@
 # and a score in runs/scores.md if data/<dataset>/gold.json exists.
 # KEV_DIR: where the kev repository is (default: ../kev). PY: the Python to use (default: python).
 # TOPIC_GROUPS=0 skips the topic-group step in quick/thorough mode (the v7 pipeline as it was).
+# JUDGE2=1 also runs Judge 2 (Gärtner's ALICE tree) in quick/thorough mode, for the "confirmed" label.
 set -e
 cd "$(dirname "$0")"
 DS=${1:-small}
@@ -30,7 +31,15 @@ timed() {   # timed <name> <command...>: run a step and note how long it took (m
 
 timed split      $PY $P/split.py $DS                # 1. documents -> requirements (one per sentence)
 if [ "$MODE" = pv ]; then
-  timed propose_verify $PY $P/propose_verify.py $DS ${K:-3}   # topic groups -> Qwen proposes -> Qwen verifies
+  # VERIFIER: the model that checks each proposed pair (default gpt-oss-20b if downloaded, otherwise Qwen itself)
+  VERIFIER=${VERIFIER:-$( [ -d models/gpt-oss-20b-mxfp4-q4 ] && echo models/gpt-oss-20b-mxfp4-q4 || echo qwen )}
+  rm -f runs/$DS/pv_qwen.json
+  if [ "$VERIFIER" = qwen ]; then
+    timed propose_verify $PY $P/propose_verify.py $DS ${K:-3}            # Qwen proposes and verifies
+  else
+    timed propose env PV_VERIFY=0 $PY $P/propose_verify.py $DS ${K:-3}   # Qwen proposes (topic groups)
+    timed verify $PY tools/reverify.py $DS $VERIFIER low                # the verifier checks each pair
+  fi
   timed report         $PY $P/report_pv.py $DS
   TOTAL=$(( $(date +%s) - START )); printf "total\t%s\n" $TOTAL >> $TIMING
   echo "time: $(awk -F'\t' 'NR>1 && $1!="total" {printf "%s %ss · ", $1, $2}' $TIMING)total $((TOTAL / 60)) min $((TOTAL % 60)) s"
@@ -64,7 +73,10 @@ else
   timed judge1     $PY $P/alice.py $DS              # 7. Judge 1: our ALICE questions, answered by Kev
   timed text_rules $PY $P/text_rules.py $DS         #    text logic rules (operator flip, only-list, ...)
   pkill -f "python -m kev.serve" || true            #    free the memory for Qwen
-  timed judge2     $PY $P/alice_faithful.py $DS     # 8. Judge 2: Gärtner's original ALICE tree (Qwen)
+  # 8. Judge 2 (Gärtner's original ALICE tree, Qwen) is off by default: it never changes which pairs are
+  #    reported (Judge 1 >= 0.40 decides), only the "confirmed" label. JUDGE2=1 turns it back on.
+  rm -f runs/$DS/alice_faithful.json
+  if [ "${JUDGE2:-0}" = 1 ]; then timed judge2 $PY $P/alice_faithful.py $DS; fi
   if [ "$MODE" = thorough ]; then
     timed judge_llm $PY $P/judge_llm.py $DS         #    optional: Qwen's own opinion on the disputed pairs
     timed report    $PY $P/report.py $DS thorough   # 9. report

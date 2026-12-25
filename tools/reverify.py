@@ -15,8 +15,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
 from common import load, save  # noqa: E402
 from propose_verify import VERIFY, verdict  # noqa: E402
+from report_pv import decide  # noqa: E402
+import os  # noqa: E402
 
 BATCH = 4
+ORDERS = os.environ.get("ORDERS", "either")   # "either": b->a only when a->b found nothing; "ab": a->b only
 
 
 def final_text(out):
@@ -31,7 +34,7 @@ def main():
     ds, model_dir = sys.argv[1], sys.argv[2]
     effort = sys.argv[3] if len(sys.argv) > 3 else "low"
     run = ROOT / "runs" / ds
-    backup = run / "pv_qwen.json"
+    backup = run / "pv_qwen.json"               # the proposer's output (and Qwen's own verdicts, if it verified)
     if not backup.exists():
         shutil.copy(run / "pv.json", backup)
     pv = load(backup)
@@ -50,27 +53,57 @@ def main():
         return tok.apply_chat_template([{"role": "user", "content": prompt}], add_generation_prompt=True,
                                        tokenize=True, reasoning_effort=effort)
 
-    prompts = [VERIFY.format(brief=pv["brief"], a=text[a], b=text[b]) for a, b in cands] + \
-              [VERIFY.format(brief=pv["brief"], a=text[b], b=text[a]) for a, b in cands]
-    t1 = time.time()
-    outs = []
-    for i in range(0, len(prompts), BATCH):
-        outs += batch_generate(model, tok, [enc(p) for p in prompts[i:i + BATCH]], max_tokens=1200).texts
-        print(f"reverify: {min(i + BATCH, len(prompts))}/{len(prompts)} ({time.time() - t1:.0f}s)", flush=True)
-    verify_s = round(time.time() - t1, 1)
+    # Speed-ups that do not change any decision (rule: a pair counts when EITHER order finds a conflict):
+    #  - pairs a text rule decides anyway (duplicate / opposite conditions: never reported; operator flip /
+    #    only-list: always reported) are not asked at all
+    #  - b->a is only asked when a->b did not already find a conflict
+    #  - answers are cached by model + prompt (runs/<ds>/verify_cache.json), so a re-run asks nothing again
+    def settled(r):
+        yes = {"conflict": True, "witness": None, "same_subject": True, "why": ""}
+        hi, lo = dict(r, verify_ab=yes, verify_ba=yes), dict(r, verify_ab=None, verify_ba=None)
+        reported = lambda x: decide(x) in ("confirmed", "likely")
+        return reported(hi) == reported(lo)
 
-    n = len(cands)
-    unreadable = 0
-    for k, r in enumerate(pv["results"]):
-        ab, ba = verdict(final_text(outs[k])), verdict(final_text(outs[k + n]))
-        unreadable += (ab is None) + (ba is None)
-        r.update({"verify_ab": ab, "verify_ba": ba, "raw_ab": outs[k][-600:], "raw_ba": outs[k + n][-600:]})
-    pv["verifier"] = {"model": model_dir, "reasoning_effort": effort, "load_s": load_s, "verify_s": verify_s,
+    cache_file = run / "verify_cache.json"
+    cache = load(cache_file) if cache_file.exists() else {}
+    t1 = time.time()
+    asked = [0]
+
+    def ask(prompts):
+        keys = [f"{model_dir}|{effort}|{p}" for p in prompts]
+        todo = [k for k in dict.fromkeys(keys) if k not in cache]
+        for i in range(0, len(todo), BATCH):
+            chunk = todo[i:i + BATCH]
+            outs = batch_generate(model, tok, [enc(k.split("|", 2)[2]) for k in chunk], max_tokens=1200).texts
+            cache.update(zip(chunk, outs))
+            asked[0] += len(chunk)
+            save(cache_file, cache)
+            print(f"reverify: {asked[0]} asked ({time.time() - t1:.0f}s)", flush=True)
+        return [cache[k] for k in keys]
+
+    rows = pv["results"]
+    for r in rows:
+        r.update({"verify_ab": None, "verify_ba": None, "raw_ab": None, "raw_ba": None})
+    need = [r for r in rows if not settled(r)]
+    outs = ask([VERIFY.format(brief=pv["brief"], a=text[r["a"]], b=text[r["b"]]) for r in need])
+    for r, out in zip(need, outs):
+        r["verify_ab"], r["raw_ab"] = verdict(final_text(out)), out[-600:]
+    yes = lambda v: bool(v and v["conflict"] and v["same_subject"] and v["witness"] is None)
+    second = [r for r in need if not yes(r["verify_ab"])] if ORDERS == "either" else []
+    outs = ask([VERIFY.format(brief=pv["brief"], a=text[r["b"]], b=text[r["a"]]) for r in second])
+    for r, out in zip(second, outs):
+        r["verify_ba"], r["raw_ba"] = verdict(final_text(out)), out[-600:]
+    verify_s = round(time.time() - t1, 1)
+    unreadable = sum(r["raw_ab"] is not None and r["verify_ab"] is None for r in rows) + \
+        sum(r["raw_ba"] is not None and r["verify_ba"] is None for r in rows)
+    pv["verifier"] = {"model": model_dir, "reasoning_effort": effort, "orders": ORDERS, "load_s": load_s,
+                      "verify_s": verify_s, "asked": asked[0], "settled_by_rules": len(rows) - len(need),
                       "unreadable": unreadable}
     pv["timing"]["verify"] = verify_s
     save(run / "pv.json", pv)
-    print(f"reverify: {n} pairs ({2 * n} answers, {unreadable} unreadable) with {model_dir} in {verify_s}s "
-          f"(+ {load_s}s loading)")
+    print(f"reverify: {len(rows)} pairs, {len(rows) - len(need)} settled by text rules, {len(need)} asked a->b, "
+          f"{len(second)} asked b->a ({asked[0]} new answers, {unreadable} unreadable) with {model_dir} in "
+          f"{verify_s}s (+ {load_s}s loading)")
 
 
 if __name__ == "__main__":

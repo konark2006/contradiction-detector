@@ -14,6 +14,7 @@ Output: runs/<dataset>/pv.json
 Usage:  python pipeline/propose_verify.py promise-p10 [K]      (nothing else may hold the GPU memory)
 """
 import json
+import os
 import re
 import sys
 import time
@@ -174,7 +175,7 @@ def main():
     t = time.time()
     vp = [VERIFY.format(brief=brief, a=text[a], b=text[b]) for a, b in cands] + \
          [VERIFY.format(brief=brief, a=text[b], b=text[a]) for a, b in cands]
-    vouts = run_batches(vp, 220)
+    vouts = run_batches(vp, 220) if os.environ.get("PV_VERIFY", "1") == "1" else [""] * len(vp)   # 0: propose only
     timing["verify"] = round(time.time() - t, 1)
 
     # 5. text rules + save everything
