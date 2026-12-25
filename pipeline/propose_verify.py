@@ -8,7 +8,8 @@
   4. VERIFY    every candidate pair, asked in both orders: Qwen must first try to describe ONE system behaviour
                that satisfies both. Only if it finds none is it a conflict. This targets the most common false
                alarm: compatible options ("place ships horizontally" vs "vertically").
-  5. The text rules (operator flip, only-list, duplicates, opposite conditions) run on the candidates (no model).
+  5. The text rules (text_rules.pair_rules: operator/modality flip, only-list, duplicates, opposite conditions,
+     both-forbid, narrower copy) run on the candidates (no model).
 Every raw answer is saved, so report_pv.py can apply different decision rules without asking Qwen again.
 Output: runs/<dataset>/pv.json
 Usage:  python pipeline/propose_verify.py promise-p10 [K]      (nothing else may hold the GPU memory)
@@ -24,7 +25,7 @@ from alice import VARIANT, word_similarity
 from candidates import sentence_vectors
 from common import QWEN, dataset_arg, limit_mlx_memory, load, out_dir, pair_key, save
 from doc_llm import topic_groups
-from text_rules import identical_text, only_list, operator_flip, opposite_conditions
+from text_rules import pair_rules
 
 BATCH = 6
 ONE_GROUP = 40           # documents up to this size are read as one group (Qwen handles 40 short lines)
@@ -206,9 +207,7 @@ def main():
     # 5. text rules + save everything
     results = []
     for n, (a, b) in enumerate(cands):
-        rules = {name: w for name, fn in (("identical_text", identical_text), ("operator_flip", operator_flip),
-                                          ("only_list", only_list), ("opposite_conditions", opposite_conditions))
-                 if (w := fn(text[a], text[b]))}
+        rules = pair_rules(text[a], text[b])
         p = proposed.get((a, b))
         results.append({"a": a, "b": b, "proposed_in": sorted(p["samples"]) if p else [],
                         "neighbour": (a, b) in neighbours,

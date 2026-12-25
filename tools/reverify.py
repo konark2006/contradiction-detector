@@ -16,7 +16,8 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 from common import load, save  # noqa: E402
 from propose_verify import VERIFY, verdict  # noqa: E402
 from report_pv import decide  # noqa: E402
-from alice import word_similarity  # noqa: E402
+from alice import word_similarity
+from text_rules import pair_rules  # noqa: E402
 import os  # noqa: E402
 
 BATCH = int(os.environ.get("BATCH", 4))   # answers generated together (6 fits at 12.3 GB but is only ~5% faster)
@@ -44,6 +45,8 @@ def main():
         shutil.copy(run / "pv.json", backup)
     pv = load(backup)
     text = {r["id"]: r["text"] for r in load(run / "requirements.json")}
+    for r in pv["results"]:                      # the rules may be newer than the saved proposals
+        r["rules"] = pair_rules(text[r["a"]], text[r["b"]])
     cands = [(r["a"], r["b"]) for r in pv["results"]]
 
     import mlx.core as mx
