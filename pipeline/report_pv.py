@@ -25,7 +25,7 @@ def decide(r, cfg=CONFIG):
     ok = [x["conflict"] and x["same_subject"] and (x["witness"] is None or not cfg["no_witness"]) for x in v]
     n_ok = sum(ok)
     verified = n_ok == 2 if cfg["orders"] == "both" else n_ok >= 1
-    support = len(r["proposed_in"]) + (1 if (r["variant"] or r.get("neighbour") or r.get("kg") or r.get("rule")) and not r["proposed_in"] else 0)
+    support = len(r["proposed_in"]) + (1 if (r["variant"] or r.get("neighbour") or r.get("kg") or r.get("rule") or r.get("whole")) and not r["proposed_in"] else 0)
     status = None
     if verified and support >= cfg["min_support"]:
         status = "confirmed" if support >= cfg["confirm_support"] else "likely"
