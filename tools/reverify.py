@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 from common import load, save  # noqa: E402
 from propose_verify import FREQ, MARK, VERIFY, VERIFY_V2, verdict  # noqa: E402
 from report_pv import decide  # noqa: E402
+from text_rules import CONFLICT_RULES  # noqa: E402
 from alice import word_similarity
 from text_rules import pair_rules  # noqa: E402
 BATCH = int(os.environ.get("BATCH", 4))   # answers generated together (6 fits at 12.3 GB but is only ~5% faster)
@@ -24,6 +25,8 @@ CHUNK = int(os.environ.get("CHUNK", BATCH))   # prompts per call; > BATCH (conti
 PREFILL = 2                           # prompts read in at once (reading in needs the most memory: 8 ran out)
 MAX_TOKENS = int(os.environ.get("MAX_TOKENS", 1000))   # 400 was tried: it cut off ~10% of new answers (2 real conflicts on uav)
 WEAK_VARIANT = 0.75                   # near-identical pairs below this that Qwen never proposed: not asked
+SKIP_A = os.environ.get("SKIP_A") == "1"   # step 1.1 of docs/speed_plan.md: not proposed + word similarity < 0.30
+DRAFT = os.environ.get("DRAFT") == "1"     # step 1.3: draft-style short reasoning
 FAST = os.environ.get("FAST") == "1"   # pair at the END of the prompt, the shared start read in once and reused
 ORDERS = os.environ.get("ORDERS", "either")   # "either": b->a only when a->b found nothing; "ab": a->b only;
 #   "smart": b->a only when a->b found nothing AND said "different subjects" (or was unreadable): on the saved dev+test
@@ -52,6 +55,9 @@ def main():
         r["rules"] = pair_rules(text[r["a"]], text[r["b"]])
     cands = [(r["a"], r["b"]) for r in pv["results"]]
     prompt = VERIFY_V2 if os.environ.get("VERIFY_PROMPT") == "v2" else VERIFY
+    if DRAFT:             # Chain of Draft (arXiv 2502.18600): keep each reasoning step to a few words
+        prompt = prompt.replace("Reply with JSON only:", "Think in short drafts: at most 5 words per step, at most 8 "
+                                "steps, then answer.\nReply with JSON only:")
     if FAST:              # same text, reordered: instructions + examples + brief first, the pair last
         head, rest = prompt.split("R1: {a}\nR2: {b}\n\n", 1)
         prompt = rest.replace("Read R1 and R2 literally", "Read the requirements R1 and R2 given at the end "
@@ -83,6 +89,9 @@ def main():
         # near-identical only (never proposed), similarity 0.60-0.75: gpt-oss found no conflict in any of them on
         # the dev files (uav, small), so they are not asked
         ta, tb = text[r["a"]], text[r["b"]]
+        if SKIP_A and not r["proposed_in"] and not r.get("rule") and not r.get("kg") and not r.get("whole") and \
+                not any(k in CONFLICT_RULES for k in r["rules"]) and word_similarity(ta, tb) < 0.30:
+            return True
         marked = bool(MARK.search(ta)) != bool(MARK.search(tb))
         fa, fb = ({m.group(0).lower() for m in FREQ.finditer(t)} for t in (ta, tb))
         if r["variant"] and not r["proposed_in"] and not r.get("neighbour") and not marked and \
