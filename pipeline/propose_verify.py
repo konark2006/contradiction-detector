@@ -25,6 +25,7 @@ from alice import VARIANT, word_similarity
 from candidates import sentence_vectors
 from common import QWEN, dataset_arg, limit_mlx_memory, load, out_dir, pair_key, save
 from doc_llm import topic_groups
+from rule_candidates import rule_pairs
 from text_rules import pair_rules
 
 BATCH = 6
@@ -238,7 +239,8 @@ def main():
     variants = {pair_key(x["id"], y["id"]) for x, y in combinations(reqs, 2)
                 if word_similarity(x["text"], y["text"]) >= VARIANT}
     neighbours = neighbour_pairs(reqs, vectors)
-    cands = sorted(set(proposed) | variants | neighbours)
+    rule = rule_pairs(reqs)                          # "only X" vs another actor, different numbers for the same thing
+    cands = sorted(set(proposed) | variants | neighbours | set(rule))
     print(f"pv: proposed {len(proposed)} pairs in {timing['propose']}s, + {len(variants - set(proposed))} "
           f"near-identical -> {len(cands)} to verify", flush=True)
 
@@ -255,7 +257,7 @@ def main():
         rules = pair_rules(text[a], text[b])
         p = proposed.get((a, b))
         results.append({"a": a, "b": b, "proposed_in": sorted(p["samples"]) if p else [],
-                        "neighbour": (a, b) in neighbours,
+                        "neighbour": (a, b) in neighbours, "rule": rule.get((a, b)),
                         "clash": p["clash"] if p else None, "variant": (a, b) in variants, "rules": rules,
                         "verify_ab": verdict(vouts[n]), "verify_ba": verdict(vouts[n + len(cands)]),
                         "raw_ab": vouts[n][-400:], "raw_ba": vouts[n + len(cands)][-400:]})
