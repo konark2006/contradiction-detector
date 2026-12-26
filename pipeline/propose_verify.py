@@ -79,6 +79,40 @@ Reply with JSON only:
   "conflict": true/false, "why": "one short sentence"}}"""
 
 
+# Variant with the guardrails of the four-view detector (github.com/a0707komi-tech/four-view-requirement-conflict-
+# detection, prompts/_shared_core.txt): no loopholes from assumed splits, divergent prescriptions count.
+VERIFY_V2 = """Context: {brief}
+
+R1: {a}
+R2: {b}
+
+Read R1 and R2 literally, the way a tester checks them. Do they conflict?
+First check: are they about the same thing (the same capability, data item, state, limit or situation)? If they are
+about different subjects, it is never a conflict.
+If they are about the same thing, they CONFLICT when any of these holds:
+- impossible together: no single system can pass a literal test of both;
+- inconsistent: they prescribe different things for the same thing, e.g. different values, limits, frequencies,
+  states or actors ("only X" vs Y doing it), even if you could imagine a design that somehow reconciles them;
+- interference: obeying one would block or undermine the other in the same situation.
+They do NOT conflict when one behaviour passes both exactly as written: offering both options when neither says
+"only"; a stricter limit that also meets the other; situations the TEXT itself keeps apart (different conditions
+that cannot happen at the same time).
+Guardrails: never resolve a pair by assuming a split the text does not state (different components, modes, user
+groups, times, copies or scopes). Do not rewrite bounds, negations or modal words. Do not call it a conflict only
+because one requirement is badly worded.
+Examples (from other systems):
+- "Passwords must have at least 8 characters" / "Passwords must have at least 12 characters": 12 or more passes
+  both. No conflict (one is stricter).
+- "Logs must be kept for at least 7 days" / "Logs are deleted after 30 days": keep 30 days, then delete. No conflict.
+- "The report page loads within 3 seconds" / "Users can export reports as PDF": different subjects. No conflict.
+- "Backups run every night" / "Backups run once a week": different frequencies for the same backups. Conflict.
+- "Only managers may approve refunds" / "Support agents approve refunds under 20 EUR": the agents' approvals break
+  "only managers". Conflict (do not assume the agents are managers).
+Reply with JSON only:
+{{"same_subject": true/false, "witness": "a behaviour that satisfies both as written, or null",
+  "conflict": true/false, "why": "one short sentence"}}"""
+
+
 MARK = re.compile(r"\b(only|never|not|no|none|prevent|prevents|forbid|forbidden|cannot|can't|except|unless|"
                   r"stop|stops|disallow|deny|denied|exclusively|restricted|prohibit|prohibited|without)\b", re.I)
 FREQ = re.compile(r"\b(daily|weekly|monthly|yearly|annually|hourly|every \w+|once (?:a|per|every) \w+|"

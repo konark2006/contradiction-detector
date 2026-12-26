@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
 from common import load, save  # noqa: E402
-from propose_verify import FREQ, MARK, VERIFY, verdict  # noqa: E402
+from propose_verify import FREQ, MARK, VERIFY, VERIFY_V2, verdict  # noqa: E402
 from report_pv import decide  # noqa: E402
 from alice import word_similarity
 from text_rules import pair_rules  # noqa: E402
@@ -48,6 +48,7 @@ def main():
     for r in pv["results"]:                      # the rules may be newer than the saved proposals
         r["rules"] = pair_rules(text[r["a"]], text[r["b"]])
     cands = [(r["a"], r["b"]) for r in pv["results"]]
+    prompt = VERIFY_V2 if os.environ.get("VERIFY_PROMPT") == "v2" else VERIFY
 
     import mlx.core as mx
     from mlx_lm import batch_generate, load as load_model
@@ -103,7 +104,7 @@ def main():
     for r in rows:
         r.update({"verify_ab": None, "verify_ba": None, "raw_ab": None, "raw_ba": None})
     need = [r for r in rows if not settled(r)]
-    outs = ask([VERIFY.format(brief=pv["brief"], a=text[r["a"]], b=text[r["b"]]) for r in need])
+    outs = ask([prompt.format(brief=pv["brief"], a=text[r["a"]], b=text[r["b"]]) for r in need])
     for r, out in zip(need, outs):
         r["verify_ab"], r["raw_ab"] = verdict(final_text(out)), out[-600:]
     yes = lambda v: bool(v and v["conflict"] and v["same_subject"] and v["witness"] is None)
@@ -111,7 +112,7 @@ def main():
     # which only give way when both orders say conflict
     soft = lambda r: "both_prohibit" in r["rules"] or "subset" in r["rules"]
     second = [r for r in need if not yes(r["verify_ab"]) or soft(r)] if ORDERS == "either" else []
-    outs = ask([VERIFY.format(brief=pv["brief"], a=text[r["b"]], b=text[r["a"]]) for r in second])
+    outs = ask([prompt.format(brief=pv["brief"], a=text[r["b"]], b=text[r["a"]]) for r in second])
     for r, out in zip(second, outs):
         r["verify_ba"], r["raw_ba"] = verdict(final_text(out)), out[-600:]
     verify_s = round(time.time() - t1, 1)
