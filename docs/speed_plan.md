@@ -61,3 +61,10 @@ Other runtimes (llama.cpp/Ollama/LM Studio), mlx upgrade, KV quantization, bigge
 | promise-p2 | 631 s | 414 s (-34%) | 0.88 | 0.80 |
 Group judging (tools/group_verify.py): 74 s on broker but F1 0.57-0.60, not used.
 Old behaviour: SKIP_A=0 DRAFT=0. Note: the saved runs/*/pv.json results were made with the old verifier.
+
+## Test files (run once) - reverted to the old verifier
+| file | old F1 | new F1 (skip + draft) |
+|---|---|---|
+| promise-p6 | 0.33 | 0.29 (skip rule lost 49-87) |
+| promise-p10 | 0.64 | 0.43 (draft: -2 real, +3 false alarms), only ~10% faster |
+Dev gain did not hold on test, so SKIP_A / DRAFT are off by default again.
