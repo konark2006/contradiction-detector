@@ -25,8 +25,10 @@ CHUNK = int(os.environ.get("CHUNK", BATCH))   # prompts per call; > BATCH (conti
 PREFILL = 2                           # prompts read in at once (reading in needs the most memory: 8 ran out)
 MAX_TOKENS = int(os.environ.get("MAX_TOKENS", 1000))   # 400 was tried: it cut off ~10% of new answers (2 real conflicts on uav)
 WEAK_VARIANT = 0.75                   # near-identical pairs below this that Qwen never proposed: not asked
-SKIP_A = os.environ.get("SKIP_A") == "1"   # step 1.1 of docs/speed_plan.md: not proposed + word similarity < 0.30
-DRAFT = os.environ.get("DRAFT") == "1"     # step 1.3: draft-style short reasoning
+# Default since 2026-12-26 (docs/speed_plan.md step 1; set to 0 for the old behaviour). Tested on broker and
+# promise-p2 with fresh answers on the same candidates: verify time -31% / -34%, F1 0.70 -> 0.80 / 0.88 -> 0.80.
+SKIP_A = os.environ.get("SKIP_A", "1") == "1"   # skip pairs no Qwen reading proposed with word similarity < 0.30
+DRAFT = os.environ.get("DRAFT", "1") == "1"     # draft-style short reasoning (Chain of Draft, arXiv 2502.18600)
 FAST = os.environ.get("FAST") == "1"   # pair at the END of the prompt, the shared start read in once and reused
 ORDERS = os.environ.get("ORDERS", "either")   # "either": b->a only when a->b found nothing; "ab": a->b only;
 #   "smart": b->a only when a->b found nothing AND said "different subjects" (or was unreadable): on the saved dev+test

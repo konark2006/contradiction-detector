@@ -53,3 +53,11 @@ Pairs are independent: split the verify list across N machines (free Kaggle/Cola
 ### Not worth doing
 Other runtimes (llama.cpp/Ollama/LM Studio), mlx upgrade, KV quantization, bigger batches, smaller generative judges
 (gpt-oss-20b has only ~3.6B active parameters, a dense 4B is not faster), whole-file reading by a 20B model.
+
+## Step 1 results (2026-12-26) - skip rule + draft reasoning are now the default
+| file | old verify | new verify | old F1 | new F1 |
+|---|---|---|---|---|
+| broker | 313 s | 216 s (-31%) | 0.70 | 0.80 |
+| promise-p2 | 631 s | 414 s (-34%) | 0.88 | 0.80 |
+Group judging (tools/group_verify.py): 74 s on broker but F1 0.57-0.60, not used.
+Old behaviour: SKIP_A=0 DRAFT=0. Note: the saved runs/*/pv.json results were made with the old verifier.
