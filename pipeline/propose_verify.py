@@ -1,16 +1,17 @@
-"""PV mode: propose, then verify. One Qwen process does everything (no Kev, no DeBERTa, no reloads).
+"""Step 1 of the latest pipeline: Qwen reads the requirements and proposes pairs that could conflict.
 
-  1. MiniLM groups the requirements by topic (doc_llm.topic_groups: at most 16 per group, border overlap).
-  2. BRIEF     Qwen writes 2-3 sentences on what the system is, plus key terms (context for every later prompt).
-  3. PROPOSE   Qwen reads each group K times (1 greedy + K-1 sampled) and lists every pair that COULD conflict
-               (high recall; doubtful cases included). Near-identical sentences (word similarity >= 0.6) are
-               added as candidates too, since a requirement written twice with one change is common.
-  4. VERIFY    every candidate pair, asked in both orders: Qwen must first try to describe ONE system behaviour
-               that satisfies both. Only if it finds none is it a conflict. This targets the most common false
-               alarm: compatible options ("place ships horizontally" vs "vertically").
-  5. The text rules (text_rules.pair_rules: operator/modality flip, only-list, duplicates, opposite conditions,
-     both-forbid, narrower copy) run on the candidates (no model).
-Every raw answer is saved, so report_pv.py can apply different decision rules without asking Qwen again.
+  1. Topic groups   MiniLM (a small sentence model) puts requirements about the same topic together.
+                    Documents of up to 40 requirements are read as one group.
+  2. Brief          Qwen writes 2-3 sentences on what the system is (context for every later question).
+  3. Propose        Qwen reads each group K times (once carefully, K-1 times with some randomness) and lists every
+                    pair that COULD conflict. More readings catch more pairs.
+  4. More pairs     added without a model: near-identical sentences, each requirement's 2 most similar neighbours
+                    (when one has "only / never / not ..." or they give different numbers), and the rule candidates
+                    (rule_candidates.py).
+  5. Verify         (only when Qwen is also the verifier) each pair in both orders with the VERIFY question.
+                    In the latest pipeline PV_VERIFY=0 is set and gpt-oss verifies instead (tools/reverify.py).
+  6. Text rules     (text_rules.pair_rules) run on every candidate.
+Every raw answer is saved, so the report can apply different decision rules without asking Qwen again.
 Output: runs/<dataset>/pv.json
 Usage:  python pipeline/propose_verify.py promise-p10 [K]      (nothing else may hold the GPU memory)
 """
@@ -28,10 +29,10 @@ from doc_llm import topic_groups
 from rule_candidates import rule_pairs
 from text_rules import pair_rules
 
-BATCH = 6
+BATCH = 6                # prompts Qwen answers at the same time
 ONE_GROUP = 40           # documents up to this size are read as one group (Qwen handles 40 short lines)
 GROUP = 24               # larger documents: topic groups of at most this many requirements
-TEMP = 0.7
+TEMP = 0.7               # randomness of the extra readings
 
 BRIEF = """Here are the requirements of one software system.
 In 2-3 sentences, say what the system is, who uses it and its main objects. Then list up to 8 key terms that
@@ -120,55 +121,110 @@ FREQ = re.compile(r"\b(daily|weekly|monthly|yearly|annually|hourly|every \w+|onc
                   r"\d+(?:\.\d+)?\s*(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|times|%|percent)?)\b", re.I)
 
 
-# wider "restriction" rule: tested on dev (uav, small, promise-p2, broker) and rejected: +1 real conflict for
-# 4 false alarms. RESTRICT_K = 0 switches it off; 4 / 0.45 is the tested setting.
-RESTRICT_K, RESTRICT_SIM = 0, 0.45
-
-
 def neighbour_pairs(reqs, vectors, k=2):
-    """Extra candidates (no model call): each requirement's k most similar requirements (MiniLM), when one of the
-    two has a restriction word (only, never, prevent, ...) or the two state different frequencies or numbers.
-    Catches pairs Qwen did not list or that fell into different topic groups. Chosen on the dev files (uav, small,
-    promise-p2, broker): real conflicts among the candidates 46/51 -> 49/51, for about 0.2 extra pairs per
-    requirement.
-    Plus a wider "restriction" rule: exactly one of the two has a restriction word, one is among the other's
-    RESTRICT_K most similar, cosine >= RESTRICT_SIM ("Only the seller agent shall mark it sold" vs "the system
-    marks it sold automatically")."""
-    sims = (vectors @ vectors.T).clone()
-    sims.fill_diagonal_(-1)
-    freq = [{m.group(0).lower() for m in FREQ.finditer(r["text"])} for r in reqs]
-    marked = [bool(MARK.search(r["text"])) for r in reqs]
-    out = set()
+    """Extra candidates (no model): each requirement with its k most similar requirements (MiniLM), when one of
+    the two has a restriction word (only, never, prevent, ...) or the two give different numbers or frequencies.
+    This catches pairs Qwen did not list or that fell into different topic groups.
+    Chosen on the dev files: real conflicts among the candidates 46/51 -> 49/51, for ~0.2 extra pairs per requirement.
+    (A wider rule, "exactly one has a restriction word and they are similar", was tested and rejected: +1 real
+    conflict for 4 false alarms.)"""
+    similarity = (vectors @ vectors.T).clone()
+    similarity.fill_diagonal_(-1)                                  # a requirement is not its own neighbour
+    numbers = [{m.group(0).lower() for m in FREQ.finditer(r["text"])} for r in reqs]
+    restricted = [bool(MARK.search(r["text"])) for r in reqs]
+    found = set()
     for i in range(len(reqs)):
-        for j in sims[i].topk(min(k, len(reqs) - 1)).indices.tolist():
-            if marked[i] or marked[j] or (freq[i] and freq[j] and freq[i] != freq[j]):
-                out.add(pair_key(reqs[i]["id"], reqs[j]["id"]))
-        for j in (sims[i].topk(min(RESTRICT_K, len(reqs) - 1)).indices.tolist() if RESTRICT_K else []):
-            if marked[i] != marked[j] and sims[i, j] >= RESTRICT_SIM:
-                out.add(pair_key(reqs[i]["id"], reqs[j]["id"]))
-    return out
+        closest = similarity[i].topk(min(k, len(reqs) - 1)).indices.tolist()
+        for j in closest:
+            different_numbers = numbers[i] and numbers[j] and numbers[i] != numbers[j]
+            if restricted[i] or restricted[j] or different_numbers:
+                found.add(pair_key(reqs[i]["id"], reqs[j]["id"]))
+    return found
 
 
 def objects(text):
-    """Every {...} JSON object in an answer, read one by one (Qwen sometimes breaks the list around them)."""
-    out = []
-    for m in re.finditer(r"\{[^{}]*\}", text.split("</think>")[-1]):
+    """Every {...} JSON object in a model answer, read one by one (Qwen sometimes breaks the list around them).
+    Anything before </think> (the model's thinking) is ignored."""
+    found = []
+    answer = text.split("</think>")[-1]
+    for match in re.finditer(r"\{[^{}]*\}", answer):
         try:
-            out.append(json.loads(m.group(0)))
+            found.append(json.loads(match.group(0)))
         except json.JSONDecodeError:
             pass
-    return out
+    return found
 
 
 def verdict(text):
-    for o in objects(text):
-        if "conflict" in o:
-            witness = o.get("witness")
-            if isinstance(witness, str) and witness.strip().lower() in ("", "null", "none", "n/a"):
-                witness = None
-            return {"conflict": o.get("conflict") is True, "witness": witness,
-                    "same_subject": o.get("same_subject") is not False, "why": str(o.get("why", ""))[:200]}
+    """Read a verifier answer: {"conflict", "witness", "same_subject", "why"}, or None if there is no answer."""
+    for obj in objects(text):
+        if "conflict" not in obj:
+            continue
+        witness = obj.get("witness")
+        if isinstance(witness, str) and witness.strip().lower() in ("", "null", "none", "n/a"):
+            witness = None
+        return {"conflict": obj.get("conflict") is True,
+                "witness": witness,
+                "same_subject": obj.get("same_subject") is not False,
+                "why": str(obj.get("why", ""))[:200]}
     return None
+
+
+class Qwen:
+    """Qwen3.5-9B on the Mac GPU (MLX). ask(prompts) answers a list of prompts, BATCH at a time."""
+
+    def __init__(self):
+        import mlx.core as mx
+        from mlx_lm import load as load_model
+        limit_mlx_memory(8.0)
+        mx.random.seed(0)
+        self.model, self.tokenizer = load_model(QWEN)
+
+    def ask(self, prompts, max_tokens, temp=0.0):
+        from mlx_lm import batch_generate
+        from mlx_lm.sample_utils import make_sampler
+        answers = []
+        for i in range(0, len(prompts), BATCH):
+            batch = [self.encode(p) for p in prompts[i:i + BATCH]]
+            answers += batch_generate(self.model, self.tokenizer, batch, max_tokens=max_tokens,
+                                      sampler=make_sampler(temp=temp)).texts
+        return answers
+
+    def encode(self, prompt):
+        return self.tokenizer.apply_chat_template([{"role": "user", "content": prompt}], add_generation_prompt=True,
+                                                  tokenize=True, enable_thinking=False)
+
+
+def numbered_listing(reqs, group):
+    """The requirements of one group as a numbered list: "1: The system shall ..." """
+    return "\n".join(f"{n}: {reqs[i]['text']}" for n, i in enumerate(group, start=1))
+
+
+def propose(qwen, reqs, groups, brief, K):
+    """Qwen reads every group K times. Returns {(id_a, id_b): {"samples": {reading numbers}, "clash": reason}}."""
+    jobs = []                                 # (group, reading number, prompt)
+    for group in groups:
+        prompt = PROPOSE.format(brief=brief, listing=numbered_listing(reqs, group))
+        for reading in range(K):
+            jobs.append((group, reading, prompt))
+    careful = qwen.ask([p for g, s, p in jobs if s == 0], 600)               # reading 0: no randomness
+    random_readings = qwen.ask([p for g, s, p in jobs if s > 0], 600, TEMP) if K > 1 else []
+    careful, random_readings = iter(careful), iter(random_readings)
+
+    proposed = {}
+    for group, reading, _ in jobs:
+        answer = next(careful) if reading == 0 else next(random_readings)
+        for obj in objects(answer):
+            try:
+                a, b = int(obj["a"]), int(obj["b"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if 1 <= a <= len(group) and 1 <= b <= len(group) and a != b:
+                key = pair_key(reqs[group[a - 1]]["id"], reqs[group[b - 1]]["id"])
+                if key not in proposed:
+                    proposed[key] = {"samples": set(), "clash": str(obj.get("clash", ""))[:200]}
+                proposed[key]["samples"].add(reading)
+    return proposed
 
 
 def main():
@@ -178,95 +234,74 @@ def main():
     reqs = load(run / "requirements.json")
     text = {r["id"]: r["text"] for r in reqs}
     timing = {}
-    t0 = time.time()
+    t_start = time.time()
+
+    # 1. topic groups
     vectors = sentence_vectors([r["text"] for r in reqs])
-    groups = [list(range(len(reqs)))] if len(reqs) <= ONE_GROUP else topic_groups(vectors, GROUP)
-    timing["groups"] = round(time.time() - t0, 1)
+    if len(reqs) <= ONE_GROUP:
+        groups = [list(range(len(reqs)))]
+    else:
+        groups = topic_groups(vectors, GROUP)
+    timing["groups"] = round(time.time() - t_start, 1)
     print(f"pv: {len(reqs)} requirements in {len(groups)} topic groups {sorted(len(g) for g in groups)}", flush=True)
 
-    import mlx.core as mx
-    from mlx_lm import batch_generate, load as load_model
-    from mlx_lm.sample_utils import make_sampler
-    limit_mlx_memory(8.0)
-    mx.random.seed(0)
     t = time.time()
-    model, tok = load_model(QWEN)
+    qwen = Qwen()
     timing["load"] = round(time.time() - t, 1)
-
-    def enc(prompt):
-        return tok.apply_chat_template([{"role": "user", "content": prompt}], add_generation_prompt=True,
-                                       tokenize=True, enable_thinking=False)
-
-    def run_batches(prompts, max_tokens, temp=0.0):
-        outs = []
-        for i in range(0, len(prompts), BATCH):
-            outs += batch_generate(model, tok, [enc(p) for p in prompts[i:i + BATCH]], max_tokens=max_tokens,
-                                   sampler=make_sampler(temp=temp)).texts
-        return outs
 
     # 2. brief
     t = time.time()
     listing = "\n".join(f"- {r['text']}" for r in reqs)
-    brief = run_batches([BRIEF.format(listing=listing)], 220)[0].split("</think>")[-1].strip()
+    brief = qwen.ask([BRIEF.format(listing=listing)], 220)[0].split("</think>")[-1].strip()
     timing["brief"] = round(time.time() - t, 1)
     print(f"pv: brief ({timing['brief']}s): {brief[:160]}...", flush=True)
 
-    # 3. propose: each group K times (sample 0 greedy, the others sampled)
+    # 3. propose
     t = time.time()
-    prompts, owners = [], []
-    for g in groups:
-        listing = "\n".join(f"{n}: {text[reqs[i]['id']]}" for n, i in enumerate(g, start=1))
-        for s in range(K):
-            prompts.append(PROPOSE.format(brief=brief, listing=listing))
-            owners.append((g, s))
-    outs = run_batches([p for p, (_, s) in zip(prompts, owners) if s == 0], 600)
-    if K > 1:
-        outs_s = run_batches([p for p, (_, s) in zip(prompts, owners) if s > 0], 600, TEMP)
-    proposed = {}            # pair -> {"samples": [..], "clash": first reason}
-    it0, its = iter(outs), iter(outs_s if K > 1 else [])
-    for g, s in owners:
-        out = next(it0) if s == 0 else next(its)
-        for o in objects(out):
-            try:
-                a, b = int(o["a"]), int(o["b"])
-            except (KeyError, TypeError, ValueError):
-                continue
-            if 1 <= a <= len(g) and 1 <= b <= len(g) and a != b:
-                k = pair_key(reqs[g[a - 1]]["id"], reqs[g[b - 1]]["id"])
-                p = proposed.setdefault(k, {"samples": set(), "clash": str(o.get("clash", ""))[:200]})
-                p["samples"].add(s)
+    proposed = propose(qwen, reqs, groups, brief, K)
     timing["propose"] = round(time.time() - t, 1)
-    variants = {pair_key(x["id"], y["id"]) for x, y in combinations(reqs, 2)
-                if word_similarity(x["text"], y["text"]) >= VARIANT}
-    neighbours = neighbour_pairs(reqs, vectors)
-    rule = rule_pairs(reqs)                          # "only X" vs another actor, different numbers for the same thing
-    cands = sorted(set(proposed) | variants | neighbours | set(rule))
-    print(f"pv: proposed {len(proposed)} pairs in {timing['propose']}s, + {len(variants - set(proposed))} "
-          f"near-identical -> {len(cands)} to verify", flush=True)
 
-    # 4. verify, both orders
+    # 4. more pairs without a model
+    variants = set()
+    for x, y in combinations(reqs, 2):
+        if word_similarity(x["text"], y["text"]) >= VARIANT:
+            variants.add(pair_key(x["id"], y["id"]))
+    neighbours = neighbour_pairs(reqs, vectors)
+    rule = rule_pairs(reqs)
+    candidates = sorted(set(proposed) | variants | neighbours | set(rule))
+    print(f"pv: proposed {len(proposed)} pairs in {timing['propose']}s, + {len(variants - set(proposed))} "
+          f"near-identical -> {len(candidates)} to verify", flush=True)
+
+    # 5. verify in both orders (skipped with PV_VERIFY=0: gpt-oss verifies later)
     t = time.time()
-    vp = [VERIFY.format(brief=brief, a=text[a], b=text[b]) for a, b in cands] + \
-         [VERIFY.format(brief=brief, a=text[b], b=text[a]) for a, b in cands]
-    vouts = run_batches(vp, 220) if os.environ.get("PV_VERIFY", "1") == "1" else [""] * len(vp)   # 0: propose only
+    if os.environ.get("PV_VERIFY", "1") == "1":
+        prompts = [VERIFY.format(brief=brief, a=text[a], b=text[b]) for a, b in candidates]
+        prompts += [VERIFY.format(brief=brief, a=text[b], b=text[a]) for a, b in candidates]
+        answers = qwen.ask(prompts, 220)
+    else:
+        answers = [""] * (2 * len(candidates))
     timing["verify"] = round(time.time() - t, 1)
 
-    # 5. text rules + save everything
+    # 6. text rules + save everything
     results = []
-    for n, (a, b) in enumerate(cands):
-        rules = pair_rules(text[a], text[b])
+    for n, (a, b) in enumerate(candidates):
+        answer_ab, answer_ba = answers[n], answers[n + len(candidates)]
         p = proposed.get((a, b))
-        results.append({"a": a, "b": b, "proposed_in": sorted(p["samples"]) if p else [],
-                        "neighbour": (a, b) in neighbours, "rule": rule.get((a, b)),
-                        "clash": p["clash"] if p else None, "variant": (a, b) in variants, "rules": rules,
-                        "verify_ab": verdict(vouts[n]), "verify_ba": verdict(vouts[n + len(cands)]),
-                        "raw_ab": vouts[n][-400:], "raw_ba": vouts[n + len(cands)][-400:]})
-    timing["total_model"] = round(time.time() - t0, 1)
+        results.append({"a": a, "b": b,
+                        "proposed_in": sorted(p["samples"]) if p else [],
+                        "neighbour": (a, b) in neighbours,
+                        "rule": rule.get((a, b)),
+                        "clash": p["clash"] if p else None,
+                        "variant": (a, b) in variants,
+                        "rules": pair_rules(text[a], text[b]),
+                        "verify_ab": verdict(answer_ab), "verify_ba": verdict(answer_ba),
+                        "raw_ab": answer_ab[-400:], "raw_ba": answer_ba[-400:]})
+    timing["total_model"] = round(time.time() - t_start, 1)
     save(run / "pv.json", {"model": "Qwen3.5-9B", "K": K, "temp": TEMP, "brief": brief, "timing": timing,
                            "groups": [[reqs[i]["id"] for i in g] for g in groups], "results": results})
-    yes = sum(bool(r["verify_ab"] and r["verify_ab"]["conflict"] and r["verify_ba"] and r["verify_ba"]["conflict"])
-              for r in results)
-    print(f"pv: verified {len(cands)} pairs in {timing['verify']}s; {yes} conflict in both orders | {timing}")
+    both = sum(bool(r["verify_ab"] and r["verify_ab"]["conflict"] and r["verify_ba"] and r["verify_ba"]["conflict"])
+               for r in results)
+    print(f"pv: verified {len(candidates)} pairs in {timing['verify']}s; {both} conflict in both orders | {timing}")
 
 
 if __name__ == "__main__":
