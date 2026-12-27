@@ -162,6 +162,10 @@ keys:</p>
 <tr><td>promise-p6</td><td>test</td><td class="num">0.33</td><td class="num">0.64</td><td>worldvista</td><td>unseen</td><td class="num">0.50</td><td class="num">0.69</td></tr>
 <tr><td colspan="4"></td><td><b>Mean</b> (10 files)</td><td></td><td class="num"><b>0.64</b></td><td class="num"><b>0.73</b></td></tr>
 </table>
+<div class="box"><b>Note on the models.</b> Every model we use is free, open and small enough for a laptop, and
+used as downloaded: <b>none was trained or fine-tuned for this task</b>. Larger paid models, or models trained on
+requirement contradictions, would very likely do better; plain Claude, a large paid model, already does. Our
+numbers show what is possible for free, offline and without training.</div>
 <p>Honest summary: for a small public document, a strong online LLM reading everything at once (plain Claude) is
 more accurate. Our pipeline's value is that it runs <b>offline and free</b>, that every step can be <b>inspected and
 measured</b> on its own, and that the Kev decision model makes the expensive check about <b>16% faster</b> without
