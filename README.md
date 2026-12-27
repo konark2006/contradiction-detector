@@ -113,6 +113,12 @@ Precision and recall per file, and every report, are in [`results/scores.md`](re
 [`results/reports/`](results/reports/). "Plain Claude" is Claude reading the whole requirement list once (see
 [`results/claude_baseline/`](results/claude_baseline/) for how and the caveats).
 
+> **Note on the models.** Every model in this pipeline (Qwen3.5-9B, Kev-4B, gpt-oss-20b, MiniLM) is free and open,
+> small enough to run on a 16 GB laptop, and used **as downloaded: none of them was trained or fine-tuned for this
+> task**. Larger paid models, or models trained on requirement contradictions, would very likely score higher: plain
+> Claude, a large paid model, already does (0.73 vs 0.64) without any pipeline around it. The numbers here show what
+> is possible for free, offline, with no training.
+
 What the numbers show:
 - **Plain Claude is best on average.** For a small public document, a strong LLM reading everything at once is
   hard to beat. The pipelines' advantage is that they run offline and free (requirement documents are often
