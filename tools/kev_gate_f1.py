@@ -1,8 +1,10 @@
-"""F1 with and without the Kev gate, on the same saved gpt-oss answers (no model is started).
+"""F1 and run time with and without the Kev gate, on the same saved gpt-oss answers (no model is started).
 
 The gate only removes pairs before gpt-oss is asked, so "with the gate" = the saved answers with every pair whose
 Kev score is under the threshold treated as not asked. This isolates the gate's effect from gpt-oss's run-to-run
 noise (about +-0.1 F1). Needs runs/<ds>/pv.json and runs/<ds>/kev_scores.json.
+Time (estimated, in seconds) = Qwen's measured propose time + 12 s loading gpt-oss + 4.5 s per gpt-oss answer;
+with the gate also + 6 s starting Kev + Kev's measured scoring time, and fewer gpt-oss answers.
   python tools/kev_gate_f1.py            -> results/kev_gate/f1.json (shown on the web app's Home page)
 """
 import json
@@ -15,6 +17,9 @@ from common import data_dir, load, pair_key  # noqa: E402
 from report_pv import decide  # noqa: E402
 
 THRESHOLD = 0.02
+SECONDS_PER_ANSWER = 4.5     # one gpt-oss answer (measured on the saved runs)
+GPT_OSS_LOAD = 12            # loading gpt-oss
+KEV_START = 6                # starting Kev from its saved merged weights
 
 
 def f1(found, gold):
@@ -47,9 +52,16 @@ def main():
                 row = dict(row, verify_ab=None, verify_ba=None)               # not asked
             if decide(row) in ("confirmed", "likely"):
                 with_gate.add(key)
+        timing = load(run / "pv.json")["timing"]
+        propose = sum(timing.get(k, 0) for k in ("groups", "load", "brief", "propose"))
+        kev_seconds = load(run / "kev_scores.json")["seconds"]
+        seconds_without = propose + GPT_OSS_LOAD + SECONDS_PER_ANSWER * answers
+        seconds_with = propose + KEV_START + kev_seconds + GPT_OSS_LOAD + SECONDS_PER_ANSWER * (answers - skipped)
         results[ds] = {"without_kev": f1(without, gold), "with_kev": f1(with_gate, gold),
                        "answers": answers, "answers_skipped": skipped,
-                       "real_conflicts_lost": len((without - with_gate) & gold)}
+                       "real_conflicts_lost": len((without - with_gate) & gold),
+                       "seconds_without": round(seconds_without), "seconds_with": round(seconds_with),
+                       "kev_seconds": kev_seconds}
         print(ds, results[ds])
     out = ROOT / "results" / "kev_gate" / "f1.json"
     out.write_text(json.dumps({"threshold": THRESHOLD, "note": __doc__.split("\n\n")[1].strip(), "f1": results},
