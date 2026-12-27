@@ -1,10 +1,10 @@
 """Shared settings and helpers for all pipeline steps."""
 import json
+import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FACTS_CACHE = ROOT / "data" / "facts_cache.json"   # Qwen's fact cards, by sentence text (shared by all datasets)
 KEV_URL = "http://127.0.0.1:8009/v1/systemone"      # the Kev server (see README)
 
 
@@ -14,8 +14,6 @@ def model_path(local_name, hub_id):
     return str(local) if local.exists() else hub_id
 
 
-MINILM = "sentence-transformers/all-MiniLM-L6-v2"
-DEBERTA = model_path("nli-deberta-v3-large", "cross-encoder/nli-deberta-v3-large")
 QWEN = model_path("qwen3.5-9b-mlx-4bit", "mlx-community/Qwen3.5-9B-MLX-4bit")
 
 
@@ -37,7 +35,8 @@ def data_dir(name: str) -> Path:
 
 
 def out_dir(name: str) -> Path:
-    d = ROOT / "runs" / name
+    """runs/<name>; formal/run_formal.sh sets OUT_SUFFIX=-formal, so the formal approach writes to runs/<name>-formal."""
+    d = ROOT / "runs" / (name + os.environ.get("OUT_SUFFIX", ""))
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -59,13 +58,7 @@ def dataset_arg() -> str:
     return sys.argv[1] if len(sys.argv) > 1 else "small"
 
 
-def texts(run: Path) -> dict:
-    """{requirement id: sentence}"""
-    return {r["id"]: r["text"] for r in load(run / "requirements.json")}
-
-
-# The question Kev and Qwen answer about a pair. The examples are deliberately not taken from any test document.
-LABELS = ["contradicts", "compatible", "unrelated"]
+# The question Kev answers about a pair (Kev gate). The examples are deliberately not taken from any test document.
 INSTRUCTIONS = "What is the relationship between requirement A and requirement B?"
 CRITERIA = {
     "contradicts": "A and B cannot both be satisfied at the same time: obeying one means breaking the other. This "
@@ -85,8 +78,3 @@ def limit_mlx_memory(gb=8.0):
     import mlx.core as mx
     mx.set_memory_limit(int(gb * 1e9))
     mx.set_cache_limit(int(0.5e9))
-
-
-def checked_pairs(run):
-    """The pairs the judges look at (checked.json, written by alice.py or select_fast.py), as (a, b) tuples."""
-    return [tuple(p) for p in load(Path(run) / "checked.json")]

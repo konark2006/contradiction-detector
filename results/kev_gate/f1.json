@@ -61,16 +61,6 @@
    "seconds_without": 814,
    "seconds_with": 714,
    "kev_seconds": 173.4
-  },
-  "small": {
-   "without_kev": 1.0,
-   "with_kev": 1.0,
-   "answers": 22,
-   "answers_skipped": 0,
-   "real_conflicts_lost": 0,
-   "seconds_without": 166,
-   "seconds_with": 181,
-   "kev_seconds": 9.1
   }
  }
 }

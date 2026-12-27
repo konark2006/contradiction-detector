@@ -1,5 +1,7 @@
 # The pipeline, step by step
 
+(The formal approach we tried, Prolog over extracted facts, is described in [`../formal/README.md`](../formal/README.md).)
+
 The problem: a document with *n* requirements has n(n-1)/2 pairs. PROMISE p10 has 68 requirements, so 2,278
 pairs, and only 13 of them are real contradictions. Asking a large model about every pair is far too slow on a
 laptop. So the pipeline first finds a short list of suspicious pairs (cheap), and spends the expensive checks only
@@ -16,7 +18,7 @@ documents
   5. report       decide confirmed / likely / worth a look; text rules have the last word
 ```
 
-Run it with `./run_all.sh <dataset> pv` (or the web app). Each step writes JSON into `runs/<dataset>/`, and only one
+Run it with `./run_all.sh <dataset>` (or the web app). Each step writes JSON into `runs/<dataset>/`, and only one
 model is in memory at a time: Qwen, then Kev, then gpt-oss (16 GB is not enough for two of them together).
 
 One pair from the small example is followed through the steps:
@@ -98,9 +100,9 @@ soft rule (both forbid / narrower copy) needs both orders to agree. Every answer
 Our pair: "R1 requires storing phone numbers in plain text, while R2 requires them to be encrypted at rest." No
 witness, so: conflict.
 
-Speed options we tried and rejected (shorter answers, a prompt cache, one question for both orders, judging whole
-groups at once, skipping pairs by word overlap) are in `tools/experiments/reverify_all_options.py` and
-`docs/speed_plan.md`. Each either lost accuracy on the test files or added false alarms.
+Why both orders: gpt-oss treats R1 as the main rule and tries to fit R2 around it, so swapping them sometimes changes
+its answer. Asking A→B only (on the saved answers of 9 files) would ask 45% fewer questions but lose 15 real
+conflicts (mean F1 0.65 → 0.59). See "What we tried and rejected" below.
 
 ## 5. Report (`pipeline/report_pv.py`)
 
@@ -114,7 +116,7 @@ For every candidate:
   - never a conflict: an exact duplicate, opposite conditions ("if X" vs "if not X"); "both forbid it" and
     "one is a narrower copy" too, unless gpt-oss said conflict in both orders.
 
-These settings were chosen on the dev files only (uav, small) with `tools/ablate_pv.py`.
+These settings were chosen on the dev files only (uav, small), by re-deciding the saved answers with different rules.
 
 Our pair: verified, support 3 → **confirmed**.
 
@@ -130,12 +132,27 @@ false alarm with the reason it was decided that way. One line is added to `runs/
 To avoid tuning on the test data, the files were split once:
 - **dev** (choose settings): uav, small, promise-p2, broker
 - **test** (run once after a choice): promise-p6, promise-p10, library
-- **unseen** (only at the end): coffee, etcs
+- **unseen** (only at the end): coffee, etcs, worldvista
 
 A setting was adopted only if it helped on dev *and* did not hurt on test. Example: skipping pairs by word overlap
 plus shorter answers made dev 31–34% faster with similar F1, but test F1 fell (p10 0.64 → 0.43), so it was reverted.
 
 Note: gpt-oss's answers vary from run to run by about ±0.1 F1 on one file, so small differences are noise.
+
+## What we tried and rejected
+
+Each idea was measured on the saved answers or on the dev files, then checked on test:
+
+| Idea | Result |
+|---|---|
+| Ask gpt-oss A→B only (no B→A) | 45% fewer questions, 15 real conflicts lost, mean F1 0.65 → 0.59 |
+| 2 Qwen readings instead of 3 | missed real conflicts on dev |
+| 1 Qwen reading / no Qwen readings (rules only) | mean F1 0.65 → 0.64 / 0.61; small 1.00 → 0.77 without readings |
+| Both orders in one gpt-oss question | saved ≤ 13%, lost real conflicts |
+| B→A only after "different subjects" | lost real conflicts |
+| Only gpt-oss's yes/no probability, no written witness | F1 0.70 → 0.49 |
+| Skip pairs by word overlap + shorter answers | dev 31–34% faster, but test F1 fell (p10 0.64 → 0.43) |
+| Kev alone as the judge | F1 0.57–0.67: good as a filter, not as the judge |
 
 ## Where the settings are
 

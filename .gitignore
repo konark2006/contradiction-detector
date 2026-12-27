@@ -1,6 +1,5 @@
 # outputs of the pipeline and the web app
 runs/
-data/upload-*/
 data/uploads/
 # downloaded models (optional local copies)
 models/
@@ -10,9 +9,3 @@ __pycache__/
 .venv/
 .DS_Store
 *.log
-# LaTeX build files
-docs/*.aux
-docs/*.log
-docs/*.out
-# personal notes, not part of the project
-misc/

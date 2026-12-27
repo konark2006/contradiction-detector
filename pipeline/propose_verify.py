@@ -1,4 +1,4 @@
-"""Step 1 of the latest pipeline: Qwen reads the requirements and proposes pairs that could conflict.
+"""Step 2 of the LLM pipeline: Qwen reads the requirements and proposes pairs that could conflict.
 
   1. Topic groups   MiniLM (a small sentence model) puts requirements about the same topic together.
                     Documents of up to 40 requirements are read as one group.
@@ -22,11 +22,9 @@ import sys
 import time
 from itertools import combinations
 
-from alice import VARIANT, word_similarity
-from candidates import sentence_vectors
 from common import QWEN, dataset_arg, limit_mlx_memory, load, out_dir, pair_key, save
-from doc_llm import topic_groups
 from rule_candidates import rule_pairs
+from similarity import VARIANT, sentence_vectors, topic_groups, word_similarity
 from text_rules import pair_rules
 
 BATCH = 6                # prompts Qwen answers at the same time

@@ -1,4 +1,4 @@
-"""Report step of the latest pipeline: decide which pairs to report, then write report.md / .html / .json.
+"""Step 5 of the LLM pipeline (report): decide which pairs to report, then write report.md / .html / .json.
 
 How a pair is decided (settings in CONFIG, chosen on the dev files only):
   1. Verified:  gpt-oss said "conflict" in at least one order (A->B or B->A), the two are about the same subject,
@@ -15,7 +15,7 @@ Usage:  python pipeline/report_pv.py promise-p10
 from datetime import datetime
 
 from common import dataset_arg, load, out_dir, save
-from report import cite, write_html, write_markdown
+from report_writer import cite, write_html, write_markdown
 from text_rules import CONFLICT_RULES, NO_CONFLICT_RULES
 
 CONFIG = {"orders": "either", "no_witness": True, "min_support": 1, "confirm_support": 2}   # frozen on uav + small (dev)
@@ -114,16 +114,14 @@ def main():
             continue
         support = len(row["proposed_in"])
         a, b = reqs[row["a"]], reqs[row["b"]]
-        item = {"a": {**a, "citation": cite(a)}, "b": {**b, "citation": cite(b)}, "decided_by": "propose-verify",
-                "status": status, "found_by": ["topic group"] * bool(support) + list(row["rules"]),
-                "prolog_rules": [], "who": explain(row, pv, kev_scores), "alice_score": support / pv["K"],
-                "alice_kind": None, "alice_situation": None, "alice_same": None, "alice_tree": None,
-                "p_contra": support / pv["K"], "p_kev": kev_scores.get(f"{row['a']}|{row['b']}"), "p_nli": None}
+        item = {"a": {**a, "citation": cite(a)}, "b": {**b, "citation": cite(b)}, "status": status,
+                "found_by": ["topic group"] * bool(support) + list(row["rules"]), "who": explain(row, pv, kev_scores),
+                "support": support / pv["K"], "p_kev": kev_scores.get(f"{row['a']}|{row['b']}")}
         if status == "possible":
             worth_a_look.append(item)
         else:
             reported.append(item)
-    reported.sort(key=lambda it: (it["status"] != "confirmed", -it["alice_score"]))
+    reported.sort(key=lambda it: (it["status"] != "confirmed", -it["support"]))
 
     docs = sorted({r["doc"] for r in reqs.values()})
     gate = f" The Kev decision model scored all {len(kev_scores)} pairs first;" if kev_scores else ""
@@ -133,19 +131,17 @@ def main():
                f"one behaviour that satisfies both. Generated {datetime.now():%Y-%m-%d %H:%M}.")
     title = f"Contradiction report: {ds}"
     n_confirmed = sum(it["status"] == "confirmed" for it in reported)
-    write_markdown(run / "report.md", title, summary, [], reported, worth_a_look)
-    write_html(run / "report.html", title, summary, [], reported, worth_a_look)
-    save(run / "report.json", {"title": title, "summary": summary, "warnings": [], "documents": docs,
-                               "requirements": len(reqs), "pairs": len(pv["results"]), "kev_checked": len(kev_scores),
-                               "escalated": 0, "tau": None, "alice_checked": len(pv["results"]), "prolog_found": 0,
-                               "confirmed": n_confirmed, "contradictions": reported, "possible": worth_a_look})
+    write_markdown(run / "report.md", title, summary, reported, worth_a_look)
+    write_html(run / "report.html", title, summary, reported, worth_a_look)
+    save(run / "report.json", {"title": title, "summary": summary, "documents": docs, "requirements": len(reqs),
+                               "pairs": len(pv["results"]), "kev_checked": len(kev_scores), "confirmed": n_confirmed,
+                               "contradictions": reported, "possible": worth_a_look})
     # score_report.py uses route.json to explain each miss: why every candidate was decided as it was
     decisions = []
     for row in pv["results"]:
         answers = [(x or {}).get("conflict") for x in (row["verify_ab"], row["verify_ba"])]
         decisions.append({"a": row["a"], "b": row["b"], "decision": decide(row) or "fine",
-                          "reason": f"proposed {len(row['proposed_in'])}/{pv['K']}, verifier {answers}",
-                          "p_nli": None, "p_kev": kev_scores.get(f"{row['a']}|{row['b']}")})
+                          "reason": f"proposed {len(row['proposed_in'])}/{pv['K']}, verifier {answers}"})
     save(run / "route.json", {"decisions": decisions})
     print(f"{len(reported)} contradictions ({n_confirmed} confirmed), {len(worth_a_look)} worth a look -> "
           f"{run / 'report.md'}")

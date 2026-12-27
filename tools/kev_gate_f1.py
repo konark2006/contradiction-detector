@@ -35,11 +35,14 @@ def main():
         ds = run.name
         if not (run / "kev_scores.json").exists() or not (run / "pv.json").exists():
             continue
-        if not (data_dir(ds) / "gold.json").exists():
-            continue
-        gold = {pair_key(g["a"], g["b"]) for g in load(data_dir(ds) / "gold.json")["contradictions"]}
-        kev = load(run / "kev_scores.json")["scores"]
+        if not (data_dir(ds) / "gold.json").exists() or "uploads" in data_dir(ds).parts:
+            continue                                  # no answer key, or a web-app job (a copy of a dataset)
         rows = load(run / "pv.json")["results"]
+        kev = load(run / "kev_scores.json")["scores"]
+        gated = [r for r in rows if kev.get(f"{r['a']}|{r['b']}", 1.0) < THRESHOLD]
+        if gated and all(r["raw_ab"] is None for r in gated):
+            continue                                  # run WITH the gate: no "without Kev" answers to compare
+        gold = {pair_key(g["a"], g["b"]) for g in load(data_dir(ds) / "gold.json")["contradictions"]}
         without, with_gate, answers, skipped = set(), set(), 0, 0
         for row in rows:
             key = pair_key(row["a"], row["b"])

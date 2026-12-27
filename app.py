@@ -1,6 +1,6 @@
 """Web app: pick a dataset or upload your own requirement documents, get a contradiction report.
 
-It runs the latest pipeline (./run_all.sh <dataset> pv), one model at a time (they do not fit in 16 GB together):
+It runs the pipeline (./run_all.sh <dataset>), one model at a time (they do not fit in 16 GB together):
   split -> Qwen proposes pairs -> Kev gate (decision model) -> gpt-oss checks the pairs -> report
 Jobs wait in a queue and run one after another. The page shows every job with a live progress bar.
 The "Load Kev" button prepares Kev before you start (the first start ever builds its merged weights, ~2 min).
@@ -23,6 +23,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+import importlib.util
+
 import httpx
 import uvicorn
 from fastapi import FastAPI, HTTPException
@@ -38,7 +40,7 @@ KEV_URL = "http://127.0.0.1:8009/docs"
 KEV_DIR = Path(os.environ.get("KEV_DIR") or (ROOT.parent / "test_ckl" / "kev" if (ROOT.parent / "test_ckl" / "kev").exists()
                                              else ROOT.parent / "kev")).expanduser()
 
-# The steps of ./run_all.sh <ds> pv, as shown on the page. "key" is the name run_all.sh writes in timing.tsv.
+# The steps of ./run_all.sh <ds>, as shown on the page. "key" is the name run_all.sh writes in timing.tsv.
 STEPS = [
     {"key": "split", "label": "Reading documents"},
     {"key": "propose", "label": "Qwen proposes pairs"},
@@ -143,8 +145,30 @@ def page():
     return (ROOT / "web" / "index.html").read_text()
 
 
+def missing_setup():
+    """What a run still needs (the app itself can be open while ./setup.sh downloads these)."""
+    missing = []
+    if not all(importlib.util.find_spec(m) for m in ("torch", "mlx_lm", "transformers")):
+        missing.append("the model libraries")
+    oss = ROOT / "models" / "gpt-oss-20b-mxfp4-q4"
+    if not (oss / "config.json").exists() or list(oss.glob(".cache/huggingface/download/**/*.incomplete")):
+        missing.append("gpt-oss-20b (about 10 GB)")
+    if not (KEV_DIR / ".venv").exists():
+        missing.append("Kev")
+    return missing
+
+
+@app.get("/api/setup")
+def setup_status():
+    missing = missing_setup()
+    return {"ready": not missing, "missing": missing}
+
+
 @app.post("/api/jobs")
 def new_job(request: NewJob):
+    if missing := missing_setup():
+        raise HTTPException(503, "Still setting up: waiting for " + ", ".join(missing) +
+                                 ". Saved results can be opened meanwhile; Run works once ./setup.sh has finished.")
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     if request.dataset:
         source = data_dir(request.dataset)
@@ -304,11 +328,11 @@ def finished_steps(job):
 
 
 def run_pipeline(job):
-    """./run_all.sh <id> pv, reading its output to show the progress."""
+    """./run_all.sh <id>, reading its output to show the progress."""
     stop_kev()                                    # run_all.sh loads every model in turn: nothing else may be loaded
     (out_dir(job["id"]) / "timing.tsv").unlink(missing_ok=True)
     env = {**os.environ, "PY": PY, "KEV_DIR": str(KEV_DIR), "NO_SCORE": "1"}
-    process = subprocess.Popen(["./run_all.sh", job["id"], "pv"], cwd=ROOT, env=env, text=True,
+    process = subprocess.Popen(["./run_all.sh", job["id"]], cwd=ROOT, env=env, text=True,
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
     processes[job["id"]] = process
     job["step"], job["step_started"] = 0, time.time()
@@ -469,4 +493,4 @@ threading.Thread(target=progress_ticker, daemon=True).start()
 
 if __name__ == "__main__":
     print("Open http://127.0.0.1:8000")
-    uvicorn.run(app, host="127.0.0.1", port=8000, log_level="warning")
+    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("PORT", 8000)), log_level="warning")
