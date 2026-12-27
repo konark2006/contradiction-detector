@@ -4,8 +4,12 @@ Finds pairs of software requirements that contradict each other: two documents t
 from the same component, an "only X may…" that another requirement breaks, limits that cannot both hold. Every
 finding comes with both sentences, their file and line, and the reason it was flagged.
 
-Language models propose suspicious pairs, a small decision model drops the clearly fine ones, and a larger model
-verifies each remaining pair by looking for one system behaviour that satisfies both. Everything runs locally on a 16 GB Apple Silicon Mac with free, open models, one model at a time. No document
+Language models propose suspicious pairs, **[Kev](https://github.com/jaredpalmer/kev), a small decision model,
+drops the clearly harmless ones in seconds**, and a larger model verifies each remaining pair by looking for one
+system behaviour that satisfies both. With the Kev gate, the slow verifier answers 31% fewer questions, runs are
+about 16% faster, and not a single real contradiction is lost (see [The Kev gate](#the-kev-gate)).
+
+Everything runs locally on a 16 GB Apple Silicon Mac with free, open models, one model at a time. No document
 leaves the machine. There is a web app with a job queue and live progress, and a command line.
 
 Built for Constructor Student Labs, Topic 7 ("Finding contradictions in requirements: language models versus
@@ -13,13 +17,13 @@ formal reasoning"). The formal approach we tried (Prolog rules over extracted fa
 with it are in [`formal/`](formal/README.md). How the project got from the first idea to this pipeline, the
 problems on the way and the resources we used: [`docs/approach.pdf`](docs/approach.pdf).
 
-**Quickest start:** open the folder in [Claude Code](https://claude.com/claude-code) and say *"set this up and run
-the web app"* (see [Let Claude set it up](#let-claude-set-it-up)).
+**Quickest start:** paste one line into [Claude Code](https://claude.com/claude-code); the web app opens while the
+models download (see [Let Claude set it up](#let-claude-set-it-up)).
 
 ## How it works
 
 A document with *n* requirements has n(n−1)/2 pairs (68 requirements → 2,278 pairs, of which 13 are real
-conflicts). Checking every pair with a large model is too slow on a laptop, so both pipelines first narrow the
+conflicts). Checking every pair with a large model is too slow on a laptop, so the pipeline first narrows the
 pairs down cheaply (`./run_all.sh <dataset>`):
 
 ```
@@ -38,6 +42,54 @@ documents
 [`docs/pipeline.md`](docs/pipeline.md) explains every step with one example pair followed through,
 and lists the ideas that were tested and rejected. The web app has an animated "How it works" tab.
 
+## The Kev gate
+
+[Kev](https://github.com/jaredpalmer/kev) (Jared Palmer) is a **decision model**: a 4-billion-parameter model
+trained to answer one yes/no question with a probability, instead of writing text. We ask it "do these two
+requirements contradict each other?" for every candidate pair. One answer takes about 0.3 s, against about 4.5 s
+for gpt-oss-20b, so Kev can look at every candidate and send only the ones that matter to the slow verifier.
+
+**How it is used.** Kev scores every candidate (each pair is also asked the other way round when the answer is
+unclear). Pairs with P(contradicts) below 0.02 are not sent to gpt-oss. The threshold was chosen on the dev files
+and then checked on the others. Kev runs alone: it is stopped before gpt-oss starts, so the two never share memory.
+
+**What it saves.** Measured from saved answers, so the comparison is exact (gpt-oss gives the same answers with and
+without the gate; only the number of questions differs):
+
+| File | gpt-oss answers skipped | Real conflicts lost | F1 without → with Kev | Run time without → with Kev |
+|---|---|---|---|---|
+| promise-p2 | 52 of 155 (34%) | 0 | 0.69 → 0.69 | 13:06 → 9:52 (−25%) |
+| broker | 30 of 71 (42%) | 0 | 0.70 → 0.70 | 6:28 → 4:34 (−29%) |
+| library | 48 of 148 (32%) | 0 | 0.84 → **0.86** | 14:26 → 11:24 (−21%) |
+| promise-p6 | 62 of 151 (41%) | 0 | 0.33 → 0.33 | 13:34 → 11:54 (−12%) |
+| promise-p10 | 20 of 135 (15%) | 0 | 0.64 → 0.64 | 12:45 → 11:55 (−7%) |
+| coffee | 2 of 39 (5%) | 0 | 0.67 → 0.67 | 4:00 → 4:08 (+3%) |
+| **Total** | **214 of 699 (31%)** | **0** | never lower | **−16%** |
+
+Measured live in the web app: library 12:52 → 10:21. On a tiny file such as coffee, starting Kev costs about what it
+saves. The Home page of the app shows this table as a chart; `python tools/kev_gate_f1.py` recomputes it, and
+`KEV_GATE=0 ./run_all.sh <dataset>` runs without the gate.
+
+**Why a gate and not the judge.** Kev ranks pairs very well (AUC 0.90–1.00: real conflicts almost always score
+higher than harmless pairs), but where to draw the yes/no line differs from dataset to dataset, so Kev alone as the
+judge reaches only F1 0.57–0.67. As a filter with a very low threshold it removes only pairs that are clearly fine,
+and gpt-oss makes the final call. Letting Kev overrule a gpt-oss "no" was tested and gave mixed results; it is off.
+
+**Making it fit on a 16 GB Mac.** Kev is a LoRA adapter on a base model, and its own loader merges the two at a
+peak of 15.9 GB, which froze the machine. [`tools/kev_serve_lowmem.py`](tools/kev_serve_lowmem.py) merges one
+weight at a time (8.8 GB peak) and saves the merged model in `~/.cache/kev-merged/` (8.4 GB, once). Later starts
+load it directly: about 5 s instead of 2 minutes, with identical answers. The web app has a **Load Kev** button to
+start it ahead of a run and shows whether it is running.
+
+**What we tried with Kev on the way** (details in [`docs/approach.pdf`](docs/approach.pdf)):
+- Kev as the only judge of every pair (first versions): F1 0.94–0.97 on our own easy test set, but much lower on
+  published datasets.
+- Kev answering the small logical questions of the ALICE method (Gärtner, 2024) instead of one big question: good on
+  some files (uav 0.77), poor on others (PROMISE p10 0.17–0.22).
+- Fine-tuning Kev three times on contradiction data (on a cloud GPU): better on its own test split, worse on new
+  files, because the datasets disagree on what counts as a contradiction. The original Kev is used.
+- The larger Kev-9B did not fit in memory.
+
 ## Results
 
 F1 against each dataset's answer key. The files were split once into dev (settings chosen here), test and unseen,
@@ -55,8 +107,7 @@ to avoid tuning on the data we report.
 | coffee | unseen | **0.67** | 0.65 |
 | etcs | unseen | 0.33 | **0.37** |
 | worldvista | unseen | 0.50 | **0.69** |
-| pure | unseen | 0.38 | **0.71** |
-| **Mean** (11 files) | | 0.61 | **0.73** |
+| **Mean** (10 files) | | 0.64 | **0.73** |
 
 Precision and recall per file, and every report, are in [`results/scores.md`](results/scores.md) and
 [`results/reports/`](results/reports/). "Plain Claude" is Claude reading the whole requirement list once (see
@@ -68,35 +119,32 @@ What the numbers show:
   confidential), and that every step can be inspected and measured on its own.
 - One run proves little: gpt-oss's answers vary by about ±0.1 F1 between runs of the same file, and one pair
   changes recall by 5–8 points on these small answer keys.
-- Compared with the formal approach (Prolog rules over extracted facts), this pipeline is better on 8 of 10 files
-  (mean F1 0.61 vs 0.28); see [`formal/`](formal/README.md).
-- The answer keys disagree on what counts as a contradiction. The S3CDA files (uav, worldvista, pure) count
+- Compared with the formal approach (Prolog rules over extracted facts), this pipeline is better on 8 of 9 files
+  (mean F1 0.63 vs 0.25); see [`formal/`](formal/README.md).
+- The answer keys disagree on what counts as a contradiction. The S3CDA files (uav, worldvista) count
   near-duplicates ("shall" vs "must") as conflicts, which the LLM verifier is built to let pass.
-
-**The Kev gate** (a small decision model before the slow verifier) asks fewer questions without losing real
-conflicts. On six files with saved answers both ways: 31% fewer gpt-oss answers (214 of 699), 0 real conflicts
-lost, F1 the same or higher (library 0.84 → 0.86), about 16% less total time. Measured live:
-
-| File | Without the gate | With the gate |
-|---|---|---|
-| library | 12 min 52 s | 10 min 21 s |
-| coffee | 4 min 4 s | 4 min 7 s (on a tiny file, starting Kev costs what it saves) |
 
 Speed: about 7–10 s per requirement, mostly gpt-oss (~4.5 s per answer).
 
 ## Let Claude set it up
 
-The repository has a [`CLAUDE.md`](CLAUDE.md) with step-by-step setup instructions for Claude. Install
-[Claude Code](https://claude.com/claude-code), then:
+If you use [Claude Code](https://claude.com/claude-code), paste this into it (any folder):
 
-```bash
-git clone https://github.com/konark2006/contradiction-detector.git && cd contradiction-detector
-claude "set this up and run the web app"
+```text
+Clone https://github.com/konark2006/contradiction-detector, read its CLAUDE.md and follow it to set it up and open the web app.
 ```
 
-Claude checks the machine (Apple Silicon, memory, disk), creates the Python environment, downloads gpt-oss
-(about 10 GB, after telling you), installs Kev, starts the web app and gives you the address. Then you can keep
-asking in plain words, for example *"run the pipeline on library"*, *"open the report of worldvista"* or
+Or, if you have already cloned or forked the repository, start Claude in its folder and say *"set this up"*
+(`claude "set this up"`). Claude reads [`CLAUDE.md`](CLAUDE.md), the step-by-step instructions written for it:
+
+1. checks the machine (Apple Silicon, memory, disk, Python);
+2. installs the four small packages the app needs and **opens the web app in your browser** (about a minute);
+3. starts the large downloads in the background with [`setup.sh`](setup.sh): the model libraries, gpt-oss-20b
+   (about 10 GB) and Kev.
+
+While the downloads run you can already browse every dataset and its saved result; a note in the corner says what
+is still downloading, and **Run** works once it disappears. Claude tells you when it is done. After that you can
+keep asking in plain words, for example *"run the pipeline on library"*, *"open the report of worldvista"* or
 *"compare our result on etcs with plain Claude"*. It follows the rules in `CLAUDE.md`, such as running only one
 model at a time.
 
@@ -106,18 +154,15 @@ Needs an Apple Silicon Mac (the models run with MLX), Python 3.12 or 3.13, [uv](
 about 25 GB of disk for the models.
 
 ```bash
-# 1. this repository
 git clone https://github.com/konark2006/contradiction-detector.git && cd contradiction-detector
 python3.13 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-
-# 2. the verifier: gpt-oss-20b for MLX (about 10 GB)
-hf download mlx-community/gpt-oss-20b-MXFP4-Q4 --local-dir models/gpt-oss-20b-mxfp4-q4
-
-# 3. Kev (https://github.com/jaredpalmer/kev), next to this folder
-git clone https://github.com/jaredpalmer/kev.git ../kev
-(cd ../kev && uv sync --extra serve)
+pip install fastapi uvicorn pydantic httpx    # enough for the web app
+./setup.sh                                     # everything else: packages, gpt-oss-20b (~10 GB), Kev in ../kev
 ```
+
+`setup.sh` installs `requirements.txt`, downloads `mlx-community/gpt-oss-20b-MXFP4-Q4` into
+`models/gpt-oss-20b-mxfp4-q4`, clones [Kev](https://github.com/jaredpalmer/kev) next to this folder and runs
+`uv sync --extra serve` there. It skips what is already done, so running it again is safe.
 
 The other models download from Hugging Face the first time they are used: `sentence-transformers/all-MiniLM-L6-v2`
 (topic groups), `mlx-community/Qwen3.5-9B-MLX-4bit` (proposer and fact cards) and `jaredpalmer/kev-4b` (through
@@ -180,7 +225,6 @@ for confidential documents.
 | `data/valid/coffee` | RE'24, CoffeeMachine | 20 | 26 | unseen |
 | `data/valid/etcs` | RE'24, ETCS | 75 | 22 | unseen |
 | `data/valid/worldvista` | S3CDA, first half of WorldVista | 75 | 21 | unseen |
-| `data/valid/pure` | S3CDA, PURE (THEMAS) | 67 | 20 | unseen |
 | `data/others/small` | hand-written food-delivery example (7 documents, 5 "traps") | 20 | 8 | dev |
 
 - **RE'24 NLI dataset**: Fazelnia, Koscinski, Herzog and Mirakhorli, "Lessons from the Use of Natural Language
@@ -198,6 +242,7 @@ for confidential documents.
 
 ```
 CLAUDE.md               instructions that let Claude Code set everything up and start the app
+setup.sh                the large downloads (packages, gpt-oss-20b, Kev)
 app.py                  web app (FastAPI): datasets, job queue, live progress, Kev button
 web/index.html          the web page (plain HTML, CSS and JavaScript)
 run_all.sh              runs the pipeline on one dataset
@@ -228,7 +273,7 @@ formal/                 the formal approach (Prolog over fact cards): code, resu
 
 ## Limitations
 
-- Plain Claude is more accurate on average (0.73 vs 0.61 mean F1) when sending the documents to an API is allowed.
+- Plain Claude is more accurate on average (0.73 vs 0.64 mean F1) when sending the documents to an API is allowed.
 - The answer keys are small (8–26 conflicts) and disagree on what a contradiction is, so scores across datasets are
   not directly comparable, and single runs are noisy.
 - Mac only as written (MLX). At 7–10 s per requirement, a 1,000-requirement document would take about 2–3 hours.

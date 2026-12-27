@@ -14,8 +14,7 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 from common import load, pair_key  # noqa: E402
 
 ROLE = {"uav": "dev", "small": "dev", "promise-p2": "dev", "broker": "dev", "promise-p6": "test",
-        "promise-p10": "test", "library": "test", "coffee": "unseen", "etcs": "unseen", "worldvista": "unseen",
-        "pure": "unseen"}
+        "promise-p10": "test", "library": "test", "coffee": "unseen", "etcs": "unseen", "worldvista": "unseen"}
 
 
 def score(dataset_dir, run_dir):

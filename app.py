@@ -23,6 +23,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+import importlib.util
+
 import httpx
 import uvicorn
 from fastapi import FastAPI, HTTPException
@@ -143,8 +145,30 @@ def page():
     return (ROOT / "web" / "index.html").read_text()
 
 
+def missing_setup():
+    """What a run still needs (the app itself can be open while ./setup.sh downloads these)."""
+    missing = []
+    if not all(importlib.util.find_spec(m) for m in ("torch", "mlx_lm", "transformers")):
+        missing.append("the model libraries")
+    oss = ROOT / "models" / "gpt-oss-20b-mxfp4-q4"
+    if not (oss / "config.json").exists() or list(oss.glob(".cache/huggingface/download/**/*.incomplete")):
+        missing.append("gpt-oss-20b (about 10 GB)")
+    if not (KEV_DIR / ".venv").exists():
+        missing.append("Kev")
+    return missing
+
+
+@app.get("/api/setup")
+def setup_status():
+    missing = missing_setup()
+    return {"ready": not missing, "missing": missing}
+
+
 @app.post("/api/jobs")
 def new_job(request: NewJob):
+    if missing := missing_setup():
+        raise HTTPException(503, "Still setting up: waiting for " + ", ".join(missing) +
+                                 ". Saved results can be opened meanwhile; Run works once ./setup.sh has finished.")
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     if request.dataset:
         source = data_dir(request.dataset)
@@ -469,4 +493,4 @@ threading.Thread(target=progress_ticker, daemon=True).start()
 
 if __name__ == "__main__":
     print("Open http://127.0.0.1:8000")
-    uvicorn.run(app, host="127.0.0.1", port=8000, log_level="warning")
+    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("PORT", 8000)), log_level="warning")

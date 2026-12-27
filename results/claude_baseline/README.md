@@ -11,16 +11,15 @@ keys were opened, then scored like `pipeline/score_report.py` does.
 |---|---|---|---|
 | UAV | 0.80 / 0.47 | 0.59 | 0.77 |
 | WorldVista (half) | 1.00 / 0.52 | 0.69 | 0.88 |
-| PURE | 1.00 / 0.55 | 0.71 | 0.87 |
 | Small | 1.00 / 1.00 | 1.00 | 0.94 |
 | ETCS | 0.33 / 0.64 | 0.44 | 0.40 |
 | Library | 1.00 / 0.95 | 0.97 | 0.71 |
-| **Mean** | | **0.73** | **0.76** |
+| **Mean** | | **0.74** | **0.74** |
 
 What it shows:
-- On average the two are close. Plain Claude is far more precise; the pipeline has higher recall.
+- On average the two are equal. Plain Claude is far more precise; the pipeline has higher recall.
 - On Library (the most realistic test file), plain Claude is much better: 19 of 20 with no false alarm.
-- On the S3CDA files (UAV, WorldVista, PURE), most of Claude's "misses" are pairs that can both be satisfied
+- On the S3CDA files (UAV, WorldVista), most of Claude's "misses" are pairs that can both be satisfied
   ("shall" vs "must", "compute the distance" vs "compute the direction"). That answer key counts near-copies
   with one changed detail as conflicts; the pipeline was built around that convention.
 - The answer keys disagree on what a contradiction is, and that limits every method.

@@ -484,6 +484,9 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
   </aside>
 
   <main class="main">
+    <div id="setupBanner" style="display:none;position:fixed;right:24px;bottom:22px;z-index:50;max-width:420px;
+         padding:12px 16px;border-radius:12px;font-size:13px;line-height:1.5;background:#2a2113;
+         border:1px solid rgba(255,190,80,.45);color:#d9cdb8;box-shadow:0 10px 30px rgba(0,0,0,.45)"></div>
 
     <!-- ============================== HOME ============================== -->
     <section class="section active" id="home">
@@ -1458,6 +1461,18 @@ refreshKev();
 refreshJobs();
 setInterval(refreshKev, 2000);
 setInterval(refreshJobs, 1000);
+
+// While ./setup.sh is still downloading, say so (saved results work already; Run waits for the setup)
+async function refreshSetup() {
+  const s = await api("/api/setup").catch(() => null);
+  const banner = document.getElementById("setupBanner");
+  if (!s || s.ready) { banner.style.display = "none"; clearInterval(setupTimer); return; }
+  banner.style.display = "block";
+  banner.innerHTML = `<b style="color:#ffd08a">⏳ Setting up…</b> still downloading ${escapeHtml(s.missing.join(", "))}.
+    You can already browse every dataset and its saved result; <b>Run</b> works once this message disappears.`;
+}
+refreshSetup();
+const setupTimer = setInterval(refreshSetup, 10000);
 </script>
 </body>
 </html>

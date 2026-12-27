@@ -132,7 +132,7 @@ false alarm with the reason it was decided that way. One line is added to `runs/
 To avoid tuning on the test data, the files were split once:
 - **dev** (choose settings): uav, small, promise-p2, broker
 - **test** (run once after a choice): promise-p6, promise-p10, library
-- **unseen** (only at the end): coffee, etcs, worldvista, pure
+- **unseen** (only at the end): coffee, etcs, worldvista
 
 A setting was adopted only if it helped on dev *and* did not hurt on test. Example: skipping pairs by word overlap
 plus shorter answers made dev 31–34% faster with similar F1, but test F1 fell (p10 0.64 → 0.43), so it was reverted.

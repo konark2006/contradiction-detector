@@ -50,12 +50,12 @@ datasets except coffee are cached; with the cache a run takes under a second).
 
 Full table with precision and recall: [`results/scores.md`](results/scores.md); every report is in `results/`.
 
-| | uav | small | p2 | broker | p6 | p10 | library | etcs | worldvista | pure | **mean** |
+| | uav | small | p2 | broker | p6 | p10 | library | etcs | worldvista | **mean** |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Formal (Prolog) | **0.73** | 0.40 | 0.12 | 0.24 | 0.10 | 0.05 | 0.20 | 0.11 | 0.33 | **0.50** | 0.28 |
-| Main pipeline | 0.67 | **1.00** | **0.69** | **0.70** | **0.33** | **0.64** | **0.84** | **0.33** | **0.50** | 0.38 | **0.61** |
+| Formal (Prolog) | **0.73** | 0.40 | 0.12 | 0.24 | 0.10 | 0.05 | 0.20 | 0.11 | **0.33** | 0.25 |
+| Main pipeline | 0.67 | **1.00** | **0.69** | **0.70** | **0.33** | **0.64** | **0.84** | **0.33** | **0.50** | **0.63** |
 
-The formal route is **very precise when it fires** (85–100% on uav, small and pure), and every finding names the
+The formal route is **very precise when it fires** (85–100% on uav and small), and every finding names the
 exact rule, so it is fully explainable. But it finds few of the conflicts, and it is only good on the files its
 rules were written on.
 
@@ -63,7 +63,7 @@ rules were written on.
 
 | Attempt | What happened |
 |---|---|
-| **Prolog over fact cards** (this folder; part of the pipeline from v3 to v7) | Precise, low recall; mean F1 0.28 on its own |
+| **Prolog over fact cards** (this folder; part of the pipeline from v3 to v7) | Precise, low recall; mean F1 0.25 on its own |
 | **ALICE** (Gärtner & Göhlich 2024: requirements split into parts, a fixed decision tree of logical questions) | As in the thesis, on all pairs of uav: F1 0.14 (126 false alarms). With our filters and Kev answering the questions it reached 0.77 on uav (v7), but only 0.17–0.22 on PROMISE p10 |
 | **Knowledge graph** (fact cards → a graph of things merged by meaning → pairs on the same thing that differ) | 63 new pairs on the dev files with 0 new real conflicts; 130 on the test files with 2. No multi-hop chain in any dataset |
 | **Z3 (an SMT solver)**: Qwen writes a small logic encoding of a pair, Z3 checks whether both can hold | On promise-p2 per pair: 6 found, all correct (precision 1.00, recall 0.46, F1 0.63 vs 0.64 for gpt-oss), faster (341 s vs 550 s). Encoding a whole topic group at once was too sloppy (F1 0.14) |
@@ -79,11 +79,11 @@ The knowledge-graph and Z3 code is in the git history (tag `before-cleanup`: `to
    like this: the extraction, not the logic, is the bottleneck.
 2. **The rules only cover what we thought of.** Every new kind of conflict needs a new rule and new synonyms, and
    those are written while looking at some files. uav, where the rules were written, scores 0.73; the files never
-   looked at score 0.05–0.50. That is overfitting by hand.
+   looked at score 0.05–0.40. That is overfitting by hand.
 3. **The promised advantage did not show up.** Formal reasoning shines on multi-hop conflicts (A needs B, B forbids
    what A needs). The knowledge-graph search found no such chain in any dataset: the published conflicts are all
    between two sentences.
-4. **The language-model pipeline was simply better** on 8 of 10 files (mean F1 0.61 vs 0.28), on the same answer
+4. **The language-model pipeline was simply better** on 8 of 9 files (mean F1 0.63 vs 0.25), on the same answer
    keys.
 
 ## What the main pipeline kept from it

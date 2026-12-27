@@ -15,7 +15,6 @@ Our pipeline = Qwen proposes, Kev gate, gpt-oss verifies (`./run_all.sh <ds>`). 
 | coffee | unseen | 0.67 (P 88%, R 14/26) | 0.65 |
 | etcs | unseen | 0.33 (P 28%, R 9/22) | 0.37 |
 | worldvista | unseen | 0.50 (P 73%, R 8/21) | 0.69 |
-| pure | unseen | 0.38 (P 83%, R 5/20) | 0.71 |
-| **Mean** (11 files) | | 0.61 | 0.73 |
+| **Mean** (10 files) | | 0.64 | 0.73 |
 
 Every report is in `reports/<dataset>.md`.

@@ -1,6 +1,6 @@
 # Contradiction report: coffee
 
-20 requirements from 1 documents. Qwen read the requirements in 1 topic groups (3 times each); with the other sources this gave 28 candidate pairs. The Kev decision model scored all 28 pairs first; gpt-oss then checked each remaining pair by looking for one behaviour that satisfies both. Generated 2026-12-27 18:57.
+20 requirements from 1 documents. Qwen read the requirements in 1 topic groups (3 times each); with the other sources this gave 28 candidate pairs. The Kev decision model scored all 28 pairs first; gpt-oss then checked each remaining pair by looking for one behaviour that satisfies both. Generated 2026-12-27 19:30.
 
 **16 contradictions found** (8 confirmed, 8 likely); 2 more worth a look
 

@@ -1,6 +1,6 @@
 # Contradiction report: library
 
-118 requirements from 1 documents. Qwen read the requirements in 13 topic groups (3 times each); with the other sources this gave 88 candidate pairs. The Kev decision model scored all 88 pairs first; gpt-oss then checked each remaining pair by looking for one behaviour that satisfies both. Generated 2026-12-27 18:57.
+118 requirements from 1 documents. Qwen read the requirements in 13 topic groups (3 times each); with the other sources this gave 88 candidate pairs. The Kev decision model scored all 88 pairs first; gpt-oss then checked each remaining pair by looking for one behaviour that satisfies both. Generated 2026-12-27 19:30.
 
 **23 contradictions found** (9 confirmed, 14 likely); 0 more worth a look
 

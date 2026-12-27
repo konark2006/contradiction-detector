@@ -1,6 +1,6 @@
 # Contradiction report: promise-p2
 
-65 requirements from 1 documents. Qwen read the requirements in 4 topic groups (3 times each); with the other sources this gave 90 candidate pairs. The Kev decision model scored all 90 pairs first; gpt-oss then checked each remaining pair by looking for one behaviour that satisfies both. Generated 2026-12-27 18:57.
+65 requirements from 1 documents. Qwen read the requirements in 4 topic groups (3 times each); with the other sources this gave 90 candidate pairs. The Kev decision model scored all 90 pairs first; gpt-oss then checked each remaining pair by looking for one behaviour that satisfies both. Generated 2026-12-27 19:30.
 
 **13 contradictions found** (4 confirmed, 9 likely); 0 more worth a look
 

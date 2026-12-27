@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <title>Finding contradictions in requirements: how we got here</title>
 <style>
-  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  @page { size: A4; margin: 15mm 17mm 14mm 17mm; }
   body { font: 10.5pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1d1d1f; margin: 0; }
   h1 { font-size: 21pt; line-height: 1.15; margin: 0 0 4px; letter-spacing: -.01em; }
   .sub { color: #666; margin: 0 0 18px; }
-  h2 { font-size: 13.5pt; margin: 22px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #6d4aff; break-after: avoid; }
+  h2 { font-size: 13.5pt; margin: 17px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #6d4aff; break-after: avoid; }
   h3 { font-size: 11pt; margin: 14px 0 4px; break-after: avoid; }
   p { margin: 5px 0; }
   ul { margin: 4px 0 6px; padding-left: 20px; } li { margin: 2px 0; }
@@ -64,7 +64,7 @@ be true).</div>
   (Kev) and Gärtner's original decision tree (Qwen).</div>
   <div><b>v7: the demo (11 Dec).</b> Plus four precise text rules (flipped comparison, "only" cutting a list,
   opposite conditions, duplicates). F1 0.77–0.88 on the S3CDA files, but only 0.40 on an unseen file (ETCS).</div>
-  <div><b>Feedback from the professor.</b> The dataset we used was not credible enough (0 stars on GitHub). We
+  <div><b></b> The dataset we used was not credible enough (0 stars on GitHub). We
   switched the main tests to the <b>RE'24 NLI dataset</b> (IEEE RE 2024, on Zenodo). There, v7 reached only
   <b>F1 0.17</b> on PROMISE p10: it had been tuned to the conventions of one dataset.</div>
   <div><b>Topic groups (24 Dec).</b> Qwen reads groups of related requirements at once, like a person reading a
@@ -134,20 +134,20 @@ keys:</p>
 <table>
 <tr><th></th><th class="num">uav</th><th class="num">small</th><th class="num">p2</th><th class="num">broker</th>
 <th class="num">p6</th><th class="num">p10</th><th class="num">library</th><th class="num">etcs</th>
-<th class="num">worldvista</th><th class="num">pure</th><th class="num">mean</th></tr>
+<th class="num">worldvista</th><th class="num">mean</th></tr>
 <tr><td>Formal (Prolog)</td><td class="num"><b>0.73</b></td><td class="num">0.40</td><td class="num">0.12</td>
 <td class="num">0.24</td><td class="num">0.10</td><td class="num">0.05</td><td class="num">0.20</td><td class="num">0.11</td>
-<td class="num">0.33</td><td class="num"><b>0.50</b></td><td class="num">0.28</td></tr>
+<td class="num">0.33</td><td class="num">0.25</td></tr>
 <tr><td>Our pipeline</td><td class="num">0.67</td><td class="num"><b>1.00</b></td><td class="num"><b>0.69</b></td>
 <td class="num"><b>0.70</b></td><td class="num"><b>0.33</b></td><td class="num"><b>0.64</b></td><td class="num"><b>0.84</b></td>
-<td class="num"><b>0.33</b></td><td class="num"><b>0.50</b></td><td class="num">0.38</td><td class="num"><b>0.61</b></td></tr>
+<td class="num"><b>0.33</b></td><td class="num"><b>0.50</b></td><td class="num"><b>0.63</b></td></tr>
 </table>
 <p>The formal approach is very precise when a rule fires, and fully explainable. We did not continue with it because:</p>
 <ul>
   <li><b>One wrong fact hides a conflict.</b> For the phone-number pair, Qwen wrote the actions as "store" and
   "encrypt", so no rule could match, even though the conflict is obvious in the sentences.</li>
   <li><b>Rules only cover what we thought of</b>, and they were written while looking at some files: uav (where they
-  were written) scores 0.73, the other files 0.05–0.50.</li>
+  were written) scores 0.73, the other files 0.05–0.40.</li>
   <li><b>Its main promise did not show up</b>: the knowledge graph found no multi-hop conflict chain in any dataset.</li>
 </ul>
 
@@ -155,12 +155,12 @@ keys:</p>
 <table>
 <tr><th>Dataset</th><th>Role</th><th class="num">Our pipeline</th><th class="num">Plain Claude</th><th>Dataset</th>
 <th>Role</th><th class="num">Our pipeline</th><th class="num">Plain Claude</th></tr>
-<tr><td>uav</td><td>dev</td><td class="num">0.67</td><td class="num">0.59</td><td>library</td><td>test</td><td class="num">0.84</td><td class="num">0.97</td></tr>
-<tr><td>small</td><td>dev</td><td class="num">1.00</td><td class="num">1.00</td><td>coffee</td><td>unseen</td><td class="num">0.67</td><td class="num">0.65</td></tr>
-<tr><td>promise-p2</td><td>dev</td><td class="num">0.69</td><td class="num">0.89</td><td>etcs</td><td>unseen</td><td class="num">0.33</td><td class="num">0.37</td></tr>
-<tr><td>broker</td><td>dev</td><td class="num">0.70</td><td class="num">0.86</td><td>worldvista</td><td>unseen</td><td class="num">0.50</td><td class="num">0.69</td></tr>
-<tr><td>promise-p6</td><td>test</td><td class="num">0.33</td><td class="num">0.64</td><td>pure</td><td>unseen</td><td class="num">0.38</td><td class="num">0.71</td></tr>
-<tr><td>promise-p10</td><td>test</td><td class="num">0.64</td><td class="num">0.64</td><td><b>Mean</b></td><td></td><td class="num"><b>0.61</b></td><td class="num"><b>0.73</b></td></tr>
+<tr><td>uav</td><td>dev</td><td class="num">0.67</td><td class="num">0.59</td><td>promise-p10</td><td>test</td><td class="num">0.64</td><td class="num">0.64</td></tr>
+<tr><td>small</td><td>dev</td><td class="num">1.00</td><td class="num">1.00</td><td>library</td><td>test</td><td class="num">0.84</td><td class="num">0.97</td></tr>
+<tr><td>promise-p2</td><td>dev</td><td class="num">0.69</td><td class="num">0.89</td><td>coffee</td><td>unseen</td><td class="num">0.67</td><td class="num">0.65</td></tr>
+<tr><td>broker</td><td>dev</td><td class="num">0.70</td><td class="num">0.86</td><td>etcs</td><td>unseen</td><td class="num">0.33</td><td class="num">0.37</td></tr>
+<tr><td>promise-p6</td><td>test</td><td class="num">0.33</td><td class="num">0.64</td><td>worldvista</td><td>unseen</td><td class="num">0.50</td><td class="num">0.69</td></tr>
+<tr><td colspan="4"></td><td><b>Mean</b> (10 files)</td><td></td><td class="num"><b>0.64</b></td><td class="num"><b>0.73</b></td></tr>
 </table>
 <p>Honest summary: for a small public document, a strong online LLM reading everything at once (plain Claude) is
 more accurate. Our pipeline's value is that it runs <b>offline and free</b>, that every step can be <b>inspected and

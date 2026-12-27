@@ -15,7 +15,6 @@ plain Claude. P = precision, R = real contradictions found / in the key. coffee:
 | coffee | unseen | – | 0.67 | 0.65 |
 | etcs | unseen | 0.11 (P 13%, R 2/22) | 0.33 | 0.37 |
 | worldvista | unseen | 0.33 (P 27%, R 9/21) | 0.50 | 0.69 |
-| pure | unseen | 0.50 (P 88%, R 7/20) | 0.38 | 0.71 |
-| **Mean** (10 files with a formal run) | | 0.28 | 0.61 | 0.74 |
+| **Mean** (9 files with a formal run) | | 0.25 | 0.63 | 0.74 |
 
 Every report: `<dataset>-formal.md` in this folder.

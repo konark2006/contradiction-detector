@@ -1,6 +1,6 @@
 # Contradiction report: uav
 
-115 requirements from 1 documents. Qwen read the requirements in 8 topic groups (3 times each); with the other sources this gave 73 candidate pairs. gpt-oss then checked each remaining pair by looking for one behaviour that satisfies both. Generated 2026-12-27 18:57.
+115 requirements from 1 documents. Qwen read the requirements in 8 topic groups (3 times each); with the other sources this gave 73 candidate pairs. gpt-oss then checked each remaining pair by looking for one behaviour that satisfies both. Generated 2026-12-27 19:30.
 
 **13 contradictions found** (6 confirmed, 7 likely); 0 more worth a look
 

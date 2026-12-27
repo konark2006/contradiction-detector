@@ -1,6 +1,6 @@
 # Contradiction report: etcs
 
-75 requirements from 1 documents. Qwen read the requirements in 5 topic groups (3 times each); with the other sources this gave 107 candidate pairs. gpt-oss then checked each remaining pair by looking for one behaviour that satisfies both. Generated 2026-12-27 18:57.
+75 requirements from 1 documents. Qwen read the requirements in 5 topic groups (3 times each); with the other sources this gave 107 candidate pairs. gpt-oss then checked each remaining pair by looking for one behaviour that satisfies both. Generated 2026-12-27 19:30.
 
 **32 contradictions found** (7 confirmed, 25 likely); 0 more worth a look
 

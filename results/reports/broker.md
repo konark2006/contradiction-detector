@@ -1,6 +1,6 @@
 # Contradiction report: broker
 
-45 requirements from 1 documents. Qwen read the requirements in 2 topic groups (3 times each); with the other sources this gave 42 candidate pairs. The Kev decision model scored all 42 pairs first; gpt-oss then checked each remaining pair by looking for one behaviour that satisfies both. Generated 2026-12-27 18:57.
+45 requirements from 1 documents. Qwen read the requirements in 2 topic groups (3 times each); with the other sources this gave 42 candidate pairs. The Kev decision model scored all 42 pairs first; gpt-oss then checked each remaining pair by looking for one behaviour that satisfies both. Generated 2026-12-27 19:30.
 
 **10 contradictions found** (5 confirmed, 5 likely); 0 more worth a look
 
