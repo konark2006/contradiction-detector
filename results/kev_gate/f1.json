@@ -1,0 +1,55 @@
+{
+ "threshold": 0.02,
+ "note": "The gate only removes pairs before gpt-oss is asked, so \"with the gate\" = the saved answers with every pair whose\nKev score is under the threshold treated as not asked. This isolates the gate's effect from gpt-oss's run-to-run\nnoise (about +-0.1 F1). Needs runs/<ds>/pv.json and runs/<ds>/kev_scores.json.\n  python tools/kev_gate_f1.py            -> results/kev_gate/f1.json (shown on the web app's Home page)",
+ "f1": {
+  "broker": {
+   "without_kev": 0.7,
+   "with_kev": 0.7,
+   "answers": 71,
+   "answers_skipped": 30,
+   "real_conflicts_lost": 0
+  },
+  "coffee": {
+   "without_kev": 0.67,
+   "with_kev": 0.67,
+   "answers": 39,
+   "answers_skipped": 2,
+   "real_conflicts_lost": 0
+  },
+  "library": {
+   "without_kev": 0.84,
+   "with_kev": 0.86,
+   "answers": 148,
+   "answers_skipped": 48,
+   "real_conflicts_lost": 0
+  },
+  "promise-p10": {
+   "without_kev": 0.64,
+   "with_kev": 0.64,
+   "answers": 135,
+   "answers_skipped": 20,
+   "real_conflicts_lost": 0
+  },
+  "promise-p2": {
+   "without_kev": 0.69,
+   "with_kev": 0.69,
+   "answers": 155,
+   "answers_skipped": 52,
+   "real_conflicts_lost": 0
+  },
+  "promise-p6": {
+   "without_kev": 0.33,
+   "with_kev": 0.33,
+   "answers": 151,
+   "answers_skipped": 62,
+   "real_conflicts_lost": 0
+  },
+  "small": {
+   "without_kev": 1.0,
+   "with_kev": 1.0,
+   "answers": 22,
+   "answers_skipped": 0,
+   "real_conflicts_lost": 0
+  }
+ }
+}

@@ -20,7 +20,8 @@
   --faint: #6b6982;
   --accent: #8b5cf6;          /* purple glow */
   --accent-2: #2dd4bf;        /* teal glow */
-  --ours: #9887ef;            /* chart: our pipeline (validated for colour blindness on --surface) */
+  --ours: #9887ef;            /* chart: our pipeline without Kev (the 3 chart colours are validated for colour blindness on --surface) */
+  --ours-kev: #e76624;        /* chart: our pipeline with the Kev gate */
   --claude: #00a888;          /* chart: plain Claude */
   --good: #22c55e;
   --warn: #f59e0b;
@@ -136,7 +137,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* =====================================================================================================
    Home: F1 chart
    ===================================================================================================== */
-.legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; justify-content: flex-end; font-size: 12px; color: var(--muted); }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .chart { position: relative; height: 250px; }
 .chart svg { width: 100%; height: 100%; overflow: visible; }
@@ -368,6 +369,36 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
 .model-card h3 { font: 700 24px/1 "Avenir Next Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; margin: 0 0 8px; color: #fff; letter-spacing: .04em; }
 .model-card p { color: #a8a8a8; font-size: 13px; margin: 0 0 10px; }
 .model-card .tag { display: block; margin-bottom: 6px; font: 10px ui-monospace, Menlo, monospace; letter-spacing: .2em; color: var(--amber); }
+/* scene 06: one example, start to finish (four real pairs side by side through every step) */
+.trace { display: grid; grid-template-columns: 1.7fr repeat(5, 1fr); gap: 0; border: 1px solid #222; border-radius: 6px;
+         background: #0a0a0a; position: relative; overflow: hidden; font-size: 12.5px; }
+.trace .hd { padding: 10px 12px; font: 10px ui-monospace, Menlo, monospace; letter-spacing: .18em; color: #666; text-transform: uppercase;
+             border-bottom: 1px solid #222; transition: color .4s; }
+.trace .hd.on { color: var(--amber); }
+.trace .cell { padding: 12px; border-bottom: 1px solid #1a1a1a; border-left: 1px solid #161616; color: #ccc;
+               opacity: .12; transform: translateY(6px); transition: opacity .5s, transform .5s, background .5s; min-height: 96px; }
+.trace .cell.on { opacity: 1; transform: none; }
+.trace .cell.stop { color: #555; font-style: italic; }
+.trace .pair { opacity: 1; transform: none; border-left: 0; }
+.trace .pair .r { color: #ddd; margin-bottom: 6px; line-height: 1.35; }
+.trace .pair .r small, .trace .cell small { display: block; font: 10px ui-monospace, Menlo, monospace; color: #777; letter-spacing: .08em; }
+.trace .readings i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; background: #2a2a2a; }
+.trace .readings i.y { background: var(--amber); box-shadow: 0 0 8px rgba(245, 179, 1, .6); }
+.trace .kevbar { height: 6px; background: #1f1f1f; border-radius: 3px; position: relative; margin: 8px 0 6px; }
+.trace .kevbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--amber); width: 0; transition: width 1s .2s; }
+.trace .kevbar b { position: absolute; left: 2%; top: -4px; bottom: -4px; width: 1px; background: #ef4444; }   /* the 0.02 threshold */
+.trace .num { font: 700 22px/1 "Avenir Next Condensed", "Arial Narrow", sans-serif; color: #fff; }
+.trace .tag { display: inline-block; margin-top: 6px; padding: 2px 8px; font: 10px ui-monospace, Menlo, monospace; letter-spacing: .15em;
+              border: 1px solid #444; color: #999; }
+.trace .tag.hot { border-color: var(--amber); color: var(--amber); }
+.trace .tag.red { border-color: #ef4444; color: #fca5a5; }
+.trace .result { font: 700 18px/1.1 "Avenir Next Condensed", "Arial Narrow", sans-serif; letter-spacing: .05em; }
+.trace .scan { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--amber); box-shadow: 0 0 18px var(--amber);
+               left: 0; opacity: 0; transition: left .8s cubic-bezier(.2, .8, .2, 1), opacity .3s; pointer-events: none; }
+.replay { margin-top: 14px; background: none; border: 1px solid #444; color: #aaa; padding: 7px 14px;
+          font: 11px ui-monospace, Menlo, monospace; letter-spacing: .2em; }
+.replay:hover { border-color: var(--amber); color: var(--amber); }
+@media (max-width: 1100px) { .trace { grid-template-columns: 1.4fr repeat(5, 1fr); font-size: 11.5px; } }
 /* the amber timeline at the bottom, filled by scroll position */
 .rail {
   position: sticky; bottom: 0; z-index: 10; height: 46px; padding: 0 22px; display: flex; align-items: center; gap: 14px;
@@ -416,8 +447,8 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
       <div class="grid cols-2">
         <div class="card rise">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-            <div><h2>F1 per dataset</h2><p class="sub">Our saved runs vs plain Claude reading the whole list once (higher is better)</p></div>
-            <div class="legend"><span><i style="background:var(--ours)"></i>Our pipeline</span><span><i style="background:var(--claude)"></i>Plain Claude</span></div>
+            <div><h2>F1 per dataset</h2><p class="sub">Our pipeline without and with the Kev gate (on the same gpt-oss answers) vs plain Claude reading the whole list once. Higher is better.</p></div>
+            <div class="legend"><span><i style="background:var(--ours)"></i>Without Kev</span><span><i style="background:var(--ours-kev)"></i>With Kev gate</span><span><i style="background:var(--claude)"></i>Plain Claude</span></div>
           </div>
           <div class="chart" id="f1Chart"><div class="tooltip" id="tip"></div></div>
           <button class="linkish" id="tableToggle">Show as table</button>
@@ -605,9 +636,23 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
         </div>
       </div>
 
-      <div class="scene wide" data-name="06 · The models">
+      <div class="scene wide" data-name="06 · Example">
         <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-        <div><div class="kicker reveal">Sourcing // the models</div><h2 class="reveal d1"><em>//06.</em> The cast</h2></div>
+        <div>
+          <div class="kicker reveal">Side by side // four real pairs from the small example</div>
+          <h2 class="reveal d1"><em>06.</em> One example, start to finish</h2>
+          <p class="reveal d2" style="max-width:760px">The same four pairs go through every step, left to right. Watch where each one
+            stops: one is a real contradiction, the other three only look like one. These are the actual numbers from our run.</p>
+        </div>
+        <div class="reveal d2">
+          <div class="trace" id="trace"></div>
+          <button class="replay" id="replay">▶ PLAY AGAIN</button>
+        </div>
+      </div>
+
+      <div class="scene wide" data-name="07 · The models">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div><div class="kicker reveal">Sourcing // the models</div><h2 class="reveal d1"><em>//07.</em> The cast</h2></div>
         <div class="cards-row reveal d2">
           <div class="model-card"><span class="num">01</span><span class="ico">◎</span><span class="tag">GROUPS</span><h3>MiniLM</h3><p>A small sentence model. Turns each requirement into numbers so similar topics land together.</p></div>
           <div class="model-card"><span class="num">02</span><span class="ico">✎</span><span class="tag">PROPOSER · 9B</span><h3>Qwen3.5</h3><p>Reads each topic group three times and lists every pair that could conflict.</p></div>
@@ -933,13 +978,20 @@ function showReport(title, report, score, jobId) {
 // =====================================================================================================
 // Home: F1 chart (grouped bars, hover tooltip, table view)
 // =====================================================================================================
+const SERIES = [   // the three bars per dataset, in a fixed order
+  {key: "ours", label: "Without Kev", color: "var(--ours)"},
+  {key: "kev", label: "With Kev gate", color: "var(--ours-kev)"},
+  {key: "claude", label: "Plain Claude", color: "var(--claude)"},
+];
+
 function drawF1Chart() {
   const rows = [...state.datasets.valid, ...state.datasets.others]
     .filter((d) => d.saved_result || d.claude_f1 != null)
-    .map((d) => ({name: d.name, ours: d.saved_result ? d.saved_result.f1 : null, claude: d.claude_f1}));
+    .map((d) => ({name: d.name, ours: d.saved_result ? d.saved_result.f1 : null,
+                  kev: d.kev_gate ? d.kev_gate.with_kev : null, gate: d.kev_gate, claude: d.claude_f1}));
   const box = $("f1Chart");
   const width = box.clientWidth || 600, height = 250, left = 34, bottom = 28, top = 8;
-  const plotH = height - bottom - top, step = (width - left) / rows.length, bar = Math.min(16, step / 3.2);
+  const plotH = height - bottom - top, step = (width - left) / rows.length, bar = Math.min(13, (step - 14) / 3 - 2);
   const y = (v) => top + plotH * (1 - v);
   let svg = `<svg viewBox="0 0 ${width} ${height}">`;
   for (const v of [0, 0.25, 0.5, 0.75, 1]) {   // light grid
@@ -948,11 +1000,12 @@ function drawF1Chart() {
   }
   rows.forEach((r, i) => {
     const center = left + step * (i + 0.5);
-    [["ours", "var(--ours)", -bar - 1], ["claude", "var(--claude)", 1]].forEach(([key, color, dx]) => {
-      if (r[key] == null) return;
-      const h = Math.max(plotH * r[key], 2), x = center + dx, yTop = y(r[key]);
+    const groupWidth = 3 * bar + 4;                 // three bars with a 2px gap between them
+    SERIES.forEach((series, j) => {
+      if (r[series.key] == null) return;
+      const x = center - groupWidth / 2 + j * (bar + 2), yTop = y(r[series.key]);
       // a bar with rounded top corners, anchored to the baseline
-      svg += `<path class="bar" data-i="${i}" fill="${color}" d="M${x},${y(0)} V${yTop + 4} Q${x},${yTop} ${x + 4},${yTop} H${x + bar - 4} Q${x + bar},${yTop} ${x + bar},${yTop + 4} V${y(0)} Z">` +
+      svg += `<path class="bar" data-i="${i}" fill="${series.color}" d="M${x},${y(0)} V${yTop + 4} Q${x},${yTop} ${x + 4},${yTop} H${x + bar - 4} Q${x + bar},${yTop} ${x + bar},${yTop + 4} V${y(0)} Z">` +
              `<animate attributeName="opacity" from="0" to="1" dur=".6s" begin="${i * 0.05}s" fill="freeze"/></path>`;
     });
     svg += `<rect class="hit" data-i="${i}" x="${center - step / 2}" y="${top}" width="${step}" height="${plotH}" fill="transparent"/>`;
@@ -961,21 +1014,27 @@ function drawF1Chart() {
   svg += `</svg>`;
   box.innerHTML = svg + `<div class="tooltip" id="tip"></div>`;
   const tip = $("tip");
+  const value = (v, missing) => v != null ? v.toFixed(2) : missing;
   box.querySelectorAll(".hit").forEach((hit) => {
     hit.addEventListener("mousemove", (e) => {
       const r = rows[hit.dataset.i];
       box.querySelectorAll(".bar").forEach((b) => b.classList.toggle("dim", b.dataset.i !== hit.dataset.i));
-      tip.innerHTML = `<b>${r.name}</b><br><i style="display:inline-block;width:8px;height:8px;background:var(--ours);border-radius:2px"></i> Our pipeline: ${r.ours != null ? r.ours.toFixed(2) : "not run"}` +
-                      `<br><i style="display:inline-block;width:8px;height:8px;background:var(--claude);border-radius:2px"></i> Plain Claude: ${r.claude != null ? r.claude.toFixed(2) : "–"}`;
+      const swatch = (c) => `<i style="display:inline-block;width:8px;height:8px;background:${c};border-radius:2px"></i>`;
+      tip.innerHTML = `<b>${r.name}</b>` +
+        `<br>${swatch("var(--ours)")} Without Kev: ${value(r.ours, "not run")}` +
+        `<br>${swatch("var(--ours-kev)")} With Kev gate: ${value(r.kev, "no Kev scores yet")}` +
+        (r.gate ? `<br><span style="color:var(--muted)">&nbsp;&nbsp;&nbsp;gpt-oss answers skipped: ${r.gate.answers_skipped}/${r.gate.answers} (${Math.round(100 * r.gate.answers_skipped / r.gate.answers)}%), real conflicts lost: ${r.gate.real_conflicts_lost}</span>` : "") +
+        `<br>${swatch("var(--claude)")} Plain Claude: ${value(r.claude, "–")}`;
       const rect = box.getBoundingClientRect();
-      tip.style.left = Math.min(e.clientX - rect.left + 12, rect.width - 170) + "px";
+      tip.style.left = Math.min(e.clientX - rect.left + 12, rect.width - 330) + "px";
       tip.style.top = (e.clientY - rect.top - 10) + "px";
       tip.style.opacity = 1;
     });
     hit.addEventListener("mouseleave", () => { tip.style.opacity = 0; box.querySelectorAll(".bar").forEach((b) => b.classList.remove("dim")); });
   });
-  $("f1Table").innerHTML = `<table class="table-view"><tr><th>Dataset</th><th>Our pipeline</th><th>Plain Claude</th></tr>` +
-    rows.map((r) => `<tr><td>${r.name}</td><td>${r.ours != null ? r.ours.toFixed(2) : "–"}</td><td>${r.claude != null ? r.claude.toFixed(2) : "–"}</td></tr>`).join("") + `</table>`;
+  $("f1Table").innerHTML = `<table class="table-view"><tr><th>Dataset</th><th>Without Kev</th><th>With Kev gate</th><th>gpt-oss answers skipped</th><th>Plain Claude</th></tr>` +
+    rows.map((r) => `<tr><td>${r.name}</td><td>${value(r.ours, "–")}</td><td>${value(r.kev, "–")}</td>` +
+      `<td>${r.gate ? `${r.gate.answers_skipped}/${r.gate.answers}` : "–"}</td><td>${value(r.claude, "–")}</td></tr>`).join("") + `</table>`;
 }
 $("tableToggle").onclick = () => {
   $("f1Table").hidden = !$("f1Table").hidden;
@@ -1007,6 +1066,7 @@ function startHowItWorks() {
   buildSplitScene();
   buildProposeScene();
   buildKevScene();
+  buildTrace();
 }
 
 // the bottom timeline and the "REC" timecode follow the scroll position
@@ -1029,6 +1089,7 @@ function playScene(index) {
   if (index === 2) playPropose();
   if (index === 3) playKev();
   if (index === 4) playVerify();
+  if (index === 6) playTrace();
 }
 
 // scene 01: requirement lines slide out of the document one by one
@@ -1111,6 +1172,69 @@ function playVerify() {
     typeText($("typeB"), "> witness: none. Agents approving refunds breaks \"only managers\".", () => $("verdictB").style.opacity = 1);
   });
 }
+
+
+// scene 06: four real pairs from the small example, side by side through every step
+const TRACE_STEPS = ["The pair", "1 · Split", "2 · Propose", "3 · Kev gate", "4 · Verify", "5 · Result"];
+const TRACE_PAIRS = [
+  {a: "The Notification Service stores customer phone numbers in plain text for faster lookups.", ca: "notifications.md:2",
+   b: "Customer phone numbers must always be encrypted at rest.", cb: "security.md:4",
+   readings: 3, also: "", kev: 0.989,
+   verify: "No witness: a number can't be stored in plain text and encrypted.", conflict: true,
+   result: "Confirmed", resultNote: "real contradiction ✓", resultClass: "hot"},
+  {a: "Order history must be deleted after 90 days.", ca: "data-retention.md:2",
+   b: "Order history must be kept for at least 30 days for refunds.", cb: "data-retention.md:3",
+   readings: 3, also: "close neighbours", kev: 0.217,
+   verify: "Witness: keep it 90 days, then delete. Both pass.", conflict: false,
+   result: "Not reported", resultNote: "correct: they fit together", resultClass: ""},
+  {a: "Order history must be kept for at least 30 days for refunds.", ca: "data-retention.md:3",
+   b: "The Order Service keeps order history for two years for analytics.", cb: "data-retention.md:4",
+   readings: 3, also: "rule: 30 vs 2", kev: 0.019, skipped: true,
+   result: "Not reported", resultNote: "correct: 2 years is at least 30 days", resultClass: ""},
+  {a: "The Payment Service must respond within 2 seconds.", ca: "payments.md:3",
+   b: "All services must respond within 5 seconds.", cb: "performance.md:2",
+   readings: 2, also: "close neighbours", kev: 0.044,
+   verify: "Witness: respond within 2 s. That meets the 5 s rule too.", conflict: false,
+   result: "Not reported", resultNote: "correct: one is stricter", resultClass: ""},
+];
+
+function buildTrace() {
+  let html = TRACE_STEPS.map((label, col) => `<div class="hd" data-col="${col}">${label}</div>`).join("");
+  for (const p of TRACE_PAIRS) {
+    const dots = [0, 1, 2].map((i) => `<i class="${i < p.readings ? "y" : ""}"></i>`).join("");
+    html += `
+      <div class="cell pair"><div class="r"><small>A</small>${escapeHtml(p.a)}</div><div class="r"><small>B</small>${escapeHtml(p.b)}</div></div>
+      <div class="cell" data-col="1"><small>${p.ca}</small><small style="margin-top:6px">${p.cb}</small><span class="tag">2 requirements</span></div>
+      <div class="cell" data-col="2"><small>Qwen readings</small><div class="readings" style="margin:6px 0">${dots}</div>
+        <span class="num">${p.readings}/3</span>${p.also ? `<small style="margin-top:6px">+ ${p.also}</small>` : ""}</div>
+      <div class="cell" data-col="3"><small>P(contradicts)</small><div class="kevbar"><i data-w="${Math.max(p.kev * 100, 1.5)}"></i><b></b></div>
+        <span class="num">${p.kev.toFixed(p.kev < 0.1 ? 3 : 2)}</span><br>
+        <span class="tag ${p.skipped ? "red" : "hot"}">${p.skipped ? "< 0.02 · SKIP" : "PASS ON"}</span></div>
+      ${p.skipped
+        ? `<div class="cell stop" data-col="4">not asked<br><small style="margin-top:6px">Kev was sure: saves gpt-oss 5–10 s</small></div>`
+        : `<div class="cell" data-col="4"><small>gpt-oss</small>${escapeHtml(p.verify)}<br><span class="tag ${p.conflict ? "hot" : ""}">${p.conflict ? "CONFLICT" : "NO CONFLICT"}</span></div>`}
+      <div class="cell" data-col="5"><div class="result" style="color:${p.resultClass ? "var(--amber)" : "#bbb"}">${p.result}</div><small style="margin-top:6px">${p.resultNote}</small></div>`;
+  }
+  $("trace").innerHTML = html + `<div class="scan" id="scan"></div>`;
+}
+
+function playTrace() {
+  const trace = $("trace"), scan = $("scan");
+  trace.querySelectorAll(".cell[data-col], .hd").forEach((el) => el.classList.remove("on"));
+  trace.querySelectorAll(".kevbar i").forEach((bar) => bar.style.width = "0");
+  scan.style.opacity = 1;
+  for (let col = 1; col <= 5; col++) {
+    setTimeout(() => {
+      const header = trace.querySelector(`.hd[data-col="${col}"]`);
+      scan.style.left = header.offsetLeft + "px";            // the amber line moves to the next step
+      trace.querySelectorAll(".hd").forEach((h) => h.classList.toggle("on", +h.dataset.col === col));
+      trace.querySelectorAll(`.cell[data-col="${col}"]`).forEach((cell) => cell.classList.add("on"));
+      if (col === 3) trace.querySelectorAll(".kevbar i").forEach((bar) => bar.style.width = bar.dataset.w + "%");
+      if (col === 5) setTimeout(() => scan.style.opacity = 0, 900);
+    }, 400 + (col - 1) * 1300);
+  }
+}
+$("replay").onclick = playTrace;
 
 // =====================================================================================================
 // Start: load the data and keep the live parts fresh

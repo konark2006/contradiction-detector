@@ -62,6 +62,8 @@ waiting = queue.Queue()       # ids of the jobs that wait for their turn
 def list_dataset_folder(folder):
     """Every dataset in data/<folder>/, with a short description for the page."""
     claude = load(ROOT / "results" / "claude_baseline" / "f1.json")
+    kev_file = ROOT / "results" / "kev_gate" / "f1.json"         # tools/kev_gate_f1.py
+    kev_gate = load(kev_file)["f1"] if kev_file.exists() else {}
     found = []
     for path in sorted((ROOT / "data" / folder).iterdir()):
         docs_dir = path / "docs"
@@ -77,6 +79,7 @@ def list_dataset_folder(folder):
                       "source": (gold or {}).get("source", "hand-written example" if folder == "others" else ""),
                       "answer_key": len(gold["contradictions"]) if gold else None,
                       "saved_result": score(path.name, path.name) if (out_dir(path.name) / "report.json").exists() else None,
+                      "kev_gate": kev_gate.get(path.name),
                       "claude_f1": claude["f1"].get(path.name)})
     return found
 
