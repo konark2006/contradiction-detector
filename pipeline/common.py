@@ -19,9 +19,18 @@ DEBERTA = model_path("nli-deberta-v3-large", "cross-encoder/nli-deberta-v3-large
 QWEN = model_path("qwen3.5-9b-mlx-4bit", "mlx-community/Qwen3.5-9B-MLX-4bit")
 
 
+DATA_FOLDERS = ("valid", "others")   # data/valid: published datasets with answer keys; data/others: everything else
+
+
 def data_dir(name: str) -> Path:
-    """data/<name>/ holds docs/, gold.json (optional answer key) and names.json (optional component names)."""
-    return ROOT / "data" / name
+    """Where dataset <name> lives: data/valid/<name> or data/others/<name>.
+    The folder holds docs/, gold.json (optional answer key) and names.json (optional component names).
+    A new dataset (for example an upload) goes into data/others/<name>."""
+    for folder in DATA_FOLDERS:
+        path = ROOT / "data" / folder / name
+        if path.exists():
+            return path
+    return ROOT / "data" / "others" / name
 
 
 def out_dir(name: str) -> Path:

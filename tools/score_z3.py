@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
+from common import data_dir  # noqa: E402
 from report_pv import decide  # noqa: E402
 from text_rules import CONFLICT_RULES, NO_CONFLICT_RULES  # noqa: E402
 
@@ -23,7 +24,7 @@ def prf(found, gold):
 
 for ds in sys.argv[1:]:
     run = ROOT / "runs" / ds
-    gold = {key(g["a"], g["b"]) for g in json.loads((ROOT / "data" / ds / "gold.json").read_text())["contradictions"]}
+    gold = {key(g["a"], g["b"]) for g in json.loads((data_dir(ds) / "gold.json").read_text())["contradictions"]}
     z = json.loads((run / "z3.json").read_text())
     pv = json.loads((run / "pv.json").read_text())
     rules = {key(r["a"], r["b"]): r["rules"] for r in pv["results"]}

@@ -1,10 +1,20 @@
-"""Re-run only PV mode's VERIFY step with another local MLX model, on the candidates already in runs/<ds>/pv.json.
+"""Step 3 of the latest pipeline: gpt-oss-20b checks every candidate pair Qwen and the rules found.
 
-The prompt, the candidates and the decision rule stay the same, so only the verifier model changes.
-The Qwen answers are kept in pv_qwen.json; pv.json gets the new answers (report_pv.py then reads them).
-  python tools/reverify.py promise-p10 models/gpt-oss-20b-mxfp4-q4 [reasoning effort: low|medium|high]
-Then:  python pipeline/report_pv.py promise-p10 && python pipeline/score_report.py promise-p10 "pv + gpt-oss-20b"
+For each pair it asks the VERIFY question (propose_verify.py): "find ONE system behaviour that satisfies both
+requirements; if there is none, it is a conflict". Pairs are skipped when the answer cannot change the result:
+  - the Kev gate: Kev (the decision model, tools/kev_score.py) gave P(contradicts) < KEV_T
+  - a text rule already decides the pair (a duplicate is never reported, an operator flip always is)
+  - weak near-identical pairs nobody else flagged (similarity 0.60-0.75: never a conflict on the dev files)
+Each pair is asked A->B first; B->A is only asked when A->B found no conflict (one "conflict" is enough),
+or when a soft rule (both_prohibit / subset) needs both orders to agree.
+All answers are cached in runs/<ds>/verify_cache.json, so a re-run asks nothing again.
+
+The proposer's output stays in pv_qwen.json; pv.json gets the verifier's answers (report_pv.py then reads them).
+  python tools/reverify.py promise-p10 models/gpt-oss-20b-mxfp4-q4 low
+  KEV_T=0.02 python tools/reverify.py ...       (the Kev gate; needs runs/<ds>/kev_scores.json)
 Only this model may be loaded (it needs about 12 GB): stop Kev, the web app and other Qwen runs first.
+The speed experiments we tried and rejected (shorter answers, prompt cache, one question for both orders, ...)
+are in tools/experiments/reverify_all_options.py.
 """
 import os
 import shutil
@@ -14,180 +24,150 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
+from alice import word_similarity  # noqa: E402
 from common import load, save  # noqa: E402
-from propose_verify import FREQ, MARK, VERIFY, VERIFY_V2, verdict  # noqa: E402
+from propose_verify import FREQ, MARK, VERIFY, verdict  # noqa: E402
 from report_pv import decide  # noqa: E402
-from text_rules import CONFLICT_RULES  # noqa: E402
-from alice import word_similarity
 from text_rules import pair_rules  # noqa: E402
-BATCH = int(os.environ.get("BATCH", 4))   # answers generated together (6 fits at 12.3 GB but is only ~5% faster)
-CHUNK = int(os.environ.get("CHUNK", BATCH))   # prompts per call; > BATCH (continuous batching) ran out of GPU memory
-PREFILL = 2                           # prompts read in at once (reading in needs the most memory: 8 ran out)
-MAX_TOKENS = int(os.environ.get("MAX_TOKENS", 1000))   # 400 was tried: it cut off ~10% of new answers (2 real conflicts on uav)
-WEAK_VARIANT = 0.75                   # near-identical pairs below this that Qwen never proposed: not asked
-# Off by default: default for one day (docs/speed_plan.md step 1), reverted after the test files: p6 0.33 -> 0.29,
-# p10 0.64 -> 0.43, only ~10% faster there. Tested on broker and
-# promise-p2 with fresh answers on the same candidates: verify time -31% / -34%, F1 0.70 -> 0.80 / 0.88 -> 0.80.
-SKIP_A = os.environ.get("SKIP_A", "0") == "1"   # skip pairs no Qwen reading proposed with word similarity < 0.30
-DRAFT = os.environ.get("DRAFT", "0") == "1"     # draft-style short reasoning (Chain of Draft, arXiv 2502.18600)
-FAST = os.environ.get("FAST") == "1"   # pair at the END of the prompt, the shared start read in once and reused
-ORDERS = os.environ.get("ORDERS", "either")   # "either": b->a only when a->b found nothing; "ab": a->b only;
-#   "smart": b->a only when a->b found nothing AND said "different subjects" (or was unreadable): on the saved dev+test
-#   "one": a single question that asks the model to check both directions itself
-#   answers b->a flipped "same subject, no conflict" only 5/107 times, "different subjects" 10/91 times
+
+BATCH = int(os.environ.get("BATCH", 4))               # answers generated together (6 fits but is only ~5% faster)
+MAX_TOKENS = int(os.environ.get("MAX_TOKENS", 1000))  # 400 cut off ~10% of the answers
+WEAK_VARIANT = 0.75                                    # near-identical pairs below this nobody flagged: not asked
+KEV_T = float(os.environ.get("KEV_T", 0))              # Kev gate threshold (0 = off); 0.02 chosen on dev
+YES = {"conflict": True, "witness": None, "same_subject": True, "why": ""}
 
 
-def final_text(out):
-    """gpt-oss writes its reasoning in an "analysis" channel and the answer in a "final" channel."""
+def final_text(output):
+    """gpt-oss writes its thinking in an "analysis" channel and the answer in a "final" channel: keep the answer."""
     for marker in ("<|channel|>final<|message|>", "final<|message|>"):
-        if marker in out:
-            return out.split(marker)[-1]
-    return out
+        if marker in output:
+            return output.split(marker)[-1]
+    return output
+
+
+def is_reported(row):
+    return decide(row) in ("confirmed", "likely")
+
+
+def can_skip(row, text, kev_scores):
+    """True if asking gpt-oss about this pair cannot change the report."""
+    a, b = text[row["a"]], text[row["b"]]
+
+    # 1. the Kev gate: Kev is (almost) sure it is no conflict
+    if KEV_T > 0 and kev_scores.get(f"{row['a']}|{row['b']}", 1.0) < KEV_T:
+        return True
+
+    # 2. a weak near-identical pair that nobody else flagged
+    one_restricted = bool(MARK.search(a)) != bool(MARK.search(b))
+    numbers_a = {m.group(0).lower() for m in FREQ.finditer(a)}
+    numbers_b = {m.group(0).lower() for m in FREQ.finditer(b)}
+    different_numbers = numbers_a and numbers_b and numbers_a != numbers_b
+    only_near_identical = row["variant"] and not row["proposed_in"] and not row.get("neighbour")
+    if only_near_identical and not one_restricted and not different_numbers and word_similarity(a, b) < WEAK_VARIANT:
+        return True
+
+    # 3. a text rule decides it: the result is the same whether gpt-oss says "conflict" twice or nothing at all
+    if_yes = dict(row, verify_ab=YES, verify_ba=YES)
+    if_no = dict(row, verify_ab=None, verify_ba=None)
+    return is_reported(if_yes) == is_reported(if_no)
+
+
+def says_conflict(answer):
+    return bool(answer and answer["conflict"] and answer["same_subject"] and answer["witness"] is None)
+
+
+def has_soft_rule(row):
+    """both_prohibit / subset only give way when BOTH orders say conflict, so these pairs always get B->A too."""
+    return "both_prohibit" in row["rules"] or "subset" in row["rules"]
+
+
+class GptOss:
+    """gpt-oss-20b on the Mac GPU (MLX), with a cache of every answer (verify_cache.json)."""
+
+    def __init__(self, model_dir, effort, cache_file):
+        import mlx.core as mx
+        from mlx_lm import load as load_model
+        mx.set_memory_limit(int(13e9))
+        mx.set_cache_limit(int(0.5e9))
+        path = ROOT / model_dir
+        self.model, self.tokenizer = load_model(str(path) if path.exists() else model_dir)
+        self.name, self.effort = model_dir, effort
+        self.cache_file = cache_file
+        self.cache = load(cache_file) if cache_file.exists() else {}
+        self.asked = 0
+        self.start = time.time()
+
+    def ask(self, prompts):
+        """Answer every prompt. Answers already in the cache are not asked again."""
+        from mlx_lm import batch_generate
+        keys = [f"{self.name}|{self.effort}|{p}" for p in prompts]
+        todo = [k for k in dict.fromkeys(keys) if k not in self.cache]     # new prompts, each once
+        for i in range(0, len(todo), BATCH):
+            batch = todo[i:i + BATCH]
+            tokens = [self.encode(k.split("|", 2)[2]) for k in batch]
+            result = batch_generate(self.model, self.tokenizer, tokens, max_tokens=MAX_TOKENS)
+            stats = result.stats
+            print(f"reverify: prompt {stats.prompt_tokens} tok at {stats.prompt_tps:.0f} tok/s, "
+                  f"generated {stats.generation_tokens} tok at {stats.generation_tps:.1f} tok/s", flush=True)
+            self.cache.update(zip(batch, result.texts))
+            self.asked += len(batch)
+            save(self.cache_file, self.cache)                                 # saved after every batch
+            print(f"reverify: {self.asked} asked ({time.time() - self.start:.0f}s)", flush=True)
+        return [self.cache[k] for k in keys]
+
+    def encode(self, prompt):
+        return self.tokenizer.apply_chat_template([{"role": "user", "content": prompt}], add_generation_prompt=True,
+                                                  tokenize=True, reasoning_effort=self.effort)
 
 
 def main():
     ds, model_dir = sys.argv[1], sys.argv[2]
     effort = sys.argv[3] if len(sys.argv) > 3 else "low"
     run = ROOT / "runs" / ds
-    backup = run / "pv_qwen.json"               # the proposer's output (and Qwen's own verdicts, if it verified)
-    if not backup.exists():
-        shutil.copy(run / "pv.json", backup)
-    pv = load(backup)
+    proposals = run / "pv_qwen.json"          # the proposer's output, kept unchanged
+    if not proposals.exists():
+        shutil.copy(run / "pv.json", proposals)
+    pv = load(proposals)
     text = {r["id"]: r["text"] for r in load(run / "requirements.json")}
-    for r in pv["results"]:                      # the rules may be newer than the saved proposals
-        r["rules"] = pair_rules(text[r["a"]], text[r["b"]])
-    cands = [(r["a"], r["b"]) for r in pv["results"]]
-    prompt = VERIFY_V2 if os.environ.get("VERIFY_PROMPT") == "v2" else VERIFY
-    if DRAFT:             # Chain of Draft (arXiv 2502.18600): keep each reasoning step to a few words
-        prompt = prompt.replace("Reply with JSON only:", "Think in short drafts: at most 5 words per step, at most 8 "
-                                "steps, then answer.\nReply with JSON only:")
-    if FAST:              # same text, reordered: instructions + examples + brief first, the pair last
-        head, rest = prompt.split("R1: {a}\nR2: {b}\n\n", 1)
-        prompt = rest.replace("Read R1 and R2 literally", "Read the requirements R1 and R2 given at the end "
-                              "literally") + "\n\n" + head.strip() + "\n\nR1: {a}\nR2: {b}"
-    if ORDERS == "one":   # both orders in ONE question: the model reads each requirement as the main rule in turn
-        prompt = prompt.replace("Reply with JSON only:", "Check it in both directions before answering: first take "
-                                "R1 as the main rule and test R2 against it, then take R2 as the main rule and test R1 "
-                                "against it. If either direction has no witness, it is a conflict.\nReply with JSON "
-                                "only:")
+    rows = pv["results"]
+    for row in rows:
+        row["rules"] = pair_rules(text[row["a"]], text[row["b"]])     # the rules may be newer than the proposals
+        row.update({"verify_ab": None, "verify_ba": None, "raw_ab": None, "raw_ba": None})
+    kev_scores = load(run / "kev_scores.json")["scores"] if KEV_T > 0 else {}
 
     import mlx.core as mx
-    from mlx_lm import batch_generate, load as load_model
-    mx.set_memory_limit(int(13e9))
-    mx.set_cache_limit(int(0.5e9))
-    t0 = time.time()
-    model, tok = load_model(str(ROOT / model_dir) if (ROOT / model_dir).exists() else model_dir)
-    load_s = round(time.time() - t0, 1)
+    t = time.time()
+    cache_file = Path(os.environ.get("VERIFY_CACHE") or run / "verify_cache.json")
+    gpt = GptOss(model_dir, effort, cache_file)
+    load_s = round(time.time() - t, 1)
+    t = time.time()
+    gpt.start = t
 
-    def enc(prompt):
-        return tok.apply_chat_template([{"role": "user", "content": prompt}], add_generation_prompt=True,
-                                       tokenize=True, reasoning_effort=effort)
+    def question(first, second):
+        return VERIFY.format(brief=pv["brief"], a=text[first], b=text[second])
 
-    # Speed-ups that do not change any decision (rule: a pair counts when EITHER order finds a conflict):
-    #  - pairs a text rule decides anyway (duplicate / opposite conditions: never reported; operator flip /
-    #    only-list: always reported) are not asked at all
-    #  - b->a is only asked when a->b did not already find a conflict
-    #  - answers are cached by model + prompt (runs/<ds>/verify_cache.json), so a re-run asks nothing again
-    def settled(r):
-        # near-identical only (never proposed), similarity 0.60-0.75: gpt-oss found no conflict in any of them on
-        # the dev files (uav, small), so they are not asked
-        ta, tb = text[r["a"]], text[r["b"]]
-        if SKIP_A and not r["proposed_in"] and not r.get("rule") and not r.get("kg") and not r.get("whole") and \
-                not any(k in CONFLICT_RULES for k in r["rules"]) and word_similarity(ta, tb) < 0.30:
-            return True
-        marked = bool(MARK.search(ta)) != bool(MARK.search(tb))
-        fa, fb = ({m.group(0).lower() for m in FREQ.finditer(t)} for t in (ta, tb))
-        if r["variant"] and not r["proposed_in"] and not r.get("neighbour") and not marked and \
-                not (fa and fb and fa != fb) and word_similarity(ta, tb) < WEAK_VARIANT:
-            return True
-        yes = {"conflict": True, "witness": None, "same_subject": True, "why": ""}
-        hi, lo = dict(r, verify_ab=yes, verify_ba=yes), dict(r, verify_ab=None, verify_ba=None)
-        reported = lambda x: decide(x) in ("confirmed", "likely")
-        return reported(hi) == reported(lo)
+    # A -> B for every pair that is not skipped
+    need = [row for row in rows if not can_skip(row, text, kev_scores)]
+    answers = gpt.ask([question(row["a"], row["b"]) for row in need])
+    for row, answer in zip(need, answers):
+        row["verify_ab"], row["raw_ab"] = verdict(final_text(answer)), answer[-600:]
 
-    from mlx_lm.models.cache import make_prompt_cache
-    prefixes = {}
+    # B -> A only when A -> B found no conflict (or a soft rule needs both)
+    second = [row for row in need if not says_conflict(row["verify_ab"]) or has_soft_rule(row)]
+    answers = gpt.ask([question(row["b"], row["a"]) for row in second])
+    for row, answer in zip(second, answers):
+        row["verify_ba"], row["raw_ba"] = verdict(final_text(answer)), answer[-600:]
 
-    def shared_len(toks):
-        n = min(len(t) for t in toks) - 1
-        for t in toks[1:]:
-            n = next((i for i in range(n) if t[i] != toks[0][i]), n)
-        return n
-
-    def prefix_cache(prefix):
-        """the shared start of the prompts, read in once (kept per prefix; batch_generate does not change it)"""
-        key = tuple(prefix)
-        if key not in prefixes:
-            c = make_prompt_cache(model)
-            for i in range(0, len(prefix), 512):
-                model(mx.array(prefix[i:i + 512])[None], cache=c)
-                mx.eval([x.state for x in c])
-            prefixes.clear()
-            prefixes[key] = c
-        return prefixes[key]
-
-    cache_file = Path(os.environ["VERIFY_CACHE"]) if os.environ.get("VERIFY_CACHE") else run / "verify_cache.json"
-    cache = load(cache_file) if cache_file.exists() else {}
-    t1 = time.time()
-    asked = [0]
-
-    def ask(prompts):
-        keys = [f"{model_dir}|{effort}|{p}" for p in prompts]
-        todo = [k for k in dict.fromkeys(keys) if k not in cache]
-        enc_all = {k: enc(k.split("|", 2)[2]) for k in todo}
-        if FAST and todo:     # the start all prompts of this file share (instructions + brief), read in once
-            n = shared_len(list(enc_all.values())) if len(todo) > 1 else len(enc_all[todo[0]]) - 1
-            pc = prefix_cache(enc_all[todo[0]][:n])
-        for i in range(0, len(todo), CHUNK):    # within a call, finished slots refill (continuous batching)
-            chunk = todo[i:i + CHUNK]
-            kw = {} if CHUNK == BATCH else {"completion_batch_size": BATCH, "prefill_batch_size": PREFILL}
-            toks = [enc_all[k] for k in chunk]
-            if FAST:
-                res = batch_generate(model, tok, [t[n:] for t in toks], prompt_caches=[pc] * len(toks),
-                                     max_tokens=MAX_TOKENS, **kw)
-            else:
-                res = batch_generate(model, tok, toks, max_tokens=MAX_TOKENS, **kw)
-            outs = res.texts
-            st = res.stats
-            print(f"reverify: prompt {st.prompt_tokens} tok at {st.prompt_tps:.0f} tok/s, "
-                  f"generated {st.generation_tokens} tok at {st.generation_tps:.1f} tok/s", flush=True)
-            cache.update(zip(chunk, outs))
-            asked[0] += len(chunk)
-            save(cache_file, cache)
-            print(f"reverify: {asked[0]} asked ({time.time() - t1:.0f}s)", flush=True)
-        return [cache[k] for k in keys]
-
-    rows = pv["results"]
-    for r in rows:
-        r.update({"verify_ab": None, "verify_ba": None, "raw_ab": None, "raw_ba": None})
-    need = [r for r in rows if not settled(r)]
-    outs = ask([prompt.format(brief=pv["brief"], a=text[r["a"]], b=text[r["b"]]) for r in need])
-    for r, out in zip(need, outs):
-        r["verify_ab"], r["raw_ab"] = verdict(final_text(out)), out[-600:]
-    yes = lambda v: bool(v and v["conflict"] and v["same_subject"] and v["witness"] is None)
-    # b->a is skipped once a->b found a conflict, except for pairs under a soft veto (both_prohibit / subset),
-    # which only give way when both orders say conflict
-    soft = lambda r: "both_prohibit" in r["rules"] or "subset" in r["rules"]
-    if ORDERS == "either":
-        second = [r for r in need if not yes(r["verify_ab"]) or soft(r)]
-    elif ORDERS == "smart":
-        second = [r for r in need if soft(r) or (not yes(r["verify_ab"]) and
-                                                 not (r["verify_ab"] and r["verify_ab"]["same_subject"]))]
-    else:                 # "ab" and "one": no second question, except soft-veto pairs under "one"
-        second = [r for r in need if soft(r)] if ORDERS == "one" else []
-    outs = ask([prompt.format(brief=pv["brief"], a=text[r["b"]], b=text[r["a"]]) for r in second])
-    for r, out in zip(second, outs):
-        r["verify_ba"], r["raw_ba"] = verdict(final_text(out)), out[-600:]
-    verify_s = round(time.time() - t1, 1)
+    verify_s = round(time.time() - t, 1)
     unreadable = sum(r["raw_ab"] is not None and r["verify_ab"] is None for r in rows) + \
         sum(r["raw_ba"] is not None and r["verify_ba"] is None for r in rows)
-    pv["verifier"] = {"peak_memory_gb": round(mx.get_peak_memory() / 1e9, 2), "batch": BATCH, "model": model_dir, "reasoning_effort": effort, "orders": ORDERS, "load_s": load_s,
-                      "verify_s": verify_s, "asked": asked[0], "settled_by_rules": len(rows) - len(need),
-                      "unreadable": unreadable}
+    pv["verifier"] = {"peak_memory_gb": round(mx.get_peak_memory() / 1e9, 2), "batch": BATCH, "model": model_dir,
+                      "reasoning_effort": effort, "orders": "either", "load_s": load_s, "verify_s": verify_s,
+                      "asked": gpt.asked, "settled_by_rules": len(rows) - len(need), "unreadable": unreadable}
     pv["timing"]["verify"] = verify_s
     save(run / "pv.json", pv)
-    print(f"reverify: {len(rows)} pairs, {len(rows) - len(need)} settled by text rules, {len(need)} asked a->b, "
-          f"{len(second)} asked b->a ({asked[0]} new answers, {unreadable} unreadable) with {model_dir} in "
+    print(f"reverify: {len(rows)} pairs, {len(rows) - len(need)} skipped (Kev gate + text rules), {len(need)} asked "
+          f"a->b, {len(second)} asked b->a ({gpt.asked} new answers, {unreadable} unreadable) with {model_dir} in "
           f"{verify_s}s (+ {load_s}s loading)")
 
 
