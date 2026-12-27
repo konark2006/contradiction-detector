@@ -119,7 +119,8 @@ def main():
     prolog_file = run / "prolog.json"
     prolog = {(c["a"], c["b"]): c["rules"] for c in load(prolog_file)["conflicts"]} if prolog_file.exists() else {}
     alice = load(run / "alice.json")
-    tree = {(f["a"], f["b"]): f["type"] for f in load(run / "alice_faithful.json")["found"]}
+    tree_file = run / "alice_faithful.json"     # Judge 2 is optional (JUDGE2=1 in run_all.sh)
+    tree = {(f["a"], f["b"]): f["type"] for f in load(tree_file)["found"]} if tree_file.exists() else {}
     groups_file = run / "doc_llm.json"
     groups = {(p["a"], p["b"]) for p in load(groups_file)["pairs"]} if groups_file.exists() else set()
     text_hit = {}
