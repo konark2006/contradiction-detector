@@ -8,7 +8,8 @@
   4. VERIFY    every candidate pair, asked in both orders: Qwen must first try to describe ONE system behaviour
                that satisfies both. Only if it finds none is it a conflict. This targets the most common false
                alarm: compatible options ("place ships horizontally" vs "vertically").
-  5. The text rules (operator flip, only-list, duplicates, opposite conditions) run on the candidates (no model).
+  5. The text rules (text_rules.pair_rules: operator/modality flip, only-list, duplicates, opposite conditions,
+     both-forbid, narrower copy) run on the candidates (no model).
 Every raw answer is saved, so report_pv.py can apply different decision rules without asking Qwen again.
 Output: runs/<dataset>/pv.json
 Usage:  python pipeline/propose_verify.py promise-p10 [K]      (nothing else may hold the GPU memory)
@@ -24,7 +25,8 @@ from alice import VARIANT, word_similarity
 from candidates import sentence_vectors
 from common import QWEN, dataset_arg, limit_mlx_memory, load, out_dir, pair_key, save
 from doc_llm import topic_groups
-from text_rules import identical_text, only_list, operator_flip, opposite_conditions
+from rule_candidates import rule_pairs
+from text_rules import pair_rules
 
 BATCH = 6
 ONE_GROUP = 40           # documents up to this size are read as one group (Qwen handles 40 short lines)
@@ -78,10 +80,49 @@ Reply with JSON only:
   "conflict": true/false, "why": "one short sentence"}}"""
 
 
+# Variant with the guardrails of the four-view detector (github.com/a0707komi-tech/four-view-requirement-conflict-
+# detection, prompts/_shared_core.txt): no loopholes from assumed splits, divergent prescriptions count.
+VERIFY_V2 = """Context: {brief}
+
+R1: {a}
+R2: {b}
+
+Read R1 and R2 literally, the way a tester checks them. Do they conflict?
+First check: are they about the same thing (the same capability, data item, state, limit or situation)? If they are
+about different subjects, it is never a conflict.
+If they are about the same thing, they CONFLICT when any of these holds:
+- impossible together: no single system can pass a literal test of both;
+- inconsistent: they prescribe different things for the same thing, e.g. different values, limits, frequencies,
+  states or actors ("only X" vs Y doing it), even if you could imagine a design that somehow reconciles them;
+- interference: obeying one would block or undermine the other in the same situation.
+They do NOT conflict when one behaviour passes both exactly as written: offering both options when neither says
+"only"; a stricter limit that also meets the other; situations the TEXT itself keeps apart (different conditions
+that cannot happen at the same time).
+Guardrails: never resolve a pair by assuming a split the text does not state (different components, modes, user
+groups, times, copies or scopes). Do not rewrite bounds, negations or modal words. Do not call it a conflict only
+because one requirement is badly worded.
+Examples (from other systems):
+- "Passwords must have at least 8 characters" / "Passwords must have at least 12 characters": 12 or more passes
+  both. No conflict (one is stricter).
+- "Logs must be kept for at least 7 days" / "Logs are deleted after 30 days": keep 30 days, then delete. No conflict.
+- "The report page loads within 3 seconds" / "Users can export reports as PDF": different subjects. No conflict.
+- "Backups run every night" / "Backups run once a week": different frequencies for the same backups. Conflict.
+- "Only managers may approve refunds" / "Support agents approve refunds under 20 EUR": the agents' approvals break
+  "only managers". Conflict (do not assume the agents are managers).
+Reply with JSON only:
+{{"same_subject": true/false, "witness": "a behaviour that satisfies both as written, or null",
+  "conflict": true/false, "why": "one short sentence"}}"""
+
+
 MARK = re.compile(r"\b(only|never|not|no|none|prevent|prevents|forbid|forbidden|cannot|can't|except|unless|"
                   r"stop|stops|disallow|deny|denied|exclusively|restricted|prohibit|prohibited|without)\b", re.I)
 FREQ = re.compile(r"\b(daily|weekly|monthly|yearly|annually|hourly|every \w+|once (?:a|per|every) \w+|"
                   r"\d+(?:\.\d+)?\s*(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|times|%|percent)?)\b", re.I)
+
+
+# wider "restriction" rule: tested on dev (uav, small, promise-p2, broker) and rejected: +1 real conflict for
+# 4 false alarms. RESTRICT_K = 0 switches it off; 4 / 0.45 is the tested setting.
+RESTRICT_K, RESTRICT_SIM = 0, 0.45
 
 
 def neighbour_pairs(reqs, vectors, k=2):
@@ -89,15 +130,21 @@ def neighbour_pairs(reqs, vectors, k=2):
     two has a restriction word (only, never, prevent, ...) or the two state different frequencies or numbers.
     Catches pairs Qwen did not list or that fell into different topic groups. Chosen on the dev files (uav, small,
     promise-p2, broker): real conflicts among the candidates 46/51 -> 49/51, for about 0.2 extra pairs per
-    requirement."""
+    requirement.
+    Plus a wider "restriction" rule: exactly one of the two has a restriction word, one is among the other's
+    RESTRICT_K most similar, cosine >= RESTRICT_SIM ("Only the seller agent shall mark it sold" vs "the system
+    marks it sold automatically")."""
     sims = (vectors @ vectors.T).clone()
     sims.fill_diagonal_(-1)
     freq = [{m.group(0).lower() for m in FREQ.finditer(r["text"])} for r in reqs]
+    marked = [bool(MARK.search(r["text"])) for r in reqs]
     out = set()
     for i in range(len(reqs)):
         for j in sims[i].topk(min(k, len(reqs) - 1)).indices.tolist():
-            a, b = reqs[i]["text"], reqs[j]["text"]
-            if MARK.search(a) or MARK.search(b) or (freq[i] and freq[j] and freq[i] != freq[j]):
+            if marked[i] or marked[j] or (freq[i] and freq[j] and freq[i] != freq[j]):
+                out.add(pair_key(reqs[i]["id"], reqs[j]["id"]))
+        for j in (sims[i].topk(min(RESTRICT_K, len(reqs) - 1)).indices.tolist() if RESTRICT_K else []):
+            if marked[i] != marked[j] and sims[i, j] >= RESTRICT_SIM:
                 out.add(pair_key(reqs[i]["id"], reqs[j]["id"]))
     return out
 
@@ -192,7 +239,8 @@ def main():
     variants = {pair_key(x["id"], y["id"]) for x, y in combinations(reqs, 2)
                 if word_similarity(x["text"], y["text"]) >= VARIANT}
     neighbours = neighbour_pairs(reqs, vectors)
-    cands = sorted(set(proposed) | variants | neighbours)
+    rule = rule_pairs(reqs)                          # "only X" vs another actor, different numbers for the same thing
+    cands = sorted(set(proposed) | variants | neighbours | set(rule))
     print(f"pv: proposed {len(proposed)} pairs in {timing['propose']}s, + {len(variants - set(proposed))} "
           f"near-identical -> {len(cands)} to verify", flush=True)
 
@@ -206,12 +254,10 @@ def main():
     # 5. text rules + save everything
     results = []
     for n, (a, b) in enumerate(cands):
-        rules = {name: w for name, fn in (("identical_text", identical_text), ("operator_flip", operator_flip),
-                                          ("only_list", only_list), ("opposite_conditions", opposite_conditions))
-                 if (w := fn(text[a], text[b]))}
+        rules = pair_rules(text[a], text[b])
         p = proposed.get((a, b))
         results.append({"a": a, "b": b, "proposed_in": sorted(p["samples"]) if p else [],
-                        "neighbour": (a, b) in neighbours,
+                        "neighbour": (a, b) in neighbours, "rule": rule.get((a, b)),
                         "clash": p["clash"] if p else None, "variant": (a, b) in variants, "rules": rules,
                         "verify_ab": verdict(vouts[n]), "verify_ba": verdict(vouts[n + len(cands)]),
                         "raw_ab": vouts[n][-400:], "raw_ba": vouts[n + len(cands)][-400:]})

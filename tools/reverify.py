@@ -14,15 +14,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
 from common import load, save  # noqa: E402
-from propose_verify import VERIFY, verdict  # noqa: E402
+from propose_verify import FREQ, MARK, VERIFY, VERIFY_V2, verdict  # noqa: E402
 from report_pv import decide  # noqa: E402
-from alice import word_similarity  # noqa: E402
+from alice import word_similarity
+from text_rules import pair_rules  # noqa: E402
 import os  # noqa: E402
 
 BATCH = int(os.environ.get("BATCH", 4))   # answers generated together (6 fits at 12.3 GB but is only ~5% faster)
 CHUNK = int(os.environ.get("CHUNK", BATCH))   # prompts per call; > BATCH (continuous batching) ran out of GPU memory
 PREFILL = 2                           # prompts read in at once (reading in needs the most memory: 8 ran out)
-MAX_TOKENS = 1000                     # only looping answers (never readable) go past this
+MAX_TOKENS = 1000                     # 400 was tried: it cut off ~10% of new answers (2 real conflicts on uav)
 WEAK_VARIANT = 0.75                   # near-identical pairs below this that Qwen never proposed: not asked
 ORDERS = os.environ.get("ORDERS", "either")   # "either": b->a only when a->b found nothing; "ab": a->b only
 
@@ -44,7 +45,10 @@ def main():
         shutil.copy(run / "pv.json", backup)
     pv = load(backup)
     text = {r["id"]: r["text"] for r in load(run / "requirements.json")}
+    for r in pv["results"]:                      # the rules may be newer than the saved proposals
+        r["rules"] = pair_rules(text[r["a"]], text[r["b"]])
     cands = [(r["a"], r["b"]) for r in pv["results"]]
+    prompt = VERIFY_V2 if os.environ.get("VERIFY_PROMPT") == "v2" else VERIFY
 
     import mlx.core as mx
     from mlx_lm import batch_generate, load as load_model
@@ -66,8 +70,11 @@ def main():
     def settled(r):
         # near-identical only (never proposed), similarity 0.60-0.75: gpt-oss found no conflict in any of them on
         # the dev files (uav, small), so they are not asked
-        if r["variant"] and not r["proposed_in"] and not r.get("neighbour") and \
-                word_similarity(text[r["a"]], text[r["b"]]) < WEAK_VARIANT:
+        ta, tb = text[r["a"]], text[r["b"]]
+        marked = bool(MARK.search(ta)) != bool(MARK.search(tb))
+        fa, fb = ({m.group(0).lower() for m in FREQ.finditer(t)} for t in (ta, tb))
+        if r["variant"] and not r["proposed_in"] and not r.get("neighbour") and not marked and \
+                not (fa and fb and fa != fb) and word_similarity(ta, tb) < WEAK_VARIANT:
             return True
         yes = {"conflict": True, "witness": None, "same_subject": True, "why": ""}
         hi, lo = dict(r, verify_ab=yes, verify_ba=yes), dict(r, verify_ab=None, verify_ba=None)
@@ -97,12 +104,15 @@ def main():
     for r in rows:
         r.update({"verify_ab": None, "verify_ba": None, "raw_ab": None, "raw_ba": None})
     need = [r for r in rows if not settled(r)]
-    outs = ask([VERIFY.format(brief=pv["brief"], a=text[r["a"]], b=text[r["b"]]) for r in need])
+    outs = ask([prompt.format(brief=pv["brief"], a=text[r["a"]], b=text[r["b"]]) for r in need])
     for r, out in zip(need, outs):
         r["verify_ab"], r["raw_ab"] = verdict(final_text(out)), out[-600:]
     yes = lambda v: bool(v and v["conflict"] and v["same_subject"] and v["witness"] is None)
-    second = [r for r in need if not yes(r["verify_ab"])] if ORDERS == "either" else []
-    outs = ask([VERIFY.format(brief=pv["brief"], a=text[r["b"]], b=text[r["a"]]) for r in second])
+    # b->a is skipped once a->b found a conflict, except for pairs under a soft veto (both_prohibit / subset),
+    # which only give way when both orders say conflict
+    soft = lambda r: "both_prohibit" in r["rules"] or "subset" in r["rules"]
+    second = [r for r in need if not yes(r["verify_ab"]) or soft(r)] if ORDERS == "either" else []
+    outs = ask([prompt.format(brief=pv["brief"], a=text[r["b"]], b=text[r["a"]]) for r in second])
     for r, out in zip(second, outs):
         r["verify_ba"], r["raw_ba"] = verdict(final_text(out)), out[-600:]
     verify_s = round(time.time() - t1, 1)

@@ -6,14 +6,15 @@ Decision (settings in CONFIG; chosen on the dev files uav + small only, with too
   support     how many of the K proposer samples listed the pair (near-identical and neighbour pairs count as 1)
   REPORTED    verified and support >= min_support            CONFIRMED  ... and support >= confirm_support
   worth a look  the verifier said "conflict" in only one order
-Text rules: operator_flip / only_list report a pair as at least "likely" (precise on dev);
-identical_text / opposite_conditions move a finding down to "worth a look".
+Text rules: operator_flip / only_list / modality_flip report a pair as at least "likely" (precise on dev);
+identical_text / opposite_conditions / both_prohibit / subset move a finding down to "worth a look".
 Usage:  python pipeline/report_pv.py promise-p10
 """
 from datetime import datetime
 
 from common import dataset_arg, load, out_dir, save
 from report import cite, write_html, write_markdown
+from text_rules import CONFLICT_RULES, NO_CONFLICT_RULES
 
 CONFIG = {"orders": "either", "no_witness": True, "min_support": 1, "confirm_support": 2}   # frozen on uav + small (dev)
 
@@ -24,16 +25,18 @@ def decide(r, cfg=CONFIG):
     ok = [x["conflict"] and x["same_subject"] and (x["witness"] is None or not cfg["no_witness"]) for x in v]
     n_ok = sum(ok)
     verified = n_ok == 2 if cfg["orders"] == "both" else n_ok >= 1
-    support = len(r["proposed_in"]) + (1 if (r["variant"] or r.get("neighbour")) and not r["proposed_in"] else 0)
+    support = len(r["proposed_in"]) + (1 if (r["variant"] or r.get("neighbour") or r.get("kg") or r.get("rule") or r.get("whole")) and not r["proposed_in"] else 0)
     status = None
     if verified and support >= cfg["min_support"]:
         status = "confirmed" if support >= cfg["confirm_support"] else "likely"
     elif n_ok == 1:
         status = "possible"
     rules = r["rules"]
-    if ("operator_flip" in rules or "only_list" in rules) and status in (None, "possible"):
+    if any(k in rules for k in CONFLICT_RULES) and status in (None, "possible"):
         status = "likely"
-    if ("identical_text" in rules or "opposite_conditions" in rules) and status in ("confirmed", "likely"):
+    soft = ("both_prohibit", "subset")      # pattern vetoes: they give way when the verifier says conflict twice
+    veto = [k for k in rules if k in NO_CONFLICT_RULES and not (k in soft and n_ok == 2)]
+    if veto and status in ("confirmed", "likely"):
         status = "possible"
     return status
 
