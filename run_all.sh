@@ -1,11 +1,11 @@
 #!/bin/bash
-# Run the whole pipeline on one dataset (data/<dataset>/docs/*.md|*.txt), one model at a time:
+# Run the whole pipeline on one dataset (data/valid|others|uploads/<dataset>/docs/*.md|*.txt), one model at a time:
 #   ./run_all.sh uav                 quick (default)
 #   ./run_all.sh uav thorough        + Qwen's own opinion on the disputed pairs (slower)
 #   ./run_all.sh uav fast            no Kev: topic groups, Prolog, DeBERTa and Judge 2 must agree (much faster)
-#   ./run_all.sh uav pv              propose and verify: one Qwen process reads topic groups, then checks each pair
+#   ./run_all.sh uav pv              THE LATEST PIPELINE: Qwen proposes pairs, Kev gate, gpt-oss verifies
 # Results: runs/<dataset>/report.md / .html / .json, the time of every step in runs/<dataset>/timing.tsv,
-# and a score in runs/scores.md if data/<dataset>/gold.json exists.
+# and a score in runs/scores.md if the dataset has a gold.json (NO_SCORE=1: no score line, used by the web app).
 # KEV_DIR: where the kev repository is (default: ../test_ckl/kev or ../kev). KEV_GATE=0: pv mode without the Kev gate. PY: the Python to use (default: python).
 # TOPIC_GROUPS=0 skips the topic-group step in quick/thorough mode (the v7 pipeline as it was).
 # JUDGE2=1 also runs Judge 2 (Gärtner's ALICE tree) in quick/thorough mode, for the "confirmed" label.
@@ -17,8 +17,8 @@ PY=${PY:-python}
 KEV_DIR=${KEV_DIR:-$( [ -d ../test_ckl/kev ] && echo ../test_ckl/kev || echo ../kev )}
 P=pipeline
 
-# the dataset folder: data/valid/<name> (published datasets) or data/others/<name> (everything else)
-DATA=data/others/$DS; [ -d data/valid/$DS ] && DATA=data/valid/$DS
+# the dataset folder: data/valid/<name> (published datasets), data/others/<name> (ours) or data/uploads/<name> (web app)
+DATA=data/uploads/$DS; for F in valid others; do [ -d data/$F/$DS ] && DATA=data/$F/$DS; done
 mkdir -p runs/$DS
 rm -f runs/$DS/checked.json runs/$DS/doc_llm.json
 TIMING=runs/$DS/timing.tsv
@@ -59,7 +59,7 @@ if [ "$MODE" = pv ]; then
   timed report         $PY $P/report_pv.py $DS
   TOTAL=$(( $(date +%s) - START )); printf "total\t%s\n" $TOTAL >> $TIMING
   echo "time: $(awk -F'\t' 'NR>1 && $1!="total" {printf "%s %ss · ", $1, $2}' $TIMING)total $((TOTAL / 60)) min $((TOTAL % 60)) s"
-  if [ -f $DATA/gold.json ]; then $PY $P/score_report.py $DS "${LABEL:-pv} ($((TOTAL / 60)) min $((TOTAL % 60)) s)"; fi
+  if [ -f $DATA/gold.json ] && [ -z "$NO_SCORE" ]; then $PY $P/score_report.py $DS "${LABEL:-pv} ($((TOTAL / 60)) min $((TOTAL % 60)) s)"; fi
   exit 0
 fi
 timed candidates $PY $P/candidates.py $DS 0.3       # 2. pairs about the same thing (MiniLM >= 0.3 or same component)

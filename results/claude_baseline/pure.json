@@ -1,0 +1,11 @@
+[["pure-requirements:3","pure-requirements:4","turn off all units vs any unit"],
+ ["pure-requirements:14","pure-requirements:15","process two types of temperature data vs only current temperature"],
+ ["pure-requirements:17","pure-requirements:18","strictly less than vs less than: a value equal to the lower bound is valid in one, invalid in the other"],
+ ["pure-requirements:23","pure-requirements:24","T < LO vs T > LO as the limit-exceeded condition"],
+ ["pure-requirements:25","pure-requirements:26","T <= UO vs T < UO: different range for outputting the status"],
+ ["pure-requirements:36","pure-requirements:37","turn the unit on when it is still needed vs when it is no longer needed"],
+ ["pure-requirements:39","pure-requirements:40","the event consists of thermostat designation vs not"],
+ ["pure-requirements:53","pure-requirements:54","record an alarm event each time vs only the first time"],
+ ["pure-requirements:61","pure-requirements:62","statistical summary report vs dynamic summary report"],
+ ["pure-requirements:63","pure-requirements:64","select all events vs a few events"],
+ ["pure-requirements:65","pure-requirements:66","list of months vs list of dates"]]

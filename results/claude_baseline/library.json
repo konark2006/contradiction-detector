@@ -1,0 +1,97 @@
+[
+[
+"library-requirements:3",
+"library-requirements:46",
+"only Mac/macOS client vs mobile app only / web browser or Windows client"
+],
+[
+"library-requirements:6",
+"library-requirements:46",
+"only Mac/macOS client vs mobile app only / web browser or Windows client"
+],
+[
+"library-requirements:3",
+"library-requirements:56",
+"only Mac/macOS client vs mobile app only / web browser or Windows client"
+],
+[
+"library-requirements:6",
+"library-requirements:56",
+"only Mac/macOS client vs mobile app only / web browser or Windows client"
+],
+[
+"library-requirements:46",
+"library-requirements:56",
+"only Mac/macOS client vs mobile app only / web browser or Windows client"
+],
+[
+"library-requirements:31",
+"library-requirements:118",
+"browsers: Chrome and Safari only / not IE or Firefox vs IE and Firefox"
+],
+[
+"library-requirements:81",
+"library-requirements:118",
+"browsers: Chrome and Safari only / not IE or Firefox vs IE and Firefox"
+],
+[
+"library-requirements:7",
+"library-requirements:44",
+"non-relational vs fully relational database"
+],
+[
+"library-requirements:7",
+"library-requirements:45",
+"non-relational vs fully relational database"
+],
+[
+"library-requirements:8",
+"library-requirements:61",
+"not accessible vs accessible with screen-reading and accessibility software"
+],
+[
+"library-requirements:93",
+"library-requirements:61",
+"not accessible vs accessible with screen-reading and accessibility software"
+],
+[
+"library-requirements:103",
+"library-requirements:61",
+"not accessible vs accessible with screen-reading and accessibility software"
+],
+[
+"library-requirements:65",
+"library-requirements:32",
+"Windows server (only) vs Linux or Solaris server"
+],
+[
+"library-requirements:65",
+"library-requirements:85",
+"Windows server (only) vs Linux or Solaris server"
+],
+[
+"library-requirements:2",
+"library-requirements:52",
+"real-time processing vs only batch processing"
+],
+[
+"library-requirements:19",
+"library-requirements:79",
+"number of locations: up to 10 / at most 25 vs 50 / 100"
+],
+[
+"library-requirements:19",
+"library-requirements:106",
+"number of locations: up to 10 / at most 25 vs 50 / 100"
+],
+[
+"library-requirements:114",
+"library-requirements:79",
+"number of locations: up to 10 / at most 25 vs 50 / 100"
+],
+[
+"library-requirements:114",
+"library-requirements:106",
+"number of locations: up to 10 / at most 25 vs 50 / 100"
+]
+]

@@ -19,18 +19,21 @@ DEBERTA = model_path("nli-deberta-v3-large", "cross-encoder/nli-deberta-v3-large
 QWEN = model_path("qwen3.5-9b-mlx-4bit", "mlx-community/Qwen3.5-9B-MLX-4bit")
 
 
-DATA_FOLDERS = ("valid", "others")   # data/valid: published datasets with answer keys; data/others: everything else
+DATA_FOLDERS = ("valid", "others", "uploads")
+# data/valid:   published datasets with answer keys (RE'24, S3CDA)
+# data/others:  everything else we made (the hand-written "small" example)
+# data/uploads: files run from the web app (not part of the project, ignored by git)
 
 
 def data_dir(name: str) -> Path:
     """Where dataset <name> lives: data/valid/<name> or data/others/<name>.
     The folder holds docs/, gold.json (optional answer key) and names.json (optional component names).
-    A new dataset (for example an upload) goes into data/others/<name>."""
+    A new dataset (for example a web-app upload) goes into data/uploads/<name>."""
     for folder in DATA_FOLDERS:
         path = ROOT / "data" / folder / name
         if path.exists():
             return path
-    return ROOT / "data" / "others" / name
+    return ROOT / "data" / "uploads" / name
 
 
 def out_dir(name: str) -> Path:

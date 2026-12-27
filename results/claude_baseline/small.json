@@ -1,0 +1,8 @@
+[["data-retention:1","data-retention:3","deleted after 90 days vs kept for two years"],
+ ["marketing:2","marketing:3","never contact opted-out customers vs SMS to every customer"],
+ ["notifications:2","notifications:3","retry at most 3 times vs 5 times"],
+ ["notifications:1","security:3","phone numbers in plain text vs always encrypted"],
+ ["payments:1","security:1","saves full card number vs must never store it"],
+ ["payments:1","payments:3","saves full card number vs only last four digits"],
+ ["marketing:1","security:2","Marketing reads addresses vs only Delivery may read them"],
+ ["performance:1","performance:2","all services within 5 s vs Order Service up to 10 s"]]

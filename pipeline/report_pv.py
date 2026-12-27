@@ -96,7 +96,7 @@ def explain(row, pv, kev_scores):
     parts.append(f"Verifier (gpt-oss): {answer.get('why', '')}")
     for name, why in row["rules"].items():
         parts.append(f"Text rule {name}: {', '.join(map(str, why))}")
-    return ". ".join(parts) + "."
+    return ". ".join(part.strip().rstrip(".") for part in parts) + "."
 
 
 def main():

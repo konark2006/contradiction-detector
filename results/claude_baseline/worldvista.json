@@ -1,0 +1,11 @@
+[["worldvista-half-requirements:1","worldvista-half-requirements:2","full auditing of all orders vs auditing of most"],
+ ["worldvista-half-requirements:3","worldvista-half-requirements:4","SSN or medical record number vs only SSN"],
+ ["worldvista-half-requirements:7","worldvista-half-requirements:8","handwritten vs digital signatures for schedule 2 orders"],
+ ["worldvista-half-requirements:9","worldvista-half-requirements:10","pilot signs with smart card vs requires handwritten signature"],
+ ["worldvista-half-requirements:21","worldvista-half-requirements:22","all members get necessary info vs some members get all info"],
+ ["worldvista-half-requirements:23","worldvista-half-requirements:24","retain notifications up to 30 days vs more than 30 days"],
+ ["worldvista-half-requirements:26","worldvista-half-requirements:27","update diagnostic and procedure codes vs only diagnostic"],
+ ["worldvista-half-requirements:28","worldvista-half-requirements:29","check ICD and CPT validity vs only ICD"],
+ ["worldvista-half-requirements:64","worldvista-half-requirements:65","card reader, card and PIN vs only a smart card"],
+ ["worldvista-half-requirements:74","worldvista-half-requirements:75","never release unsigned orders vs option to release unsigned orders"],
+ ["worldvista-half-requirements:67","worldvista-half-requirements:70","time in several formats vs only 24-hour time"]]
