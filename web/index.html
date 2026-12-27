@@ -277,7 +277,8 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
 /* =====================================================================================================
    How it works: a cinematic, scroll-driven explainer in an amber HUD style
    ===================================================================================================== */
-#how { padding: 0; background: #050505; border-radius: var(--radius); scroll-snap-type: y proximity; outline: none; border: 1px solid #1c1c1c; }
+#how { padding: 0; background: #050505; border-radius: var(--radius); outline: none; border: 1px solid #1c1c1c;
+       scrollbar-color: #333 #050505; }
 #how { --amber-dim: rgba(245, 179, 1, .25); }
 .hud-top {
   position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 18px; padding: 12px 22px;
@@ -291,7 +292,7 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
 .hud-top .links a { color: #8a8a8a; text-decoration: none; cursor: pointer; }
 .hud-top .links a.on { color: var(--amber); }
 .scene {
-  min-height: 100%; padding: 60px 7% 80px; position: relative; scroll-snap-align: start;
+  min-height: 100%; padding: 60px 7% 80px; position: relative;
   display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; overflow: hidden;
 }
 .scene::before {   /* faint grid like a camera viewfinder */
@@ -1061,7 +1062,7 @@ function startHowItWorks() {
       entry.target.classList.add("seen");
       playScene(scenes.indexOf(entry.target));
     }
-  }), {root: how, threshold: 0.45});
+  }), {root: how, rootMargin: "0px 0px -25% 0px", threshold: 0});
   scenes.forEach((s) => observer.observe(s));
   buildSplitScene();
   buildProposeScene();
@@ -1075,7 +1076,8 @@ how.addEventListener("scroll", () => {
   $("railFill").style.width = fraction * 100 + "%";
   $("railDot").style.left = fraction * 100 + "%";
   $("railPct").textContent = Math.round(fraction * 100) + "%";
-  const current = Math.min(scenes.length - 1, Math.floor((how.scrollTop + how.clientHeight / 2) / how.clientHeight));
+  let current = 0;
+  scenes.forEach((scene, i) => { if (scene.offsetTop <= how.scrollTop + how.clientHeight / 2) current = i; });
   $("railNow").textContent = scenes[current].dataset.name.toUpperCase();
   $("howLinks").querySelectorAll("a").forEach((a, i) => a.classList.toggle("on", i === current));
 });
@@ -1241,6 +1243,7 @@ $("replay").onclick = playTrace;
 // =====================================================================================================
 loadDatasets();
 go(location.hash.slice(1) || "home");
+window.addEventListener("hashchange", () => go(location.hash.slice(1) || "home"));
 refreshKev();
 refreshJobs();
 setInterval(refreshKev, 2000);
