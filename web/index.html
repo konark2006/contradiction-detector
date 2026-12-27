@@ -286,8 +286,6 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
   text-transform: uppercase; color: #8a8a8a;
 }
 .hud-top b { color: #fff; letter-spacing: .2em; }
-.hud-top .rec { color: #ef4444; }
-.hud-top .rec::before { content: "● "; animation: pulse 1.2s infinite; }
 .hud-top .links { margin-left: auto; display: flex; gap: 16px; }
 .hud-top .links a { color: #8a8a8a; text-decoration: none; cursor: pointer; }
 .hud-top .links a.on { color: var(--amber); }
@@ -531,7 +529,7 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
 
     <!-- ============================== HOW IT WORKS ============================== -->
     <section class="section" id="how">
-      <div class="hud-top"><b>Pipeline</b><span class="rec mono" id="timecode">REC 00:00:00:00</span>
+      <div class="hud-top"><b>Pipeline</b><span>How it works</span>
         <div class="links" id="howLinks"></div></div>
 
       <div class="scene" data-name="00 · Intro">
@@ -552,6 +550,21 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
         </div>
       </div>
 
+      <div class="scene wide" data-name="EX · Example" data-play="trace">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div>
+          <div class="kicker reveal">Side by side // four real pairs from the small example</div>
+          <h2 class="reveal d1" style="font-size:clamp(30px,3.6vw,50px)"><em>Example.</em> Four pairs, start to finish</h2>
+          <p class="reveal d2" style="max-width:760px">Before the details: here is the whole pipeline on four real pairs, side by side. They go through every step,
+            left to right. Watch where each one stops: one is a real contradiction, the other three only look like one. These are
+            the actual numbers from our run. The scenes below explain each step.</p>
+        </div>
+        <div class="reveal d2">
+          <div class="trace" id="trace"></div>
+          <button class="replay" id="replay">▶ PLAY AGAIN</button>
+        </div>
+      </div>
+
       <div class="scene" data-name="01 · Split">
         <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
         <div>
@@ -564,7 +577,7 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
         <div class="stage reveal d1"><span class="label">DOCUMENT → REQUIREMENTS</span><div class="doc-lines" id="docLines"></div></div>
       </div>
 
-      <div class="scene" data-name="02 · Propose">
+      <div class="scene" data-name="02 · Propose" data-play="propose">
         <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
         <div>
           <div class="kicker reveal">Step 02 // topic groups + proposer</div>
@@ -580,7 +593,7 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
         </div>
       </div>
 
-      <div class="scene" data-name="03 · Kev gate">
+      <div class="scene" data-name="03 · Kev gate" data-play="kev">
         <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
         <div>
           <div class="kicker reveal">Step 03 // decision model</div>
@@ -597,7 +610,7 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
         </div>
       </div>
 
-      <div class="scene" data-name="04 · Verify">
+      <div class="scene" data-name="04 · Verify" data-play="verify">
         <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
         <div>
           <div class="kicker reveal">Step 04 // verifier</div>
@@ -637,23 +650,9 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
         </div>
       </div>
 
-      <div class="scene wide" data-name="06 · Example">
+      <div class="scene wide" data-name="06 · The models">
         <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-        <div>
-          <div class="kicker reveal">Side by side // four real pairs from the small example</div>
-          <h2 class="reveal d1"><em>06.</em> One example, start to finish</h2>
-          <p class="reveal d2" style="max-width:760px">The same four pairs go through every step, left to right. Watch where each one
-            stops: one is a real contradiction, the other three only look like one. These are the actual numbers from our run.</p>
-        </div>
-        <div class="reveal d2">
-          <div class="trace" id="trace"></div>
-          <button class="replay" id="replay">▶ PLAY AGAIN</button>
-        </div>
-      </div>
-
-      <div class="scene wide" data-name="07 · The models">
-        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-        <div><div class="kicker reveal">Sourcing // the models</div><h2 class="reveal d1"><em>//07.</em> The cast</h2></div>
+        <div><div class="kicker reveal">Sourcing // the models</div><h2 class="reveal d1"><em>//06.</em> The cast</h2></div>
         <div class="cards-row reveal d2">
           <div class="model-card"><span class="num">01</span><span class="ico">◎</span><span class="tag">GROUPS</span><h3>MiniLM</h3><p>A small sentence model. Turns each requirement into numbers so similar topics land together.</p></div>
           <div class="model-card"><span class="num">02</span><span class="ico">✎</span><span class="tag">PROPOSER · 9B</span><h3>Qwen3.5</h3><p>Reads each topic group three times and lists every pair that could conflict.</p></div>
@@ -1070,7 +1069,7 @@ function startHowItWorks() {
   buildTrace();
 }
 
-// the bottom timeline and the "REC" timecode follow the scroll position
+// the bottom timeline follows the scroll position
 how.addEventListener("scroll", () => {
   const fraction = how.scrollTop / (how.scrollHeight - how.clientHeight || 1);
   $("railFill").style.width = fraction * 100 + "%";
@@ -1081,17 +1080,10 @@ how.addEventListener("scroll", () => {
   $("railNow").textContent = scenes[current].dataset.name.toUpperCase();
   $("howLinks").querySelectorAll("a").forEach((a, i) => a.classList.toggle("on", i === current));
 });
-setInterval(() => {
-  const t = performance.now() / 1000;
-  const pad = (n) => String(Math.floor(n)).padStart(2, "0");
-  $("timecode").textContent = `REC ${pad(t / 3600)}:${pad(t / 60 % 60)}:${pad(t % 60)}:${pad(t * 24 % 24)}`;
-}, 1000 / 24);
 
 function playScene(index) {
-  if (index === 2) playPropose();
-  if (index === 3) playKev();
-  if (index === 4) playVerify();
-  if (index === 6) playTrace();
+  const play = {propose: playPropose, kev: playKev, verify: playVerify, trace: playTrace}[scenes[index].dataset.play];
+  if (play) play();
 }
 
 // scene 01: requirement lines slide out of the document one by one
@@ -1206,7 +1198,7 @@ function buildTrace() {
     const dots = [0, 1, 2].map((i) => `<i class="${i < p.readings ? "y" : ""}"></i>`).join("");
     html += `
       <div class="cell pair"><div class="r"><small>A</small>${escapeHtml(p.a)}</div><div class="r"><small>B</small>${escapeHtml(p.b)}</div></div>
-      <div class="cell" data-col="1"><small>${p.ca}</small><small style="margin-top:6px">${p.cb}</small><span class="tag">2 requirements</span></div>
+      <div class="cell" data-col="1"><small>${p.ca}</small><small style="margin-top:6px">${p.cb}</small></div>
       <div class="cell" data-col="2"><small>Qwen readings</small><div class="readings" style="margin:6px 0">${dots}</div>
         <span class="num">${p.readings}/3</span>${p.also ? `<small style="margin-top:6px">+ ${p.also}</small>` : ""}</div>
       <div class="cell" data-col="3"><small>P(contradicts)</small><div class="kevbar"><i data-w="${Math.max(p.kev * 100, 1.5)}"></i><b></b></div>
