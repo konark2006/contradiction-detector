@@ -1,6 +1,7 @@
 # outputs of the pipeline and the web app
 runs/
 data/upload-*/
+data/uploads/
 # downloaded models (optional local copies)
 models/
 # Python / OS
@@ -13,3 +14,5 @@ __pycache__/
 docs/*.aux
 docs/*.log
 docs/*.out
+# personal notes, not part of the project
+misc/

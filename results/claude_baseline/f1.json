@@ -1,0 +1,5 @@
+{
+  "note": "F1 of plain Claude (Opus 5.5) reading the whole requirement list once and listing every contradiction; one exploratory run per file, see README.md here",
+  "f1": {"uav": 0.59, "worldvista": 0.69, "pure": 0.71, "small": 1.0, "etcs": 0.37, "library": 0.97,
+         "promise-p2": 0.89, "promise-p6": 0.64, "promise-p10": 0.64, "broker": 0.86, "coffee": 0.65}
+}

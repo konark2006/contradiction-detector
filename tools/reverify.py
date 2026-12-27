@@ -102,6 +102,7 @@ class GptOss:
         from mlx_lm import batch_generate
         keys = [f"{self.name}|{self.effort}|{p}" for p in prompts]
         todo = [k for k in dict.fromkeys(keys) if k not in self.cache]     # new prompts, each once
+        print(f"reverify: {len(todo)} new questions to ask ({len(keys) - len(todo)} answers already saved)", flush=True)
         for i in range(0, len(todo), BATCH):
             batch = todo[i:i + BATCH]
             tokens = [self.encode(k.split("|", 2)[2]) for k in batch]

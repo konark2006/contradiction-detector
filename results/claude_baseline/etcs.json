@@ -1,0 +1,212 @@
+[
+[
+"etcs-requirements:17",
+"etcs-requirements:9",
+"compatible with national systems vs not compatible"
+],
+[
+"etcs-requirements:17",
+"etcs-requirements:75",
+"compatible with national systems vs not compatible"
+],
+[
+"etcs-requirements:69",
+"etcs-requirements:9",
+"compatible with national systems vs not compatible"
+],
+[
+"etcs-requirements:69",
+"etcs-requirements:75",
+"compatible with national systems vs not compatible"
+],
+[
+"etcs-requirements:17",
+"etcs-requirements:69",
+"compatible with national systems vs not compatible"
+],
+[
+"etcs-requirements:13",
+"etcs-requirements:3",
+"track-to-train info via radio vs not via radio / only radio not balises"
+],
+[
+"etcs-requirements:13",
+"etcs-requirements:15",
+"track-to-train info via radio vs not via radio / only radio not balises"
+],
+[
+"etcs-requirements:67",
+"etcs-requirements:51",
+"track-to-train info via radio vs not via radio / only radio not balises"
+],
+[
+"etcs-requirements:67",
+"etcs-requirements:65",
+"track-to-train info via radio vs not via radio / only radio not balises"
+],
+[
+"etcs-requirements:67",
+"etcs-requirements:52",
+"track-to-train info via radio vs not via radio / only radio not balises"
+],
+[
+"etcs-requirements:67",
+"etcs-requirements:66",
+"track-to-train info via radio vs not via radio / only radio not balises"
+],
+[
+"etcs-requirements:11",
+"etcs-requirements:5",
+"driver must acknowledge level transitions vs no driver input / no acknowledgement"
+],
+[
+"etcs-requirements:11",
+"etcs-requirements:55",
+"driver must acknowledge level transitions vs no driver input / no acknowledgement"
+],
+[
+"etcs-requirements:11",
+"etcs-requirements:8",
+"driver must acknowledge level transitions vs no driver input / no acknowledgement"
+],
+[
+"etcs-requirements:11",
+"etcs-requirements:60",
+"driver must acknowledge level transitions vs no driver input / no acknowledgement"
+],
+[
+"etcs-requirements:11",
+"etcs-requirements:12",
+"driver must acknowledge level transitions vs no driver input / no acknowledgement"
+],
+[
+"etcs-requirements:11",
+"etcs-requirements:19",
+"driver must acknowledge level transitions vs no driver input / no acknowledgement"
+],
+[
+"etcs-requirements:62",
+"etcs-requirements:5",
+"driver must acknowledge level transitions vs no driver input / no acknowledgement"
+],
+[
+"etcs-requirements:62",
+"etcs-requirements:55",
+"driver must acknowledge level transitions vs no driver input / no acknowledgement"
+],
+[
+"etcs-requirements:62",
+"etcs-requirements:8",
+"driver must acknowledge level transitions vs no driver input / no acknowledgement"
+],
+[
+"etcs-requirements:62",
+"etcs-requirements:60",
+"driver must acknowledge level transitions vs no driver input / no acknowledgement"
+],
+[
+"etcs-requirements:62",
+"etcs-requirements:12",
+"driver must acknowledge level transitions vs no driver input / no acknowledgement"
+],
+[
+"etcs-requirements:62",
+"etcs-requirements:19",
+"driver must acknowledge level transitions vs no driver input / no acknowledgement"
+],
+[
+"etcs-requirements:49",
+"etcs-requirements:29",
+"provide driver information vs no information during transitions / only below 400 km/h"
+],
+[
+"etcs-requirements:49",
+"etcs-requirements:31",
+"provide driver information vs no information during transitions / only below 400 km/h"
+],
+[
+"etcs-requirements:72",
+"etcs-requirements:29",
+"provide driver information vs no information during transitions / only below 400 km/h"
+],
+[
+"etcs-requirements:72",
+"etcs-requirements:31",
+"provide driver information vs no information during transitions / only below 400 km/h"
+],
+[
+"etcs-requirements:44",
+"etcs-requirements:23",
+"maximum speed 600 / 500 / only 100 km/h"
+],
+[
+"etcs-requirements:44",
+"etcs-requirements:45",
+"maximum speed 600 / 500 / only 100 km/h"
+],
+[
+"etcs-requirements:44",
+"etcs-requirements:59",
+"maximum speed 600 / 500 / only 100 km/h"
+],
+[
+"etcs-requirements:23",
+"etcs-requirements:45",
+"maximum speed 600 / 500 / only 100 km/h"
+],
+[
+"etcs-requirements:23",
+"etcs-requirements:59",
+"maximum speed 600 / 500 / only 100 km/h"
+],
+[
+"etcs-requirements:24",
+"etcs-requirements:53",
+"able vs not able to supervise shunting movements"
+],
+[
+"etcs-requirements:24",
+"etcs-requirements:63",
+"able vs not able to supervise shunting movements"
+],
+[
+"etcs-requirements:32",
+"etcs-requirements:53",
+"able vs not able to supervise shunting movements"
+],
+[
+"etcs-requirements:32",
+"etcs-requirements:63",
+"able vs not able to supervise shunting movements"
+],
+[
+"etcs-requirements:74",
+"etcs-requirements:43",
+"national values stay valid when switched off vs valid only for a limited time"
+],
+[
+"etcs-requirements:74",
+"etcs-requirements:48",
+"national values stay valid when switched off vs valid only for a limited time"
+],
+[
+"etcs-requirements:50",
+"etcs-requirements:38",
+"switch to highest equipped level / brake if not equipped vs switch to lowest level even if not equipped"
+],
+[
+"etcs-requirements:50",
+"etcs-requirements:54",
+"switch to highest equipped level / brake if not equipped vs switch to lowest level even if not equipped"
+],
+[
+"etcs-requirements:50",
+"etcs-requirements:37",
+"switch to highest equipped level / brake if not equipped vs switch to lowest level even if not equipped"
+],
+[
+"etcs-requirements:50",
+"etcs-requirements:40",
+"switch to highest equipped level / brake if not equipped vs switch to lowest level even if not equipped"
+]
+]

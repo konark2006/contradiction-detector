@@ -1,0 +1,10 @@
+[["uav-requirements:18","uav-requirements:19","notifications for specific events vs all events"],
+ ["uav-requirements:24","uav-requirements:25","activate a mission plan automatically vs upon request"],
+ ["uav-requirements:27","uav-requirements:28","route fields editable vs not editable"],
+ ["uav-requirements:33","uav-requirements:34","up to three plans at a time vs one plan at a time"],
+ ["uav-requirements:44","uav-requirements:45","on connection loss: attempt to reconnect vs land the UAV"],
+ ["uav-requirements:51","uav-requirements:72","one pending plan: hover in place vs execute the next plan"],
+ ["uav-requirements:62","uav-requirements:63","map positioned at pre-defined vs user-defined location"],
+ ["uav-requirements:87","uav-requirements:88","approximate vs exact battery state"],
+ ["uav-requirements:98","uav-requirements:99","different vs same types of map layers"],
+ ["uav-requirements:43","uav-requirements:73","must not issue directives when onboard avoidance is active vs must issue evasive directives near objects"]]
