@@ -219,6 +219,37 @@ button { font: inherit; color: inherit; cursor: pointer; }
          display: grid; place-items: center; font-size: 12px; color: transparent; }
 .ds.selected .check { background: var(--accent); border-color: var(--accent); color: white; }
 
+/* Home: the two ways to start */
+.start-option { display: flex; align-items: center; gap: 16px; text-align: left; color: var(--text); cursor: pointer;
+                transition: transform .2s, border-color .2s; }
+.start-option:hover { transform: translateY(-2px); border-color: rgba(139, 92, 246, .55); }
+.start-option b { display: block; font-size: 15px; }
+.start-option small { color: var(--muted); font-size: 12.5px; }
+.start-option .start-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 20px;
+                            background: rgba(139, 92, 246, .18); color: #c4b5fd; flex: none; }
+.start-option .arrow { margin-left: auto; color: var(--muted); font-size: 18px; }
+
+/* Datasets tab */
+.ds-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ds-table th { text-align: left; color: var(--faint); font-weight: 500; font-size: 11.5px; padding: 10px 10px 8px; }
+.ds-table td { padding: 10px; border-top: 1px solid var(--border); vertical-align: middle; }
+.ds-table tbody tr { transition: background .15s; }
+.ds-table tbody tr:hover { background: var(--glass); }
+.ds-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ds-table .name b { font-size: 14px; }
+.ds-table .name .chip { margin-left: 6px; }
+.ds-table .src { color: var(--muted); font-size: 12px; max-width: 330px; }
+.ds-table .src a { color: var(--muted); text-decoration: underline dotted; }
+.ds-table .acts { text-align: right; white-space: nowrap; }
+.ds-table .acts .btn { margin-left: 4px; }
+
+/* New run: compact dataset picker */
+.picker { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.picker label { color: var(--muted); font-size: 12.5px; }
+.picker select { background: rgba(0, 0, 0, .3); color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+                 padding: 8px 12px; font: inherit; min-width: 220px; }
+.picker .grow { flex: 1; color: var(--muted); font-size: 12.5px; }
+
 .drop {
   border: 1.5px dashed rgba(255, 255, 255, .2); border-radius: 14px; padding: 36px; text-align: center; color: var(--muted);
   transition: border-color .2s, background .2s;
@@ -442,6 +473,7 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
     <button class="nav active" data-go="home"><span class="icon">⌂</span>Home</button>
     <button class="nav" data-go="how"><span class="icon">◈</span>How it works</button>
     <div class="nav-title">Workspace</div>
+    <button class="nav" data-go="datasets"><span class="icon">▦</span>Datasets</button>
     <button class="nav" data-go="run"><span class="icon">＋</span>New run</button>
     <button class="nav" data-go="jobs"><span class="icon">☰</span>Job queue<span class="badge" id="jobBadge"></span></button>
     <button class="nav" data-go="report"><span class="icon">▤</span>Report</button>
@@ -464,6 +496,16 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
         <div class="card stat rise"><div class="label">Kev gate <span class="chip teal">decision model</span></div><div class="value">15–42%</div><div class="note">fewer gpt-oss questions, no real conflict lost</div></div>
         <div class="card stat rise"><div class="label">Speed</div><div class="value">~7 s</div><div class="note">per requirement (5–12 s)</div></div>
         <div class="card stat rise"><div class="label">Jobs</div><div class="value" id="statJobs">0</div><div class="note" id="statJobsNote">none yet</div></div>
+      </div>
+      <div class="grid cols-2" style="margin-bottom:14px">
+        <button class="card start-option rise" onclick="startWith('upload')">
+          <span class="start-icon">⇪</span>
+          <span><b>Use your own files</b><small>Drop .md or .txt files, or paste text</small></span><span class="arrow">→</span>
+        </button>
+        <button class="card start-option rise" onclick="go('datasets')">
+          <span class="start-icon">▦</span>
+          <span><b>Pick one of our datasets</b><small id="startDatasetsNote">Published datasets with an answer key, plus our own</small></span><span class="arrow">→</span>
+        </button>
       </div>
       <div class="grid cols-2">
         <div class="card rise">
@@ -511,6 +553,27 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
       </div>
     </section>
 
+    <!-- ============================== DATASETS ============================== -->
+    <section class="section" id="datasets">
+      <div class="page-head"><div><h1>Datasets</h1><p>Every dataset we have, where it comes from, and how we scored on it. Pick one to run it.</p></div>
+        <button class="btn" onclick="startWith('upload')">⇪ Use your own files</button></div>
+      <div class="tabs filter-tabs" id="dsFilter">
+        <button class="tab active" data-filter="all">All</button>
+        <button class="tab" data-filter="valid">✓ Valid (published)</button>
+        <button class="tab" data-filter="others">◇ Others (ours)</button>
+        <button class="tab" data-filter="new">Not tested yet</button>
+      </div>
+      <div class="card" style="padding:6px 8px">
+        <table class="ds-table">
+          <thead><tr><th>Dataset</th><th>Source</th><th class="num">Requirements</th><th class="num">Known conflicts</th>
+            <th class="num">Our F1</th><th class="num">Claude F1</th><th></th></tr></thead>
+          <tbody id="dsRows"></tbody>
+        </table>
+      </div>
+      <p class="footnote">Valid = published by researchers, with their own answer key. Others = written by us.
+        RE'24 = Fazelnia et al., IEEE RE 2024 (Zenodo 11000349, CC-BY-4.0). S3CDA = Malik et al. conflict data.</p>
+    </section>
+
     <!-- ============================== NEW RUN ============================== -->
     <section class="section" id="run">
       <div class="page-head"><div><h1>New run</h1><p>Load Kev first, then pick one of our datasets or upload your own files.</p></div></div>
@@ -524,13 +587,16 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
         <button class="btn primary" id="kevBtn">Load Kev</button>
       </div>
 
-      <div class="tabs"><button class="tab active" data-tab="pick">Our datasets</button><button class="tab" data-tab="upload">Upload your own</button></div>
+      <div class="tabs run-tabs"><button class="tab active" data-tab="pick">Our datasets</button><button class="tab" data-tab="upload">Upload your own</button></div>
 
       <div id="tab-pick">
-        <div class="group-title">✓ Valid datasets <span>published, with an answer key and a source</span></div>
-        <div class="datasets" id="validList"></div>
-        <div class="group-title">◇ Others <span>made by us</span></div>
-        <div class="datasets" id="othersList"></div>
+        <div class="card picker">
+          <label for="dsSelect">Dataset</label>
+          <select id="dsSelect"></select>
+          <div class="grow" id="dsInfo"></div>
+          <button class="btn small" id="dsPreview">Preview</button>
+          <button class="linkish" onclick="go('datasets')">Browse all datasets →</button>
+        </div>
       </div>
 
       <div id="tab-upload" hidden>
@@ -771,42 +837,86 @@ const state = {datasets: {valid: [], others: []}, selected: null, uploads: [], j
 async function loadDatasets() {
   state.datasets = await api("/api/datasets");
   $("statDatasets").textContent = [...state.datasets.valid, ...state.datasets.others].filter((d) => d.answer_key).length;
-  $("validList").innerHTML = state.datasets.valid.map(datasetCard).join("");
-  $("othersList").innerHTML = state.datasets.others.map(datasetCard).join("");
+  drawDatasetTable();
+  fillPicker();
+  const untested = allDatasets().filter((d) => !d.saved_result).length;
+  $("startDatasetsNote").textContent = `${allDatasets().length} datasets with their sources` + (untested ? ` · ${untested} not tested yet` : "");
   drawKevPanel();
   if (!$("claudePanel").hidden) drawF1Chart();
 }
 
-function datasetCard(d) {
-  const saved = d.saved_result;
-  const source = d.source.replace(/\(.*?\)/g, "").split(",")[0];
-  return `
-  <div class="ds ${state.selected === d.name ? "selected" : ""}" data-name="${d.name}" onclick="selectDataset('${d.name}')">
-    <span class="check">✓</span>
-    <h3>${escapeHtml(d.name)}</h3>
-    <div class="src">${escapeHtml(source)}</div>
-    <div class="facts">
-      <span class="chip gray">${d.lines} lines</span>
-      ${d.answer_key ? `<span class="chip purple">${d.answer_key} known conflicts</span>` : ""}
-    </div>
-    <div class="scores">
-      <div><b>${saved ? saved.f1.toFixed(2) : "–"}</b>our F1</div>
-      <div><b>${d.claude_f1 != null ? d.claude_f1.toFixed(2) : "–"}</b>Claude F1</div>
-      <div><b>~${minutes(estimateSeconds(d.lines)).replace(/ \d+ s$/, "")}</b>to run</div>
-    </div>
-    <div class="actions" onclick="event.stopPropagation()">
-      <button class="btn small" onclick="preview('${d.name}')">Preview</button>
-      ${saved ? `<button class="btn small" onclick="openSavedReport('${d.name}')">Saved result</button>` : ""}
-    </div>
-  </div>`;
+function allDatasets() { return [...state.datasets.valid, ...state.datasets.others]; }
+
+// short source name + a link when we know one
+function sourceHtml(d) {
+  if (!d.source) return "–";
+  const zenodo = d.source.match(/Zenodo (\d+)/);
+  const label = d.source.startsWith("RE'24") ? "RE'24 NLI dataset (Fazelnia et al.)"
+              : d.source.startsWith("Malik") ? "S3CDA conflict data (Malik et al.)" : d.source;
+  return zenodo ? `<a href="https://zenodo.org/records/${zenodo[1]}" target="_blank" rel="noopener">${escapeHtml(label)}</a>` : escapeHtml(label);
+}
+
+// Datasets tab: one row per dataset
+let datasetFilter = "all";
+function drawDatasetTable() {
+  const rows = allDatasets().filter((d) => datasetFilter === "all" || d.folder === datasetFilter
+                                         || (datasetFilter === "new" && !d.saved_result));
+  $("dsRows").innerHTML = rows.map((d) => `
+    <tr>
+      <td class="name"><b>${escapeHtml(d.name)}</b>${d.folder === "valid" ? '<span class="chip teal">valid</span>' : '<span class="chip gray">ours</span>'}
+        ${d.saved_result ? "" : '<span class="chip amber">not tested</span>'}</td>
+      <td class="src">${sourceHtml(d)}</td>
+      <td class="num">${d.lines}</td>
+      <td class="num">${d.answer_key ?? "–"}</td>
+      <td class="num">${d.saved_result ? d.saved_result.f1.toFixed(2) : "–"}</td>
+      <td class="num">${d.claude_f1 != null ? d.claude_f1.toFixed(2) : "–"}</td>
+      <td class="acts">
+        <button class="btn small" onclick="preview('${d.name}')">Preview</button>
+        ${d.saved_result ? `<button class="btn small" onclick="openSavedReport('${d.name}')">Result</button>` : ""}
+        <button class="btn small primary" onclick="runDataset('${d.name}')">Run ▸</button>
+      </td>
+    </tr>`).join("") || `<tr><td colspan="7" style="color:var(--muted)">Nothing here.</td></tr>`;
+}
+document.querySelectorAll("#dsFilter .tab").forEach((tab) => tab.addEventListener("click", () => {
+  datasetFilter = tab.dataset.filter;
+  document.querySelectorAll("#dsFilter .tab").forEach((t) => t.classList.toggle("active", t === tab));
+  drawDatasetTable();
+}));
+
+// New run: the dropdown
+function fillPicker() {
+  const option = (d) => `<option value="${d.name}">${d.name}${d.saved_result ? "" : " (not tested)"}</option>`;
+  $("dsSelect").innerHTML = `<option value="">Choose a dataset…</option>` +
+    `<optgroup label="Valid (published)">${state.datasets.valid.map(option).join("")}</optgroup>` +
+    `<optgroup label="Others (ours)">${state.datasets.others.map(option).join("")}</optgroup>`;
+  $("dsSelect").value = state.selected || "";
+  showPickerInfo();
+}
+function showPickerInfo() {
+  const d = allDatasets().find((x) => x.name === state.selected);
+  $("dsInfo").innerHTML = d ? `${sourceHtml(d)} · ${d.lines} requirements` + (d.answer_key ? ` · ${d.answer_key} known conflicts` : "") : "";
+  $("dsPreview").hidden = !d;
+}
+$("dsSelect").onchange = () => selectDataset($("dsSelect").value || null);
+$("dsPreview").onclick = () => state.selected && preview(state.selected);
+
+function runDataset(name) {          // "Run ▸" in the Datasets tab
+  selectDataset(name);
+  showRunTab("pick");
+  go("run");
+}
+function startWith(tab) {            // the two options on Home
+  showRunTab(tab);
+  go("run");
 }
 
 // rough time for a fresh run: about 7 s per requirement line (measured)
 function estimateSeconds(lines) { return 30 + 7 * lines; }
 
 function selectDataset(name) {
-  state.selected = state.selected === name ? null : name;
-  document.querySelectorAll(".ds").forEach((el) => el.classList.toggle("selected", el.dataset.name === state.selected));
+  state.selected = name;
+  $("dsSelect").value = name || "";
+  showPickerInfo();
   updateRunBar();
 }
 
@@ -823,13 +933,14 @@ $("modal").onclick = (e) => { if (e.target.id === "modal") $("modal").classList.
 // Uploads
 // =====================================================================================================
 let currentTab = "pick";
-document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => {
-  currentTab = tab.dataset.tab;
-  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === tab));
-  $("tab-pick").hidden = currentTab !== "pick";
-  $("tab-upload").hidden = currentTab !== "upload";
+function showRunTab(name) {
+  currentTab = name;
+  document.querySelectorAll(".run-tabs .tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
+  $("tab-pick").hidden = name !== "pick";
+  $("tab-upload").hidden = name !== "upload";
   updateRunBar();
-}));
+}
+document.querySelectorAll(".run-tabs .tab").forEach((tab) => tab.addEventListener("click", () => showRunTab(tab.dataset.tab)));
 
 $("browse").onclick = () => $("fileInput").click();
 $("fileInput").onchange = (e) => addFiles(e.target.files);
@@ -869,7 +980,7 @@ function updateRunBar() {
   let text = "Nothing selected yet.";
   let ready = false;
   if (currentTab === "pick" && state.selected) {
-    const d = [...state.datasets.valid, ...state.datasets.others].find((x) => x.name === state.selected);
+    const d = allDatasets().find((x) => x.name === state.selected);
     text = `<b style="color:var(--text)">${d.name}</b> · ${d.lines} lines · about ${minutes(estimateSeconds(d.lines))}` +
            (d.saved_result ? " (less with saved answers)" : "");
     ready = true;
