@@ -1,5 +1,5 @@
 """Step 8, Judge 2: Gärtner's original ALICE decision tree (TU Berlin PhD thesis 2024, chapter 5 and appendix
-5.9), re-implemented as described there, run with Qwen3.5-9B on the pairs Judge 1 checked (alice.json).
+5.9), re-implemented as described there, run with Qwen3.5-9B on the pairs Judge 1 checked (checked.json).
 When both judges flag a pair, the report marks it "confirmed".
 
   - Preprocessing (5.5.2): data reduction ("<" -> "is smaller than"), then trigger words find the condition;
@@ -24,7 +24,7 @@ import difflib
 import re
 import time
 
-from common import QWEN, dataset_arg, limit_mlx_memory, load, out_dir, pair_key, save
+from common import QWEN, checked_pairs, dataset_arg, limit_mlx_memory, load, out_dir, pair_key, save
 
 BATCH = 8
 SIM_CONDITION = 0.95                     # Q6 threshold from the thesis
@@ -119,7 +119,7 @@ def main():
     run = out_dir(ds)
     reqs = load(run / "requirements.json")
     parts = {r["id"]: constituents(r["text"]) for r in reqs}
-    pairs = sorted({pair_key(r["a"], r["b"]) for r in load(run / "alice.json")["results"]})
+    pairs = sorted({pair_key(a, b) for a, b in checked_pairs(run)})
     out_file = run / "alice_faithful.json"
     cache_file = run / "alice_faithful_cache.json"
     cache = load(cache_file) if cache_file.exists() else {}
