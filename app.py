@@ -175,7 +175,7 @@ def new_job(request: NewJob):
                     "state": "waiting", "step": -1, "steps": [s["label"] for s in STEPS], "detail": "",
                     "error": None, "created": time.time(), "started": None, "finished": None,
                     "step_started": None, "requirements": None, "candidates": None,
-                    "questions": None, "answered": 0, "progress": 0, "eta": None}
+                    "questions": None, "answered": 0, "progress": 0, "eta": None, "rounds": []}
     waiting.put(job_id)
     return job_view(jobs[job_id])
 
@@ -249,6 +249,9 @@ def safe_file_name(name, used):
 # Live progress: which step is running, and an estimate of the time left
 # =================================================================================================================
 
+ROUND_2_SHARE = 0.75
+
+
 def estimated_seconds(job):
     """How long each step will take, from the measured speed of the saved runs."""
     n = job["requirements"] or max(job["lines"], 5)       # before splitting: one requirement per line
@@ -272,7 +275,7 @@ def update_progress(job):
     else:
         fraction = in_step / estimate[key]
     current = estimate[key] * min(fraction, 0.95)       # never show 100% before the step is really finished
-    job["progress"] = round(100 * (done + current) / total, 1)
+    job["progress"] = max(job["progress"], round(100 * (done + current) / total, 1))   # the bar never goes back
     job["eta"] = round(max(total - done - current, 1))
 
 
@@ -283,7 +286,11 @@ def read_line(job, line):
     elif m := re.search(r"-> (\d+) to verify", line):
         job["candidates"] = int(m.group(1))
     elif m := re.search(r"reverify: (\d+) new questions to ask", line):
-        job["questions"] = (job["questions"] or 0) + int(m.group(1))
+        # gpt-oss asks in two rounds: A->B for every pair, then B->A only where needed.
+        # Round 2 is about 75% of round 1 on the saved runs (44-94%), so count it in from the start.
+        job["rounds"].append(int(m.group(1)))
+        expected_round_2 = round(ROUND_2_SHARE * job["rounds"][0]) if len(job["rounds"]) == 1 else 0
+        job["questions"] = sum(job["rounds"]) + expected_round_2
     elif m := re.search(r"reverify: (\d+) asked", line):
         job["answered"] = int(m.group(1))
 
@@ -347,8 +354,8 @@ def worker():
         except Exception as error:                   # shown on the page
             job["state"], job["error"] = "failed", str(error)
         job["finished"] = time.time()
-        if kev["keep_warm"] and waiting.empty():
-            start_kev_in_background()                # Kev was stopped for the run: load it again for the next one
+        if waiting.empty():
+            kev["keep_warm"] = False                 # the run stopped Kev after its gate; it stays off to free the memory
 
 
 # =================================================================================================================
