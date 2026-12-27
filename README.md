@@ -42,7 +42,13 @@ unseen, see [`docs/pipeline.md`](docs/pipeline.md#dev-and-test-files)):
 | library | test | 0.84 | **0.97** |
 | coffee | unseen | **0.67** | 0.65 |
 | etcs | unseen | 0.33 | 0.37 |
-| **Mean** | | 0.65 | **0.73** |
+| worldvista | unseen | 0.50 | **0.69** |
+| **Mean** | | 0.64 | **0.73** |
+
+worldvista was run once with the Kev gate from the web app (13 min 10 s; precision 0.73, recall 0.38).
+**pure** (S3CDA) was also run once (F1 0.38, precision 0.83, recall 0.25; Claude 0.71) and then removed from the
+app: its answer key counts near-duplicates ("stored" vs "replicated", "shall" vs "must") as conflicts, which our
+verifier is built to let pass. Its data is kept in `data/excluded/pure`; leaving it in, the mean is 0.61 vs 0.73.
 
 "Plain Claude" is Claude (Opus 5.5) reading the whole requirement list once and listing every contradiction (one
 exploratory run per file, see the caveats in [`results/claude_baseline/`](results/claude_baseline/)). gpt-oss's
@@ -139,7 +145,7 @@ To run your own documents from the command line, put them in `data/others/<name>
 ### With Claude
 
 - **Let Claude Code set it up and run it:** clone this repository, run `claude` in the folder and ask, for
-  example: "Set this up following the README and run it on data/valid/pure." The hardware needs stay the same
+  example: "Set this up following the README and run it on data/valid/worldvista." The hardware needs stay the same
   (Apple Silicon Mac, about 9 GB of models).
 - **Run the plain-LLM baseline on the same answer keys:**
   ```bash
@@ -182,8 +188,8 @@ The datasets are in two folders: `data/valid/` holds the published datasets (wit
 | `data/valid/library` | RE'24, Library | 118 | 20 conflicts | test |
 | `data/valid/coffee` | RE'24, CoffeeMachine | 20 | 26 conflicts | unseen |
 | `data/valid/etcs` | RE'24, ETCS | 75 | 22 conflicts | unseen |
-| `data/valid/worldvista` | S3CDA, first half of WorldVista | 75 | 21 conflicts | not run with the latest pipeline yet |
-| `data/valid/pure` | S3CDA, PURE (THEMAS) | 67 | 20 conflicts | not run with the latest pipeline yet |
+| `data/valid/worldvista` | S3CDA, first half of WorldVista | 75 | 21 conflicts | unseen |
+| `data/excluded/pure` | S3CDA, PURE (THEMAS) | 67 | 20 conflicts | unseen, run once, removed from the app (see Results) |
 | `data/others/small` | hand-written food-delivery example (7 documents, with 5 "traps") | 20 | 8 conflicts | dev |
 
 Notes: in CoffeeMachine two requirements have identical text and are merged, so 28 labelled pairs become 26.
