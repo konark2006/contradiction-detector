@@ -1,4 +1,4 @@
-"""Step 3 of the latest pipeline: gpt-oss-20b checks every candidate pair Qwen and the rules found.
+"""Step 4 of the LLM pipeline: gpt-oss-20b checks every candidate pair Qwen and the rules found.
 
 For each pair it asks the VERIFY question (propose_verify.py): "find ONE system behaviour that satisfies both
 requirements; if there is none, it is a conflict". Pairs are skipped when the answer cannot change the result:
@@ -12,9 +12,8 @@ All answers are cached in runs/<ds>/verify_cache.json, so a re-run asks nothing 
 The proposer's output stays in pv_qwen.json; pv.json gets the verifier's answers (report_pv.py then reads them).
   python tools/reverify.py promise-p10 models/gpt-oss-20b-mxfp4-q4 low
   KEV_T=0.02 python tools/reverify.py ...       (the Kev gate; needs runs/<ds>/kev_scores.json)
-Only this model may be loaded (it needs about 12 GB): stop Kev, the web app and other Qwen runs first.
-The speed experiments we tried and rejected (shorter answers, prompt cache, one question for both orders, ...)
-are in tools/experiments/reverify_all_options.py.
+Only this model may be loaded (it needs about 12 GB): stop Kev and other Qwen runs first.
+Speed-ups we tried and rejected are listed in docs/pipeline.md ("What we tried and rejected").
 """
 import os
 import shutil
@@ -24,10 +23,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
-from alice import word_similarity  # noqa: E402
 from common import load, save  # noqa: E402
 from propose_verify import FREQ, MARK, VERIFY, verdict  # noqa: E402
 from report_pv import decide  # noqa: E402
+from similarity import word_similarity  # noqa: E402
 from text_rules import pair_rules  # noqa: E402
 
 BATCH = int(os.environ.get("BATCH", 4))               # answers generated together (6 fits but is only ~5% faster)

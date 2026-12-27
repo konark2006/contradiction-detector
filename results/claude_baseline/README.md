@@ -7,7 +7,7 @@ How this run was done: Claude (Opus 5.5) read each requirement list, numbered ex
 numbers it, and listed the contradicting pairs with a reason. The answers were written down before the answer
 keys were opened, then scored like `pipeline/score_report.py` does.
 
-| Dataset | Plain Claude P / R | Plain Claude F1 | Pipeline (v7) F1 |
+| Dataset | Plain Claude P / R | Plain Claude F1 | Older v7 pipeline F1 |
 |---|---|---|---|
 | UAV | 0.80 / 0.47 | 0.59 | 0.77 |
 | WorldVista (half) | 1.00 / 0.52 | 0.69 | 0.88 |
@@ -24,6 +24,10 @@ What it shows:
   ("shall" vs "must", "compute the distance" vs "compute the direction"). That answer key counts near-copies
   with one changed detail as conflicts; the pipeline was built around that convention.
 - The answer keys disagree on what a contradiction is, and that limits every method.
+
+The v7 column is an earlier, larger hybrid pipeline (DeBERTa, Kev judges, Prolog) that is no longer in this
+repository (git tag `before-cleanup`). The current comparison, including the ETCS run used there, is in
+[`../scores.md`](../scores.md) and `f1.json`.
 
 Caveats, so this is read as a first indication, not a benchmark:
 - One run, not through a fixed API call, and Claude had seen some pipeline output earlier in the same session.

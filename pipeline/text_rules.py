@@ -17,15 +17,11 @@ Rules that say "this is NOT a conflict":
   both_prohibit        both sentences forbid something, and nothing else differs between them
   subset               one sentence is a shorter copy of the other ("unique ID" vs "ID")
 
-pair_rules(a, b) runs all of them (used by the latest pipeline). Running this file on its own (the v7 pipeline):
-  python pipeline/text_rules.py uav        -> runs/<dataset>/text_rules.json
+pair_rules(a, b) runs all of them on one pair. propose_verify.py runs it on every candidate pair, and
+report_pv.py uses the result in its decision.
 """
 import re
-import time
-from collections import Counter
 from difflib import SequenceMatcher
-
-from common import checked_pairs, dataset_arg, load, out_dir, save, texts
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -261,7 +257,6 @@ ALL_RULES = [
     ("both_prohibit", both_prohibit),
     ("subset", subset),
 ]
-PV_RULES = ALL_RULES   # older name, kept so old scripts still work
 
 
 def pair_rules(a, b):
@@ -272,28 +267,3 @@ def pair_rules(a, b):
         if why:
             found[name] = why
     return found
-
-
-# ---------------------------------------------------------------------------------------------------------------
-# The v7 pipeline step (the first four rules on the pairs the judges checked)
-# ---------------------------------------------------------------------------------------------------------------
-
-def main():
-    ds = dataset_arg()
-    run = out_dir(ds)
-    start = time.time()
-    text = texts(run)
-    v7_rules = [("identical_text", identical_text), ("operator_flip", operator_flip),
-                ("only_list", only_list), ("opposite_conditions", opposite_conditions)]
-    found = []
-    for id_a, id_b in checked_pairs(run):
-        for name, rule in v7_rules:
-            why = rule(text[id_a], text[id_b])
-            if why:
-                found.append({"a": id_a, "b": id_b, "rule": name, "why": why})
-    save(run / "text_rules.json", {"seconds": round(time.time() - start, 3), "found": found})
-    print(f"text rules: {len(found)} hits {dict(Counter(f['rule'] for f in found))}")
-
-
-if __name__ == "__main__":
-    main()

@@ -8262,5 +8262,4618 @@
    "limit": null
   },
   "raw": null
+ },
+ "p1|The product shall simulate the look of ships at sea.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "simulate",
+   "object": "look",
+   "qualifiers": [
+    "of ships at sea"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall display the grids within a circle as a view from a periscope.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "display",
+   "object": "grid",
+   "qualifiers": [
+    "within a circle"
+   ],
+   "quantity": null,
+   "manner": "as a view from a periscope",
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall display each type of ship in a grid using an image of the specific type of ship.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "display",
+   "object": "ship",
+   "qualifiers": [
+    "type",
+    "specific type"
+   ],
+   "quantity": "each",
+   "manner": "in a grid",
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|When the offensive player takes a shot the product shall simulate the sound of a ship at sea.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "simulate",
+   "object": "sound",
+   "qualifiers": [
+    "of a ship at sea"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "offensive player takes a shot",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|When a shot is marked as a miss the product shall simulate the sound of a shot missing its target.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "simulate",
+   "object": "sound",
+   "qualifiers": [
+    "of a shot missing its target"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "shot is marked as a miss",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|When a shot is marked as a hit the product shall simulate the sound of a shot hitting its target.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "simulate",
+   "object": "sound",
+   "qualifiers": [
+    "of a shot hitting its target"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "shot is marked as a hit",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|When a ship is sunk the product shall simulate the sound of a sinking ship.": {
+  "fact": {
+   "subject": "system",
+   "modality": "shall",
+   "action": "simulate",
+   "object": "sound",
+   "qualifiers": [
+    "of a sinking ship"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "ship is sunk",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be available 24 hours per day seven days per week.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "be available",
+   "object": "product",
+   "qualifiers": [
+    "available"
+   ],
+   "quantity": "24 hours per day seven days per week",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall able to handle a large number of games simultaneously.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "handle",
+   "object": "game",
+   "qualifiers": [
+    "large number",
+    "simultaneous"
+   ],
+   "quantity": "large number",
+   "manner": "simultaneously",
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The response time shall be fast enough to maintain the flow of the game.; The response time shall be no more than 2 seconds for 95% of responses and no more than 4% for the remaining responses.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"system\",\n    \"modality\": \"must\",\n    \"action\": \"maintain\",\n    \"object\": \"flow\",\n    \"qualifiers\": [\n      \"game\"\n    ],\n    \"quantity\": null,\n    \"manner\": \"fast enough\",\n    \"target\": null,\n    \"condition\": \"response time\",\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"system\",\n    \"modality\": \"must\",\n    \"action\": \"be\",\n    \"object\": \"response time\",\n    \"qualifiers\": [\n      \"no more than 2 seconds\"\n    ],\n    \"quantity\": \"95%\",\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": {\n      \"kind\": \"max\",\n      \"value\": 2,\n      \"unit\": \"seconds\"\n    }\n  },\n  {\n    \"subject\": \"system\",\n    \"modality\": \"must\",\n    \"action\": \"be"
+ },
+ "p1|The product shall protect the identity of the players.; The product shall provide players no access to information that might reveal the identity of another player.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"protect\",\n    \"object\": \"identity\",\n    \"qualifiers\": [\n      \"player\"\n    ],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"provide\",\n    \"object\": \"access\",\n    \"qualifiers\": [\n      \"no\",\n      \"information\",\n      \"reveal identity\",\n      \"another player\"\n    ],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  }\n]"
+ },
+ "p1|The product shall be intuitive and self-explanatory.; Nine out ten users shall be able to successfully complete a game with no training.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "be",
+   "object": "product",
+   "qualifiers": [
+    "intuitive",
+    "self-explanatory"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be available to players who understand English Spanish and French.; The product shall allow the user to select the language upon accessing the product.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"be available\",\n    \"object\": \"product\",\n    \"qualifiers\": [\"english\", \"spanish\", \"french\"],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": \"players\",\n    \"condition\": \"players understand english spanish and french\",\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"allow\",\n    \"object\": \"user\",\n    \"qualifiers\": [],\n    \"quantity\": null,\n    \"manner\": \"upon accessing\",\n    \"target\": \"product\",\n    \"condition\": \"user accesses product\",\n    \"only\": false,\n    \"limit\": null\n  }\n]"
+ },
+ "p1|The product shall provide players no access to information that might reveal the identity of another player": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "provide",
+   "object": "access",
+   "qualifiers": [
+    "to information that might reveal the identity of another player"
+   ],
+   "quantity": "no",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall maintain a list of players.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "maintain",
+   "object": "list",
+   "qualifiers": [
+    "players"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow a user to identify himself or herself as a player.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "allow",
+   "object": "user",
+   "qualifiers": [
+    "identify himself or herself as a player"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Once a game has been initiated the product shall make the players assigned to the game unavailable for selection from the list of players.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "make unavailable",
+   "object": "player",
+   "qualifiers": [
+    "assigned to the game"
+   ],
+   "quantity": "all",
+   "manner": null,
+   "target": null,
+   "condition": "game has been initiated",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow a user to remove himself or herself from the list of players at any time.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "user",
+   "qualifiers": [
+    "himself or herself"
+   ],
+   "quantity": "one",
+   "manner": "at any time",
+   "target": "list of players",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall make inactive players unavailable for selection from the list of players.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "make unavailable",
+   "object": "player",
+   "qualifiers": [
+    "inactive"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "list of players",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow a player to initiate a game by selecting another available player from the list of players.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "player",
+   "qualifiers": [
+    "initiate a game",
+    "select another available player"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Once a game is initiated the product shall display a defensive grid to each player": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "display",
+   "object": "defensive grid",
+   "qualifiers": [
+    "defensive"
+   ],
+   "quantity": "each",
+   "manner": null,
+   "target": "player",
+   "condition": "game is initiated",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Once a game is initiated the product shall display an offensive grid to each player.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "display",
+   "object": "offensive grid",
+   "qualifiers": [
+    "offensive"
+   ],
+   "quantity": "each",
+   "manner": null,
+   "target": "player",
+   "condition": "game is initiated",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall prevent a player from viewing the offensive or defensive grids of the other player.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "prevent",
+   "object": "view",
+   "qualifiers": [
+    "offensive or defensive grids",
+    "of the other player"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "player",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Once a game is initiated the product shall allow each player to position their 5 ships on their respective defensive grids.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "player",
+   "qualifiers": [
+    "each",
+    "respective"
+   ],
+   "quantity": "5",
+   "manner": null,
+   "target": "defensive grid",
+   "condition": "game is initiated",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow a player to position ships horizontally on their grid.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "player",
+   "qualifiers": [
+    "to position ships horizontally on their grid"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow the player to position ships vertically on their grid.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "player",
+   "qualifiers": [
+    "to position ships vertically"
+   ],
+   "quantity": null,
+   "manner": "on their grid",
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow the player to position ships diagonally on their grid": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "player",
+   "qualifiers": [
+    "to position ships diagonally on their grid"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall prevent the player from overlapping ships on their grid.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "prevent",
+   "object": "overlap",
+   "qualifiers": [
+    "player",
+    "ships",
+    "grid"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|When both players have positioned their 5 ships on their defensive grids the product shall define the status of each player for the first turn.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "define",
+   "object": "status",
+   "qualifiers": [
+    "first turn"
+   ],
+   "quantity": "each player",
+   "manner": null,
+   "target": null,
+   "condition": "both players have positioned their 5 ships on their defensive grids",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|For each turn the product shall identify one player as offensive status and one player as defensive status.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "identify",
+   "object": "player",
+   "qualifiers": [
+    "offensive status",
+    "defensive status"
+   ],
+   "quantity": "one",
+   "manner": null,
+   "target": null,
+   "condition": "each turn",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall maintain the status of each player for a turn either offensive or defensive.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "maintain",
+   "object": "status",
+   "qualifiers": [
+    "offensive",
+    "defensive"
+   ],
+   "quantity": "each",
+   "manner": null,
+   "target": null,
+   "condition": "for a turn",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|At the start of each turn the product shall notify each player of his or her status.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "notify",
+   "object": "player",
+   "qualifiers": [
+    "his or her status"
+   ],
+   "quantity": "each",
+   "manner": "at the start of each turn",
+   "target": null,
+   "condition": "at the start of each turn",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|For each turn the product shall allow the offensive player to define a shot.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "allow",
+   "object": "offensive player",
+   "qualifiers": [
+    "offensive"
+   ],
+   "quantity": "each turn",
+   "manner": null,
+   "target": "shot",
+   "condition": "each turn",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|For each shot the product shall examine the defensive grid of the defensive player to determine whether the shot was a hit or miss.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "examine",
+   "object": "defensive grid",
+   "qualifiers": [
+    "defensive"
+   ],
+   "quantity": "each shot",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|For each shot the product shall notify the players whether the shot was a hit or miss.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "notify",
+   "object": "players",
+   "qualifiers": [
+    "hit",
+    "miss"
+   ],
+   "quantity": "each shot",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|For each shot the product shall mark the shot as a hit or miss on the defensive grid of the defensive player.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "mark",
+   "object": "shot",
+   "qualifiers": [
+    "hit or miss"
+   ],
+   "quantity": "each",
+   "manner": null,
+   "target": "defensive grid",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|For each shot the product shall mark the shot as a hit or miss on the offensive grid of the offensive player.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "mark",
+   "object": "shot",
+   "qualifiers": [
+    "hit",
+    "miss"
+   ],
+   "quantity": "each",
+   "manner": null,
+   "target": "offensive grid",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|When the hit results in sinking a ship the product shall notify the players that the ship was sunk.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "notify",
+   "object": "players",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "hit results in sinking a ship",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|When the hit results in sinking a ship the product shall mark the ship as sunk on the defensive grid of the defensive player.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "mark",
+   "object": "ship",
+   "qualifiers": [
+    "sunk"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "defensive grid",
+   "condition": "hit results in sinking a ship",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|When the hit results in sinking a ship the product shall indicate the type of ship sunk on the defensive grid of the defensive player.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "indicate",
+   "object": "type",
+   "qualifiers": [
+    "ship sunk"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "defensive grid",
+   "condition": "hit results in sinking a ship",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|When the hit results in sinking a ship the product shall mark the ship as sunk on the offensive grid of the offensive player.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "mark",
+   "object": "ship",
+   "qualifiers": [
+    "sunk"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "offensive grid",
+   "condition": "hit results in sinking a ship",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|If the shot was marked as a hit the product shall allow the offensive player to define a shot.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "offensive player",
+   "qualifiers": [
+    "offensive"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "shot",
+   "condition": "shot marked as a hit",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|If the shot was marked as a miss the product shall change the status of the offensive player to defensive": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "change",
+   "object": "status",
+   "qualifiers": [
+    "offensive player",
+    "defensive"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "shot marked as a miss",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|If the shot was marked as a miss the product shall change the status of the defensive player to offensive": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "change",
+   "object": "status",
+   "qualifiers": [
+    "defensive player",
+    "offensive"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "shot marked as a miss",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall continue to assign turns until the game is ended.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "assign",
+   "object": "turn",
+   "qualifiers": [],
+   "quantity": "until the game is ended",
+   "manner": null,
+   "target": null,
+   "condition": "game is ended",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall end a game when a hit by the offensive player results in sinking the last of the defensive player_x0092_s ships which had not been previously marked as sunk.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "end",
+   "object": "game",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "hit by offensive player results in sinking last defensive player ships not previously marked as sunk",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow a player to end a game at any time during the game.": {
+  "fact": {
+   "subject": "product",
+   "modality": "may",
+   "action": "end",
+   "object": "game",
+   "qualifiers": [
+    "active"
+   ],
+   "quantity": null,
+   "manner": "at any time",
+   "target": null,
+   "condition": "during the game",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|When a game is ended the product shall notify the players that the game is ended.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "notify",
+   "object": "player",
+   "qualifiers": [
+    "ended"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "game is ended",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The notification of the game ending will include the reason the game is ended (i.e. a player has won the game or a player has ended the game).": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "include",
+   "object": "reason",
+   "qualifiers": [
+    "game ending",
+    "player has won",
+    "player has ended"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "notification",
+   "condition": "game ends",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|When a game is ended the product shall allow each player to identify himself or herself as an available player in the list of players.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "player",
+   "qualifiers": [
+    "available",
+    "each"
+   ],
+   "quantity": "each",
+   "manner": null,
+   "target": "list of players",
+   "condition": "game is ended",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|When a game is ended the product shall allow each player to remove himself or herself from the list of players.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "player",
+   "qualifiers": [
+    "each",
+    "himself or herself"
+   ],
+   "quantity": "each",
+   "manner": null,
+   "target": "list of players",
+   "condition": "game is ended",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The gaming platform shall allow users to send in-game chat messages to other players at any time.": {
+  "fact": {
+   "subject": "gaming platform",
+   "modality": "must",
+   "action": "allow",
+   "object": "user",
+   "qualifiers": [
+    "other player"
+   ],
+   "quantity": null,
+   "manner": "at any time",
+   "target": "other player",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The gaming platform shall provide voice chat functionality for players to communicate at anytime they want during gameplay.": {
+  "fact": {
+   "subject": "gaming platform",
+   "modality": "must",
+   "action": "provide",
+   "object": "voice chat functionality",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": "at anytime",
+   "target": "players",
+   "condition": "during gameplay",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall prevent the defensive player from taking a shot on the map.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "prevent",
+   "object": "shot",
+   "qualifiers": [
+    "defensive player"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "map",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow the user to select a language upon accessing the product.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "user",
+   "qualifiers": [
+    "to select a language"
+   ],
+   "quantity": null,
+   "manner": "upon accessing the product",
+   "target": null,
+   "condition": "accessing the product",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Each player may take only one shot per turn": {
+  "fact": {
+   "subject": "player",
+   "modality": "may",
+   "action": "take",
+   "object": "shot",
+   "qualifiers": [
+    "one"
+   ],
+   "quantity": "one",
+   "manner": null,
+   "target": null,
+   "condition": "per turn",
+   "only": true,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow a player to view other players information": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "player",
+   "qualifiers": [
+    "other"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "player information",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|If a player is using voice chat, they will not receive in-game chat messages.": {
+  "fact": {
+   "subject": "player",
+   "modality": "must_not",
+   "action": "receive",
+   "object": "in-game chat message",
+   "qualifiers": [
+    "in-game"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "player is using voice chat",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|If the player places their ship on a gridspace already occupied by another ship, the overlapping ship should blink until moved.": {
+  "fact": {
+   "subject": "player",
+   "modality": "should",
+   "action": "blink",
+   "object": "ship",
+   "qualifiers": [
+    "overlapping",
+    "already occupied"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "gridspace",
+   "condition": "player places ship on gridspace already occupied by another ship",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|If the defensive player takes a shot on the map, the shot shall be removed and not cause any damage to the opponent's ships.": {
+  "fact": {
+   "subject": "defensive player",
+   "modality": "must",
+   "action": "remove",
+   "object": "shot",
+   "qualifiers": [
+    "defensive",
+    "on the map"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "opponent's ships",
+   "condition": "takes a shot on the map",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Players shall be identified only by game administrators.": {
+  "fact": {
+   "subject": "game administrators",
+   "modality": "must",
+   "action": "identify",
+   "object": "player",
+   "qualifiers": [
+    "identified"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": true,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The list of players shall randomly assign players with which to initiate a game.": {
+  "fact": {
+   "subject": "system",
+   "modality": "shall",
+   "action": "assign",
+   "object": "player",
+   "qualifiers": [
+    "random"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be available to players who understand English Spanish and French.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "be available",
+   "object": "product",
+   "qualifiers": [
+    "english",
+    "spanish",
+    "french"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "players",
+   "condition": "understand english spanish and french",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|If the shot was marked as a hit the product shall allow the offensive player to define another shot.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "offensive player",
+   "qualifiers": [
+    "another"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "shot",
+   "condition": "shot marked as a hit",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall maintain a list of players, identifying them by their name.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "maintain",
+   "object": "list",
+   "qualifiers": [
+    "players"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Once a game is initiated the product shall allow each player to position their 5 ships anywhere on their respective defensive grids.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "player",
+   "qualifiers": [
+    "each",
+    "respective"
+   ],
+   "quantity": "5",
+   "manner": "position",
+   "target": "defensive grid",
+   "condition": "game is initiated",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow a player to end a game only on his turn during the game.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "player",
+   "qualifiers": [
+    "end a game"
+   ],
+   "quantity": "one",
+   "manner": "on his turn",
+   "target": null,
+   "condition": "during the game",
+   "only": true,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall not allow a player to view other players information": {
+  "fact": {
+   "subject": "product",
+   "modality": "must_not",
+   "action": "allow",
+   "object": "player",
+   "qualifiers": [
+    "other",
+    "information"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The look and feel of the system shall conform to the user interface standards of the smart device.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "conform",
+   "object": "user interface standards",
+   "qualifiers": [
+    "smart device"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The user interface shall have standard menus buttons for navigation": {
+  "fact": {
+   "subject": "user interface",
+   "modality": "must",
+   "action": "have",
+   "object": "menu button",
+   "qualifiers": [
+    "standard",
+    "navigation"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall have a professional appearance": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "have",
+   "object": "appearance",
+   "qualifiers": [
+    "professional"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall have a consistent color scheme and fonts.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "have",
+   "object": "color scheme",
+   "qualifiers": [
+    "consistent",
+    "fonts"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall be used by realtors with no training.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "be used",
+   "object": "realtor",
+   "qualifiers": [
+    "no training"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall be intuitive and self explanatory.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "be",
+   "object": "interface",
+   "qualifiers": [
+    "intuitive",
+    "self explanatory"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be easy for a realtor to learn.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "be",
+   "object": "product",
+   "qualifiers": [
+    "easy",
+    "for a realtor to learn"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall use symbols and words that are naturally understandable by the realtor community.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "use",
+   "object": "symbols",
+   "qualifiers": [
+    "words",
+    "naturally understandable"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "realtor community",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall produce search results in an acceptable time": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "produce",
+   "object": "search result",
+   "qualifiers": [
+    "acceptable time"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The search results shall be returned no later 30 seconds after the user has entered the search criteria": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "return",
+   "object": "search result",
+   "qualifiers": [
+    "no later 30 seconds"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "user has entered the search criteria",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall generate a CMA report in an acceptable time.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "generate",
+   "object": "report",
+   "qualifiers": [
+    "cma"
+   ],
+   "quantity": null,
+   "manner": "in an acceptable time",
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The CMA report shall be returned no later 60 seconds after the user has entered the CMA report criteria.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "return",
+   "object": "cma report",
+   "qualifiers": [
+    "entered criteria"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "user has entered cma report criteria",
+   "only": false,
+   "limit": {
+    "kind": "max",
+    "value": 60,
+    "unit": "seconds"
+   }
+  },
+  "raw": null
+ },
+ "p1|The product shall synchronize contacts and appointments in an acceptable time.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "synchronize",
+   "object": "contact",
+   "qualifiers": [
+    "appointment"
+   ],
+   "quantity": null,
+   "manner": "acceptable time",
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall synchronize with the office system every hour.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "synchronize",
+   "object": "office system",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": "every hour",
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be available for use 24 hours per day 365 days per year": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "be available",
+   "object": "product",
+   "qualifiers": [
+    "for use"
+   ],
+   "quantity": "24 hours per day 365 days per year",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Out of 1000 accesses to the system the system is available 999 times.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "be available",
+   "object": "access",
+   "qualifiers": [
+    "out of 1000"
+   ],
+   "quantity": "999",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall operate in offline mode whenever internet connection is unavailable.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "operate",
+   "object": "mode",
+   "qualifiers": [
+    "offline"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "internet connection is unavailable",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow the user to view previously downloaded search results CMA reports and appointments.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "user",
+   "qualifiers": [
+    "previously downloaded"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall retain user preferences in the event of a failure.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "retain",
+   "object": "user preference",
+   "qualifiers": [
+    "in the event of a failure"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "failure",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|100% of saved user preferences shall be restored when system comes back online.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "restore",
+   "object": "user preference",
+   "qualifiers": [
+    "saved"
+   ],
+   "quantity": "all",
+   "manner": null,
+   "target": null,
+   "condition": "system comes back online",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be able to support multiple remote users": {
+  "fact": {
+   "subject": "product",
+   "modality": "may",
+   "action": "support",
+   "object": "user",
+   "qualifiers": [
+    "remote"
+   ],
+   "quantity": "multiple",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be able support 1000 simultaneous users.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "support",
+   "object": "user",
+   "qualifiers": [
+    "simultaneous"
+   ],
+   "quantity": "1000",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": {
+    "kind": "min",
+    "value": 1000,
+    "unit": "users"
+   }
+  },
+  "raw": null
+ },
+ "p1|The product shall be capable of handling the existing 1000 users.; This number is expected to grow 5 times within the next year.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "handle",
+   "object": "user",
+   "qualifiers": [
+    "existing"
+   ],
+   "quantity": "1000",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be installed by an untrained realtor without recourse to separately-printed instructions.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "be installed",
+   "object": "product",
+   "qualifiers": [
+    "untrained",
+    "without separately-printed instructions"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "realtor",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|90% of untrained realtors shall be able to install the product on their device without printed instructions": {
+  "fact": {
+   "subject": "untrained realtor",
+   "modality": "must",
+   "action": "install",
+   "object": "product",
+   "qualifiers": [
+    "untrained",
+    "without printed instructions"
+   ],
+   "quantity": "90%",
+   "manner": null,
+   "target": "device",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Only registered realtors shall be able to access the system.": {
+  "fact": {
+   "subject": "registered realtor",
+   "modality": "must",
+   "action": "access",
+   "object": "system",
+   "qualifiers": [
+    "registered"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": true,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Every user of the system shall be authenticated and authorized.": {
+  "fact": {
+   "subject": "user",
+   "modality": "must",
+   "action": "be authenticated and authorized",
+   "object": "user",
+   "qualifiers": [
+    "of the system"
+   ],
+   "quantity": "every",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall prevent its data from incorrect data being introduced.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "prevent",
+   "object": "data",
+   "qualifiers": [
+    "incorrect"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "data being introduced",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall allow a real estate agent to query MLS information": {
+  "fact": {
+   "subject": "system",
+   "modality": "may",
+   "action": "allow",
+   "object": "real estate agent",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": "mls information",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The user shall be able to get driving directions to a selected property": {
+  "fact": {
+   "subject": "user",
+   "modality": "may",
+   "action": "get",
+   "object": "driving directions",
+   "qualifiers": [
+    "selected property"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "selected property",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The user shall be able to download appointments and contact information for clients": {
+  "fact": {
+   "subject": "user",
+   "modality": "may",
+   "action": "download",
+   "object": "appointment",
+   "qualifiers": [
+    "contact information",
+    "for clients"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall display clear property images in the search results": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "display",
+   "object": "property image",
+   "qualifiers": [
+    "clear"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "search result",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall update or create new property listings in the MLS": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "update or create",
+   "object": "property listing",
+   "qualifiers": [
+    "new"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "mls",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Realtor shall be able to generate a CMA report based on property criteria": {
+  "fact": {
+   "subject": "realtor",
+   "modality": "may",
+   "action": "generate",
+   "object": "cma report",
+   "qualifiers": [
+    "property criteria"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall be able to call the seller or buyer to schedule an appointment": {
+  "fact": {
+   "subject": "system",
+   "modality": "may",
+   "action": "call",
+   "object": "seller or buyer",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The realtor shall be notified of new client appointments after automatic synchronization with office system": {
+  "fact": {
+   "subject": "realtor",
+   "modality": "must",
+   "action": "be notified",
+   "object": "appointment",
+   "qualifiers": [
+    "new",
+    "client"
+   ],
+   "quantity": null,
+   "manner": "after automatic synchronization with office system",
+   "target": null,
+   "condition": "after automatic synchronization with office system",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The realtor shall be able to retrieve a map showing property locations for a specified area": {
+  "fact": {
+   "subject": "realtor",
+   "modality": "may",
+   "action": "retrieve",
+   "object": "map",
+   "qualifiers": [
+    "property locations",
+    "specified area"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall notify the realtor when a seller or buyer responds to an appointment request": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "notify",
+   "object": "realtor",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "seller or buyer responds to appointment request",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow the user to save the property search results.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "user",
+   "qualifiers": [
+    "to save the property search results"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall save all posted properties in MLS listing in the local database": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "save",
+   "object": "property",
+   "qualifiers": [
+    "posted",
+    "in mls listing"
+   ],
+   "quantity": "all",
+   "manner": null,
+   "target": "local database",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Once a property is posted on MLS listing, it must be saved in the global database.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "save",
+   "object": "property",
+   "qualifiers": [
+    "posted on mls listing"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "global database",
+   "condition": "property is posted on mls listing",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall prevent any appointments made less than 24 hours.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "prevent",
+   "object": "appointment",
+   "qualifiers": [
+    "made less than 24 hours"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall not accept property posting without images.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must_not",
+   "action": "accept",
+   "object": "property posting",
+   "qualifiers": [
+    "without images"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The buyer shall be able to view all MLS listings": {
+  "fact": {
+   "subject": "buyer",
+   "modality": "may",
+   "action": "view",
+   "object": "mls listing",
+   "qualifiers": [
+    "all"
+   ],
+   "quantity": "all",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The agent shall be able to lookup and update property listings in the MLS": {
+  "fact": {
+   "subject": "agent",
+   "modality": "may",
+   "action": "lookup and update",
+   "object": "property listing",
+   "qualifiers": [
+    "MLS"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall generate all the MLS numbers based on three criterias date, zone, and zip code.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "generate",
+   "object": "mls number",
+   "qualifiers": [
+    "all"
+   ],
+   "quantity": "all",
+   "manner": null,
+   "target": null,
+   "condition": "three criterias date, zone, and zip code",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall allow a buyer remove MLS listing from his or her listing set.": {
+  "fact": {
+   "subject": "system",
+   "modality": "may",
+   "action": "remove",
+   "object": "mls listing",
+   "qualifiers": [
+    "buyer",
+    "from his or her listing set"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Buyer shall be able to generate a Comparative Market Analysis (CMA) report based on property criteria": {
+  "fact": {
+   "subject": "buyer",
+   "modality": "may",
+   "action": "generate",
+   "object": "report",
+   "qualifiers": [
+    "comparative market analysis",
+    "cma"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall update all MLS listing properties once a day.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "update",
+   "object": "property",
+   "qualifiers": [
+    "mls listing"
+   ],
+   "quantity": "all",
+   "manner": "once a day",
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall retrieve new raw data for Comparative Market Analysis (CMA) everytime a new house is sold in a given area": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "retrieve",
+   "object": "raw data",
+   "qualifiers": [
+    "new",
+    "for comparative market analysis"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "new house is sold in a given area",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Only the seller agent shall be able to marked an under contract MLS listing as sold.": {
+  "fact": {
+   "subject": "seller agent",
+   "modality": "must",
+   "action": "mark",
+   "object": "mls listing",
+   "qualifiers": [
+    "under contract",
+    "sold"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": true,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The agent shally be able to add new clients to the systems using their client ID": {
+  "fact": {
+   "subject": "agent",
+   "modality": "must",
+   "action": "add",
+   "object": "client",
+   "qualifiers": [
+    "new"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "system",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|If the property is saved in the local database, it will not be saved in the global database": {
+  "fact": {
+   "subject": "system",
+   "modality": "must_not",
+   "action": "save",
+   "object": "property",
+   "qualifiers": [
+    "saved in the local database"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "global database",
+   "condition": "property is saved in the local database",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall stop sending notifcations for appointments made less than 24 hours": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "stop sending",
+   "object": "notification",
+   "qualifiers": [
+    "for appointments made less than 24 hours"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "appointments made less than 24 hours",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|MLS property posts without images shall be removed after 30 days.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "remove",
+   "object": "property post",
+   "qualifiers": [
+    "without images"
+   ],
+   "quantity": "all",
+   "manner": null,
+   "target": null,
+   "condition": "after 30 days",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The buyer agent shall make only MLS listing that match the buyers criteria visible to the buyer.": {
+  "fact": {
+   "subject": "buyer agent",
+   "modality": "must",
+   "action": "make visible",
+   "object": "mls listing",
+   "qualifiers": [
+    "matching buyers criteria"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "buyer",
+   "condition": null,
+   "only": true,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The administrator shall create an access right for the agent that would allow the agent only view the MLS listings that are in his or her zone": {
+  "fact": {
+   "subject": "administrator",
+   "modality": "must",
+   "action": "create",
+   "object": "access right",
+   "qualifiers": [
+    "for agent",
+    "allow agent",
+    "view",
+    "mls listing",
+    "in zone"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": true,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Relisting a previously sold house can reuse the same MLS number.": {
+  "fact": {
+   "subject": "system",
+   "modality": "may",
+   "action": "reuse",
+   "object": "mls number",
+   "qualifiers": [
+    "previously sold"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "relisting",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The buyer has only view right to all MLS listing and cannot modify the listings in his or her set.": {
+  "fact": {
+   "subject": "buyer",
+   "modality": "must",
+   "action": "view",
+   "object": "mls listing",
+   "qualifiers": [
+    "all"
+   ],
+   "quantity": "all",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": true,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Only realators shall have access to CMA analysis and report generation": {
+  "fact": {
+   "subject": "realators",
+   "modality": "must",
+   "action": "have access to",
+   "object": "cma analysis and report generation",
+   "qualifiers": [
+    "real"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": true,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall update all MLS listing properties at midnight each Saturday.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "update",
+   "object": "property",
+   "qualifiers": [
+    "mls listing"
+   ],
+   "quantity": "all",
+   "manner": "at midnight each saturday",
+   "target": null,
+   "condition": "at midnight each saturday",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall retrieve the raw data for Comparative Market Analysis (CMA) once a week.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "retrieve",
+   "object": "raw data",
+   "qualifiers": [
+    "for comparative market analysis"
+   ],
+   "quantity": "one",
+   "manner": null,
+   "target": null,
+   "condition": "once a week",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system automatically change the status of under contract listing as sold once the case is closed.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "change",
+   "object": "status",
+   "qualifiers": [
+    "under contract",
+    "listing",
+    "sold"
+   ],
+   "quantity": null,
+   "manner": "automatically",
+   "target": null,
+   "condition": "case is closed",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The agent shally not be able to add new clients to the systems using their client ID": {
+  "fact": {
+   "subject": "agent",
+   "modality": "must_not",
+   "action": "add",
+   "object": "client",
+   "qualifiers": [
+    "new",
+    "using their client id"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "systems",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The agent shall be able to lookup and update any property listings in the MLS": {
+  "fact": {
+   "subject": "agent",
+   "modality": "may",
+   "action": "lookup and update",
+   "object": "property listing",
+   "qualifiers": [
+    "any"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "mls",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|After three continued failed login attempts, the account would be locked by the system.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "lock",
+   "object": "account",
+   "qualifiers": [
+    "continued failed"
+   ],
+   "quantity": "three",
+   "manner": null,
+   "target": null,
+   "condition": "three continued failed login attempts",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Once the account is locked, the system sends an account lock notification email to the account\u2019s owner.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "send",
+   "object": "email",
+   "qualifiers": [
+    "lock",
+    "notification"
+   ],
+   "quantity": "one",
+   "manner": null,
+   "target": "account's owner",
+   "condition": "account is locked",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Once an account is locked, the system would also send a SMS message to the account\u2019s owner to notify him about the situation owner": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "send",
+   "object": "sms message",
+   "qualifiers": [
+    "about the situation owner"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "account's owner",
+   "condition": "account is locked",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|If a user has already received a notification via email, he will not receive the same notification via SMS.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must_not",
+   "action": "send",
+   "object": "notification",
+   "qualifiers": [
+    "same",
+    "via sms"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "user has already received notification via email",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall invoice broker accounts once per year using CDR.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "invoice",
+   "object": "broker account",
+   "qualifiers": [
+    "broker"
+   ],
+   "quantity": "once per year",
+   "manner": "using CDR",
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall invoice broker accounts once per month using CDR.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "invoice",
+   "object": "broker account",
+   "qualifiers": [
+    "broker"
+   ],
+   "quantity": "once per month",
+   "manner": "using CDR",
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|It shall be forbidden to delete invoices issued.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must_not",
+   "action": "delete",
+   "object": "invoice",
+   "qualifiers": [
+    "issued"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|A broker should be able to delete his own subscribers\u2019 accounts and associated data": {
+  "fact": {
+   "subject": "broker",
+   "modality": "may",
+   "action": "delete",
+   "object": "account",
+   "qualifiers": [
+    "associated data"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Invoices shall only be stored in a subscriber account": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "store",
+   "object": "invoice",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": "subscriber account",
+   "condition": null,
+   "only": true,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|It shall be forbidden for PBX accounts to have virtual circuits.": {
+  "fact": {
+   "subject": "pbx account",
+   "modality": "must_not",
+   "action": "have",
+   "object": "virtual circuit",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall deactivate virtual circuits for PBX accounts that do not pay for the service.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "deactivate",
+   "object": "virtual circuit",
+   "qualifiers": [
+    "virtual",
+    "not paid"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "pbx account",
+   "condition": "account does not pay for service",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The broker shall be able to access the rate table": {
+  "fact": {
+   "subject": "broker",
+   "modality": "may",
+   "action": "access",
+   "object": "rate table",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Only the administrator shall have access to the rate table, and he/she shall create an access list for brokers based on the rate table.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"administrator\",\n    \"modality\": \"must\",\n    \"action\": \"have access\",\n    \"object\": \"rate table\",\n    \"qualifiers\": [],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": true,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"administrator\",\n    \"modality\": \"must\",\n    \"action\": \"create\",\n    \"object\": \"access list\",\n    \"qualifiers\": [\"for brokers\", \"based on rate table\"],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  }\n]"
+ },
+ "p1|The system shall automatically assign unique identification numbers to all registered users.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "assign",
+   "object": "identification number",
+   "qualifiers": [
+    "unique"
+   ],
+   "quantity": "all",
+   "manner": "automatically",
+   "target": "registered user",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Users shall have the option to customize the prefix of their own identification numbers and choose a user defined prefix.": {
+  "fact": {
+   "subject": "user",
+   "modality": "may",
+   "action": "customize",
+   "object": "prefix",
+   "qualifiers": [
+    "own identification number",
+    "user defined"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall send email notifications to brokers and subscribers for invoice generation, approval requests, and payment reminders.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "send",
+   "object": "email notification",
+   "qualifiers": [
+    "for invoice generation",
+    "for approval request",
+    "for payment reminder"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": [
+    "broker",
+    "subscriber"
+   ],
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall integrate with a payment gateway to facilitate online payments for generated invoices.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "integrate",
+   "object": "payment gateway",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "generated invoices",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Payment history and status shall be recorded and accessible to authorized users.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "record and make accessible",
+   "object": "payment history",
+   "qualifiers": [
+    "authorized"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall maintain an audit trail of all user actions, including account deletions, invoice modifications, and rate table access.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "maintain",
+   "object": "audit trail",
+   "qualifiers": [
+    "all user actions"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall provide reporting and analytics features, allowing administrators and brokers to analyze invoice data, payment trends, and subscriber usage patterns.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "provide",
+   "object": "reporting and analytics features",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall support invoicing and payments in multiple currencies if required.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "support",
+   "object": "invoicing and payments",
+   "qualifiers": [
+    "multiple currencies"
+   ],
+   "quantity": "multiple",
+   "manner": "if required",
+   "target": null,
+   "condition": "if required",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Monthly automated data backups shall be performed, and a data recovery plan shall be in place in case of system failures or data loss.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"system\",\n    \"modality\": \"must\",\n    \"action\": \"perform\",\n    \"object\": \"data backup\",\n    \"qualifiers\": [\n      \"automated\",\n      \"monthly\"\n    ],\n    \"quantity\": null,\n    \"manner\": \"automated\",\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"system\",\n    \"modality\": \"must\",\n    \"action\": \"have\",\n    \"object\": \"data recovery plan\",\n    \"qualifiers\": [\n      \"in place\"\n    ],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": \"system failures or data loss\",\n    \"only\": false,\n    \"limit\": null\n  }\n]"
+ },
+ "p1|If required, the system shall provide integration capabilities with Customer Relationship Management (CRM) or Enterprise Resource Planning (ERP) systems used by brokers.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "provide",
+   "object": "integration capabilities",
+   "qualifiers": [
+    "required",
+    "with crm or erp systems"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "brokers",
+   "condition": "required",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Brokers shall have the option to generate invoices in bulk for multiple subscribers simultaneously, streamlining the billing process.": {
+  "fact": {
+   "subject": "brokers",
+   "modality": "may",
+   "action": "generate",
+   "object": "invoice",
+   "qualifiers": [
+    "bulk"
+   ],
+   "quantity": "multiple",
+   "manner": "simultaneously",
+   "target": "subscriber",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall offer integration capabilities with popular accounting software to simplify financial record-keeping for brokers.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "offer",
+   "object": "integration capabilities",
+   "qualifiers": [
+    "popular"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Brokers shall have access to a personalized dashboard that provides an overview of their account status, including earnings, subscriber activity, and invoice statistics.": {
+  "fact": {
+   "subject": "brokers",
+   "modality": "must",
+   "action": "have access to",
+   "object": "dashboard",
+   "qualifiers": [
+    "personalized",
+    "providing overview of account status"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall calculate and display broker commissions for each successfully paid invoice, allowing brokers to track their earnings.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "calculate and display",
+   "object": "broker commission",
+   "qualifiers": [
+    "successfully paid"
+   ],
+   "quantity": "each",
+   "manner": null,
+   "target": null,
+   "condition": "invoice successfully paid",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Brokers shall have the option to set credit limits for their subscribers, preventing over-usage and unpaid bills.": {
+  "fact": {
+   "subject": "brokers",
+   "modality": "may",
+   "action": "set",
+   "object": "credit limit",
+   "qualifiers": [
+    "for their subscribers"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|In cases of severe policy violations or non-compliance, administrators shall have the authority to permanently terminate broker accounts.": {
+  "fact": {
+   "subject": "administrators",
+   "modality": "must",
+   "action": "terminate",
+   "object": "broker account",
+   "qualifiers": [
+    "permanent"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "severe policy violations or non-compliance",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Administrators shall have the authority to temporarily suspend broker accounts in cases of suspected fraudulent activity or policy violations.": {
+  "fact": {
+   "subject": "administrators",
+   "modality": "must",
+   "action": "suspend",
+   "object": "broker account",
+   "qualifiers": [
+    "temporary",
+    "suspected fraudulent",
+    "policy violation"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "suspected fraudulent activity or policy violation",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall provide a registration process for new brokers, including verification of their credentials and approval by administrators.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "provide",
+   "object": "registration process",
+   "qualifiers": [
+    "new brokers"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The brokers shall not modify data in closed accounts": {
+  "fact": {
+   "subject": "brokers",
+   "modality": "must_not",
+   "action": "modify",
+   "object": "data",
+   "qualifiers": [
+    "closed"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall run an audit of all accounts once per month": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "run",
+   "object": "audit",
+   "qualifiers": [
+    "all accounts"
+   ],
+   "quantity": "one",
+   "manner": null,
+   "target": null,
+   "condition": "once per month",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Audit of all accounts shall be performed once every week.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "perform",
+   "object": "audit",
+   "qualifiers": [
+    "all accounts"
+   ],
+   "quantity": "one",
+   "manner": null,
+   "target": null,
+   "condition": "every week",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall prevent creation of accounts from foreign countries.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "prevent",
+   "object": "creation",
+   "qualifiers": [
+    "of accounts",
+    "from foreign countries"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall stop foreign accounts that have been inactive for more than three months": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "stop",
+   "object": "account",
+   "qualifiers": [
+    "foreign",
+    "inactive"
+   ],
+   "quantity": "three months",
+   "manner": null,
+   "target": null,
+   "condition": "inactive for more than three months",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The broker shall be able to print the entire rate table from within the system": {
+  "fact": {
+   "subject": "broker",
+   "modality": "may",
+   "action": "print",
+   "object": "rate table",
+   "qualifiers": [
+    "entire"
+   ],
+   "quantity": null,
+   "manner": "from within the system",
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The broker shall be able to modify a new subscription account.": {
+  "fact": {
+   "subject": "broker",
+   "modality": "may",
+   "action": "modify",
+   "object": "subscription account",
+   "qualifiers": [
+    "new"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The broker shall be able to assign a user specified number for a new subscription account": {
+  "fact": {
+   "subject": "broker",
+   "modality": "may",
+   "action": "assign",
+   "object": "number",
+   "qualifiers": [
+    "user specified"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "new subscription account",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|It shall be forbidden to delete invoices.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must_not",
+   "action": "delete",
+   "object": "invoice",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall highlight overdue invoices in the dashboard": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "highlight",
+   "object": "invoice",
+   "qualifiers": [
+    "overdue"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "dashboard",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|A broker should be able to delete his own subscribers\u2019 accounts and associated invoices": {
+  "fact": {
+   "subject": "broker",
+   "modality": "may",
+   "action": "delete",
+   "object": "account",
+   "qualifiers": [
+    "own",
+    "subscribers",
+    "associated",
+    "invoices"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system shall not highlight overdue invoices in the dashboard": {
+  "fact": {
+   "subject": "system",
+   "modality": "must_not",
+   "action": "highlight",
+   "object": "invoice",
+   "qualifiers": [
+    "overdue"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "dashboard",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The system automatically create unique number for subscription acount at the time of enrolment.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "create",
+   "object": "number",
+   "qualifiers": [
+    "unique"
+   ],
+   "quantity": "one",
+   "manner": "automatically",
+   "target": "subscription account",
+   "condition": "enrolment",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|A broker should be able to revise data in all of previously closed accounts.": {
+  "fact": {
+   "subject": "broker",
+   "modality": "may",
+   "action": "revise",
+   "object": "data",
+   "qualifiers": [
+    "previously closed"
+   ],
+   "quantity": "all",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product must work with most database management systems (DBMS) on the market whether the DBMS is colocated with the product on the same machine or is located on a different machine on the computer network.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "work",
+   "object": "database management system",
+   "qualifiers": [
+    "most",
+    "colocated",
+    "different machine"
+   ],
+   "quantity": "most",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product will function alongside server software on any operating system where the Java runtime can be installed.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "function",
+   "object": "server software",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": "alongside",
+   "target": null,
+   "condition": "java runtime can be installed",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product will require collaboration with a database management system (DBMS).; The DBMS may be located on the same machine as the product or on a separate machine residing on the same computer network.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"collaborate\",\n    \"object\": \"database management system\",\n    \"qualifiers\": [\n      \"database management system\"\n    ],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"database management system\",\n    \"modality\": \"may\",\n    \"action\": \"be located\",\n    \"object\": \"machine\",\n    \"qualifiers\": [\n      \"same\",\n      \"separate\"\n    ],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": \"product\",\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"database management system\",\n    \"modality\": \"may\",\n    \"action\": \"be located\",\n    \"object\": \"machine\",\n    \"qualifiers\": [\n      \"separate"
+ },
+ "p1|The product must make use of web/application server technology.; Open source examples include Apache web server Tomcat and the JBoss application server.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "make use of",
+   "object": "technology",
+   "qualifiers": [
+    "web",
+    "application server"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|A database management system such as Oracle DB2 MySql or HSQL will need to be integrated with the product.": {
+  "fact": {
+   "subject": "database management system",
+   "modality": "must",
+   "action": "integrate",
+   "object": "product",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product_x0092_s Look and Feel shall be able to incorporate aspects of the customer_x0092_s organization such as logo branding and identity": {
+  "fact": {
+   "subject": "product",
+   "modality": "may",
+   "action": "incorporate",
+   "object": "aspect",
+   "qualifiers": [
+    "of customer organization",
+    "logo branding",
+    "identity"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall have a conservative and professional appearance.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "have",
+   "object": "appearance",
+   "qualifiers": [
+    "conservative",
+    "professional"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall make the users want to use it. 80% of the users surveyed report they are regularly using the product after the first 2 weeks post-launch.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "make",
+   "object": "user",
+   "qualifiers": [
+    "want to use"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be easy to use. 90% of users will be able to successfully reserve a conference room within 5 minutes of product use.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "be",
+   "object": "product",
+   "qualifiers": [
+    "easy to use"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall give users feedback when necessary. 80% of the users surveyed report that the product accurately confirms their actions.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "give",
+   "object": "feedback",
+   "qualifiers": [
+    "accurate",
+    "confirm"
+   ],
+   "quantity": "80%",
+   "manner": "when necessary",
+   "target": "users",
+   "condition": "when necessary",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow the user to select a chosen language from one of the target market countries.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "allow",
+   "object": "user",
+   "qualifiers": [
+    "chosen language"
+   ],
+   "quantity": "one",
+   "manner": null,
+   "target": "target market countries",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow for customization of start page and views preferences.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "customization",
+   "qualifiers": [
+    "start page",
+    "views preferences"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|An employee will be able to successfully use the product within a few minutes.; After informally navigating the product for less than 15 minutes users shall be able to successfully setup meetings and reserve conference rooms.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"employee\",\n    \"modality\": \"may\",\n    \"action\": \"use\",\n    \"object\": \"product\",\n    \"qualifiers\": [],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": \"informally navigating the product for less than 15 minutes\",\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"user\",\n    \"modality\": \"must\",\n    \"action\": \"setup\",\n    \"object\": \"meeting\",\n    \"qualifiers\": [],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": \"informally navigating the product for less than 15 minutes\",\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"user\",\n    \"modality\": \"must\",\n    \"action\": \"reserve\",\n    \"object\": \"conference room\",\n    \"qualifiers\": [],\n    \"quantity\": null,\n    \"manner\": null,"
+ },
+ "p1|The product shall use a standard navigation menu familiar to most web users.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "use",
+   "object": "navigation menu",
+   "qualifiers": [
+    "standard",
+    "familiar to most web users"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow for intuitive searching of available conference rooms.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "search",
+   "qualifiers": [
+    "intuitive",
+    "available conference rooms"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall conform to the Americans with Disabilities Act.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "conform",
+   "object": "act",
+   "qualifiers": [
+    "americans with disabilities"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The response shall be fast enough to avoid interrupting the user_x0092_s flow of thought. 90% of tasks shall complete within 5 seconds. 98% of tasks shall complete within 8 seconds.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"response\",\n    \"modality\": \"must\",\n    \"action\": \"be\",\n    \"object\": \"response\",\n    \"qualifiers\": [\n      \"fast enough\"\n    ],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": \"to avoid interrupting the user_x0092_s flow of thought\",\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"response\",\n    \"modality\": \"must\",\n    \"action\": \"complete\",\n    \"object\": \"task\",\n    \"qualifiers\": [\n      \"90 percent\"\n    ],\n    \"quantity\": \"90 percent\",\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": {\n      \"kind\": \"max\",\n      \"value\": 5,\n      \"unit\": \"seconds\"\n    }\n  },\n  {\n    \"subject\": \"response\",\n    \"modality\": \"must"
+ },
+ "p1|Aside from server failure the software product shall achieve 99.99% up time.": {
+  "fact": {
+   "subject": "software product",
+   "modality": "must",
+   "action": "achieve",
+   "object": "uptime",
+   "qualifiers": [
+    "99.99%"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "aside from server failure",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall create an exception log of problems encountered within the product for transmission to our company for analysis and resolution.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "create",
+   "object": "exception log",
+   "qualifiers": [
+    "of problems encountered within the product"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "company",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be capable of handling up to 1 000 concurrent requests.; This number will increase to 2 000 by Release 2.; The concurrency capacity must be able to handle peak scheduling times such as early morning and late afternoon hours.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "handle",
+   "object": "request",
+   "qualifiers": [
+    "concurrent"
+   ],
+   "quantity": "up to 1000",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": {
+    "kind": "max",
+    "value": 1000,
+    "unit": "requests"
+   }
+  },
+  "raw": null
+ },
+ "p1|The product shall be able to process 10 000 transactions per hour within two years of its launch.; This number will increase to 20 000 by Release 2.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "process",
+   "object": "transaction",
+   "qualifiers": [
+    "per hour"
+   ],
+   "quantity": "10000",
+   "manner": null,
+   "target": null,
+   "condition": "within two years of its launch",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be expected to operate for at least 5 years for each customer installation.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "operate",
+   "object": "installation",
+   "qualifiers": [
+    "customer"
+   ],
+   "quantity": "one",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": {
+    "kind": "min",
+    "value": 5,
+    "unit": "years"
+   }
+  },
+  "raw": null
+ },
+ "p1|The product shall be used in office environments.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "be used",
+   "object": "product",
+   "qualifiers": [
+    "office environments"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product must be able to interface with any HTML browser.; The product shall transmit data between the user and the product without problems.; The product shall display HTML properly in 80% of all HTML browsers tested (minimum is to test 8 browsers).": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"interface\",\n    \"object\": \"browser\",\n    \"qualifiers\": [\n      \"html\"\n    ],\n    \"quantity\": \"any\",\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"product\",\n    \"modality\": \"shall\",\n    \"action\": \"transmit\",\n    \"object\": \"data\",\n    \"qualifiers\": [],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": \"user\",\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"product\",\n    \"modality\": \"shall\",\n    \"action\": \"display\",\n    \"object\": \"html\",\n    \"qualifiers\": [],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": \"tested"
+ },
+ "p1|The product must be able to interface with various database management systems.; The product shall communicate successfully with the database management system on 100% of all transactions.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"interface\",\n    \"object\": \"database management system\",\n    \"qualifiers\": [\"various\"],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"communicate\",\n    \"object\": \"database management system\",\n    \"qualifiers\": [],\n    \"quantity\": \"all\",\n    \"manner\": \"successfully\",\n    \"target\": null,\n    \"condition\": \"transaction\",\n    \"only\": false,\n    \"limit\": {\n      \"kind\": \"exact\",\n      \"value\": 100,\n      \"unit\": \"%\"\n    }\n  }\n]"
+ },
+ "p1|The product must be able to interface with various email servers.; The product shall be able to send email.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"interface\",\n    \"object\": \"email server\",\n    \"qualifiers\": [\"various\"],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"send\",\n    \"object\": \"email\",\n    \"qualifiers\": [],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  }\n]"
+ },
+ "p1|The product shall be available for distribution via the Internet as a binary or ZIP file.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "be available",
+   "object": "distribution",
+   "qualifiers": [
+    "via the internet",
+    "as a binary",
+    "as a zip file"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be available for distribution as a packaged CD.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "be available",
+   "object": "distribution",
+   "qualifiers": [
+    "packaged",
+    "cd"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product will be available for licensing as a one-server two-five servers or five-or-more servers license.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "be available",
+   "object": "license",
+   "qualifiers": [
+    "for licensing"
+   ],
+   "quantity": "one",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|A new user must be able to be added to the system within 10 minutes. 90% of new users are able to log into the system within 10 minutes.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"system\",\n    \"modality\": \"must\",\n    \"action\": \"add\",\n    \"object\": \"user\",\n    \"qualifiers\": [\"new\"],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"system\",\n    \"modality\": \"must\",\n    \"action\": \"allow\",\n    \"object\": \"user\",\n    \"qualifiers\": [\"new\"],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"system\",\n    \"modality\": \"must\",\n    \"action\": \"allow\",\n    \"object\": \"user\",\n    \"qualifiers\": [\"new\"],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\":"
+ },
+ "p1|The product must be designed using Design Patterns and coding best practices. 90% of maintenance software developers are able to integrate new functionality into the product with 2 working days.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"be designed\",\n    \"object\": \"design pattern\",\n    \"qualifiers\": [\"using design patterns\", \"using coding best practices\"],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"maintenance software developer\",\n    \"modality\": \"must\",\n    \"action\": \"integrate\",\n    \"object\": \"new functionality\",\n    \"qualifiers\": [],\n    \"quantity\": \"90 percent\",\n    \"manner\": \"in 2 working days\",\n    \"target\": \"product\",\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  }\n]"
+ },
+ "p1|The product must be highly configurable for use with various database management systems for the end users. 80% of end users are able to integrate new database management systems with the product without changing the product_x0092_s software code.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"be\",\n    \"object\": \"configurable\",\n    \"qualifiers\": [\"highly\", \"for use with various database management systems\"],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": \"end users\",\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"enable\",\n    \"object\": \"integration\",\n    \"qualifiers\": [\"new database management systems\"],\n    \"quantity\": \"80%\",\n    \"manner\": \"without changing the product_x0092_s software code\",\n    \"target\": \"end users\",\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  }\n]"
+ },
+ "p1|Maintenance releases will be offered to customers once a year.; The releases shall take no longer than 5 minutes for 80% of the customer base to install.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"system\",\n    \"modality\": \"may\",\n    \"action\": \"offer\",\n    \"object\": \"maintenance release\",\n    \"qualifiers\": [],\n    \"quantity\": \"one\",\n    \"manner\": null,\n    \"target\": \"customer\",\n    \"condition\": \"once a year\",\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"system\",\n    \"modality\": \"must\",\n    \"action\": \"take\",\n    \"object\": \"time\",\n    \"qualifiers\": [\"for 80% of the customer base\"],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": {\n      \"kind\": \"max\",\n      \"value\": 5,\n      \"unit\": \"minutes\"\n    }\n  }\n]"
+ },
+ "p1|Every registered user will have access to the product_x0092_s support site via the Internet. 70% of registered users shall find a solution to their problem within 5 minutes of using the support site.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"registered user\",\n    \"modality\": \"will\",\n    \"action\": \"have access\",\n    \"object\": \"support site\",\n    \"qualifiers\": [\n      \"product_x0092_s\"\n    ],\n    \"quantity\": \"every\",\n    \"manner\": \"via the internet\",\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"registered user\",\n    \"modality\": \"shall\",\n    \"action\": \"find\",\n    \"object\": \"solution\",\n    \"qualifiers\": [\n      \"to their problem\"\n    ],\n    \"quantity\": \"70 percent\",\n    \"manner\": \"within 5 minutes\",\n    \"target\": \"support site\",\n    \"condition\": \"using the support site\",\n    \"only\": false,\n    \"limit\": null\n  }\n]"
+ },
+ "p1|The customer shall be able to easily integrate new building maps with the product throughout the product_x0092_s lifecycle.; Integration of new maps with the product shall be possible with little to no support from product support staff.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"customer\",\n    \"modality\": \"may\",\n    \"action\": \"integrate\",\n    \"object\": \"building map\",\n    \"qualifiers\": [\"new\"],\n    \"quantity\": null,\n    \"manner\": \"easily\",\n    \"target\": \"product\",\n    \"condition\": \"product_x0092_s lifecycle\",\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"system\",\n    \"modality\": \"must\",\n    \"action\": \"allow\",\n    \"object\": \"integration\",\n    \"qualifiers\": [\"new maps\", \"product\"],\n    \"quantity\": null,\n    \"manner\": \"little to no support\",\n    \"target\": \"product support staff\",\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  }\n]"
+ },
+ "p1|The product shall be translated into foreign languages other than the target market countries_x0092_ languages in future releases.; For each emerging target market it shall take no more than 5 days to configure the product for that market_x0092_s language.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"translate\",\n    \"object\": \"product\",\n    \"qualifiers\": [\n      \"foreign\",\n      \"other than target market countries languages\"\n    ],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": \"future releases\",\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"configure\",\n    \"object\": \"product\",\n    \"qualifiers\": [\n      \"for target market language\"\n    ],\n    \"quantity\": \"each\",\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": \"emerging target market\",\n    \"only\": false,\n    \"limit\": {\n      \"kind\": \"max\",\n      \"value\": 5,\n      \"unit\": \"days\"\n    }\n  }\n]"
+ },
+ "p1|The product is expected to integrate with multiple database management systems.; The product will operate with Oracle SQL Server DB2 MySQL HSQL and MS Access.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "integrate",
+   "object": "database management system",
+   "qualifiers": [
+    "multiple"
+   ],
+   "quantity": "multiple",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be able to be installed in any operating environment within 2 days.": {
+  "fact": {
+   "subject": "product",
+   "modality": "may",
+   "action": "install",
+   "object": "operating environment",
+   "qualifiers": [
+    "any"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "within 2 days",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall ensure that only company employees or external users with company-approved user IDs may have product access. 100% of all logons shall be by either company employees or external users with company-approved user IDs.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"ensure\",\n    \"object\": \"access\",\n    \"qualifiers\": [\n      \"product\"\n    ],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": \"user is company employee or external user with company-approved user id\",\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"system\",\n    \"modality\": \"must\",\n    \"action\": \"authenticate\",\n    \"object\": \"logon\",\n    \"qualifiers\": [\n      \"company employee\",\n      \"external user with company-approved user id\"\n    ],\n    \"quantity\": \"all\",\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": {\n      \"kind\": \"exact\",\n      \"value\": 100,\n      \"unit\": \"%\"\n    }\n  }\n]"
+ },
+ "p1|Only managers are able to perform search queries for reservations by user. 100% of all search queries for reservations by user shall be from logons of only management logons.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"manager\",\n    \"modality\": \"must\",\n    \"action\": \"perform\",\n    \"object\": \"search query\",\n    \"qualifiers\": [\n      \"for reservations\",\n      \"by user\"\n    ],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": true,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"system\",\n    \"modality\": \"must\",\n    \"action\": \"ensure\",\n    \"object\": \"search query\",\n    \"qualifiers\": [\n      \"for reservations\",\n      \"by user\"\n    ],\n    \"quantity\": \"all\",\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": {\n      \"kind\": \"exact\",\n      \"value\": 100,\n      \"unit\": \"%\"\n    }\n  }\n]"
+ },
+ "p1|The product shall ensure that the database_x0092_s data corresponds to the data entered by the user.; Each conference room reservation in the system will contain the same information as was entered by the user.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"ensure\",\n    \"object\": \"data\",\n    \"qualifiers\": [\n      \"database\",\n      \"entered by user\"\n    ],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"system\",\n    \"modality\": \"will\",\n    \"action\": \"contain\",\n    \"object\": \"conference room reservation\",\n    \"qualifiers\": [\n      \"entered by user\"\n    ],\n    \"quantity\": \"each\",\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  }\n]"
+ },
+ "p1|The product shall prevent the input of malicious data.; The product and/or adjacent hardware/software systems_x0092_ data shall remain 100% uncorrupted each time malicious data is input into the product.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"prevent\",\n    \"object\": \"input\",\n    \"qualifiers\": [\n      \"malicious\"\n    ],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"remain\",\n    \"object\": \"data\",\n    \"qualifiers\": [\n      \"uncorrupted\"\n    ],\n    \"quantity\": \"all\",\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": \"malicious data is input\",\n    \"only\": false,\n    \"limit\": {\n      \"kind\": \"exact\",\n      \"value\": 100,\n      \"unit\": \"%\"\n    }\n  }\n]"
+ },
+ "p1|The product and/or dependent databases/filesystems shall remain operational as a result of the input of malicious data.; The product and/or dependent databases/filesystems shall not crash 100% of the time that malicious data is input into the product.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"remain\",\n    \"object\": \"operational\",\n    \"qualifiers\": [\"operational\"],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": \"input of malicious data\",\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must_not\",\n    \"action\": \"crash\",\n    \"object\": \"product\",\n    \"qualifiers\": [\"malicious data\"],\n    \"quantity\": \"100% of the time\",\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": \"malicious data is input into the product\",\n    \"only\": false,\n    \"limit\": {\n      \"kind\": \"max\",\n      \"value\": 0,\n      \"unit\": \"times\"\n    }\n  }\n]"
+ },
+ "p1|The product shall have the ability to receive automatic software updates as new threats emerge. 100% of customers will be able to receive automatic software updates transmitted to the installed product.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"product\",\n    \"modality\": \"must\",\n    \"action\": \"receive\",\n    \"object\": \"software update\",\n    \"qualifiers\": [\n      \"automatic\",\n      \"new threat\"\n    ],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": \"new threat emerges\",\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"system\",\n    \"modality\": \"must\",\n    \"action\": \"transmit\",\n    \"object\": \"software update\",\n    \"qualifiers\": [\n      \"automatic\"\n    ],\n    \"quantity\": \"all\",\n    \"manner\": null,\n    \"target\": \"installed product\",\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": {\n      \"kind\": \"exact\",\n      \"value\": 100,\n      \"unit\": \"percent\"\n    }\n  }\n]"
+ },
+ "p1|The language of the product shall accommodate all of the target market countries. 90% of survey respondents from each target market country will find that the language of the product is acceptable.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "accommodate",
+   "object": "language",
+   "qualifiers": [
+    "target market"
+   ],
+   "quantity": "all",
+   "manner": null,
+   "target": "target market countries",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be able to display calendar dates and times according to the user_x0092_s locale. 90% of survey respondents from each target market country will find that the date and time formatting of the product is correct.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "display",
+   "object": "calendar date and time",
+   "qualifiers": [
+    "correct"
+   ],
+   "quantity": "90 percent",
+   "manner": "according to user locale",
+   "target": "survey respondent",
+   "condition": "survey respondent from target market country",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product must be developed with the J2SE/J2EE programming language libraries": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "develop",
+   "object": "product",
+   "qualifiers": [
+    "j2se",
+    "j2ee"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall record meeting entries.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "record",
+   "object": "meeting entry",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product will notify employees of meeting invitations.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "notify",
+   "object": "employee",
+   "qualifiers": [
+    "meeting invitation"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall have the ability to send meeting reminders to employees.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "send",
+   "object": "meeting reminder",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": "employee",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall assign the organizers contact information to each meeting they create.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "assign",
+   "object": "contact information",
+   "qualifiers": [
+    "organizers"
+   ],
+   "quantity": "each",
+   "manner": null,
+   "target": "meeting",
+   "condition": "they create",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product will record meeting acknowledgements.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "record",
+   "object": "acknowledgement",
+   "qualifiers": [
+    "meeting"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall store new conference rooms.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "store",
+   "object": "conference room",
+   "qualifiers": [
+    "new"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall update existing conference rooms.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "update",
+   "object": "conference room",
+   "qualifiers": [
+    "existing"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product will be able to delete conference rooms.": {
+  "fact": {
+   "subject": "product",
+   "modality": "may",
+   "action": "delete",
+   "object": "conference room",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be able to store new room equipment.": {
+  "fact": {
+   "subject": "product",
+   "modality": "may",
+   "action": "store",
+   "object": "room equipment",
+   "qualifiers": [
+    "new"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product will update existing room equipment.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "update",
+   "object": "room equipment",
+   "qualifiers": [
+    "existing"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be able to delete room equipment.": {
+  "fact": {
+   "subject": "product",
+   "modality": "may",
+   "action": "delete",
+   "object": "room equipment",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow an organizer to invite other employees to meetings.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "allow",
+   "object": "organizer",
+   "qualifiers": [
+    "other"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "employees",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Each time a conference room is reserved the conference room schedule shall be updated to reflect the time and date of the reservation.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "update",
+   "object": "conference room schedule",
+   "qualifiers": [
+    "time",
+    "date",
+    "of the reservation"
+   ],
+   "quantity": "each",
+   "manner": null,
+   "target": null,
+   "condition": "conference room is reserved",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall record the transportation status of equipment reserved.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "record",
+   "object": "transportation status",
+   "qualifiers": [
+    "reserved"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall display a map of the company building showing conference room locations.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "display",
+   "object": "map",
+   "qualifiers": [
+    "company building",
+    "conference room locations"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall record updated meeting agendas.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "record",
+   "object": "meeting agenda",
+   "qualifiers": [
+    "updated"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall send a meeting confirmation to the meeting organizer.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "send",
+   "object": "meeting confirmation",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": "meeting organizer",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall display room equipment according to search parameters.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "display",
+   "object": "room equipment",
+   "qualifiers": [
+    "search parameters"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall display conference rooms according to search parameters.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "display",
+   "object": "conference room",
+   "qualifiers": [
+    "search parameter"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall record different meeting types.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "record",
+   "object": "meeting type",
+   "qualifiers": [
+    "different"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall record all the equipment that has been reserved.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "record",
+   "object": "equipment",
+   "qualifiers": [
+    "reserved"
+   ],
+   "quantity": "all",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall notify building personnel of equipment transport requests.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "notify",
+   "object": "building personnel",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": "equipment transport request",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product will allow priviledged users to view meeting schedules in multiple reporting views.": {
+  "fact": {
+   "subject": "product",
+   "modality": "may",
+   "action": "view",
+   "object": "meeting schedule",
+   "qualifiers": [
+    "priviledged",
+    "multiple reporting"
+   ],
+   "quantity": "multiple",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall be able to send meeting notifications via different kinds of end-user specified methods.": {
+  "fact": {
+   "subject": "product",
+   "modality": "may",
+   "action": "send",
+   "object": "meeting notification",
+   "qualifiers": [
+    "different kinds",
+    "end-user specified"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall have a customizable Look and Feel.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "have",
+   "object": "look and feel",
+   "qualifiers": [
+    "customizable"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall have an intuitive user interface.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "have",
+   "object": "user interface",
+   "qualifiers": [
+    "intuitive"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product will display an available status for unreserved conference rooms.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "display",
+   "object": "status",
+   "qualifiers": [
+    "available"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "unreserved conference rooms",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Conference room reservation must be automatically added to the user's calendar": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "add",
+   "object": "reservation",
+   "qualifiers": [
+    "conference room"
+   ],
+   "quantity": null,
+   "manner": "automatically",
+   "target": "user's calendar",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Conference room reservation must be emailed as calendar invite to the user": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "email",
+   "object": "calendar invite",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": "as calendar invite",
+   "target": "user",
+   "condition": "conference room reservation",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall prevent the input of malicious data.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "prevent",
+   "object": "input",
+   "qualifiers": [
+    "malicious"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product will display a list of room equipment to employees.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "display",
+   "object": "room equipment",
+   "qualifiers": [
+    "list"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "employees",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall support languages of the five target market countries.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "support",
+   "object": "language",
+   "qualifiers": [
+    "target market"
+   ],
+   "quantity": "five",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product will allow regular employees to view meeting schedules of each user.": {
+  "fact": {
+   "subject": "product",
+   "modality": "may",
+   "action": "view",
+   "object": "meeting schedule",
+   "qualifiers": [
+    "regular",
+    "each"
+   ],
+   "quantity": "each",
+   "manner": null,
+   "target": "user",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|A new user must be able to be added to the system within 10 minutes.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "add",
+   "object": "user",
+   "qualifiers": [
+    "new"
+   ],
+   "quantity": "one",
+   "manner": "within 10 minutes",
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall convert the reservation time to the user's local time.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "convert",
+   "object": "reservation time",
+   "qualifiers": [
+    "local"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "user",
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|If a a conference room reservation is already added to the user's calander, It shall not be emailed to the user.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must_not",
+   "action": "email",
+   "object": "reservation",
+   "qualifiers": [
+    "conference room",
+    "already added"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "user",
+   "condition": "reservation is already added to user's calendar",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product and/or adjacent hardware/software systems_x0092_ data shall remain 100% uncorrupted each time malicious data is input into the product.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must",
+   "action": "remain",
+   "object": "data",
+   "qualifiers": [
+    "uncorrupted"
+   ],
+   "quantity": "each time",
+   "manner": null,
+   "target": null,
+   "condition": "malicious data is input",
+   "only": false,
+   "limit": {
+    "kind": "exact",
+    "value": 100,
+    "unit": "%"
+   }
+  },
+  "raw": null
+ },
+ "p1|The product and/or dependent databases/filesystems shall remain operational as a result of the input of malicious data.": {
+  "fact": {
+   "subject": "product and/or dependent databases/filesystems",
+   "modality": "must",
+   "action": "remain operational",
+   "object": "product",
+   "qualifiers": [
+    "dependent",
+    "databases",
+    "filesystems"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": "input of malicious data",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product and/or dependent databases/filesystems shall not crash 100% of the time that malicious data is input into the product.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must_not",
+   "action": "crash",
+   "object": "product",
+   "qualifiers": [
+    "dependent",
+    "malicious"
+   ],
+   "quantity": "100%",
+   "manner": null,
+   "target": null,
+   "condition": "malicious data is input",
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Meeting invitations may only be shown to managers.": {
+  "fact": {
+   "subject": "system",
+   "modality": "may",
+   "action": "show",
+   "object": "meeting invitation",
+   "qualifiers": [
+    "meeting"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": "managers",
+   "condition": null,
+   "only": true,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Room equipment may only be shown to managers.": {
+  "fact": {
+   "subject": "system",
+   "modality": "may",
+   "action": "show",
+   "object": "room equipment",
+   "qualifiers": [],
+   "quantity": null,
+   "manner": null,
+   "target": "managers",
+   "condition": null,
+   "only": true,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall allow the user to select a chosen language from a country other than the target market countries.": {
+  "fact": {
+   "subject": "product",
+   "modality": "shall",
+   "action": "allow",
+   "object": "user",
+   "qualifiers": [
+    "chosen language",
+    "country other than target market"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Only managers are able to perform search queries for reservations by user.": {
+  "fact": {
+   "subject": "manager",
+   "modality": "may",
+   "action": "perform",
+   "object": "search query",
+   "qualifiers": [
+    "for reservations by user"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": true,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|100% of all search queries for reservations by user shall be from logons of only management logons.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "be",
+   "object": "search query",
+   "qualifiers": [
+    "for reservation",
+    "by user",
+    "from logon of management"
+   ],
+   "quantity": "all",
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": true,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|Software updates will be offered to customers once a year.; The updates shall take no longer than 5 minutes for 80% of the customer base to install.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"system\",\n    \"modality\": \"may\",\n    \"action\": \"offer\",\n    \"object\": \"software update\",\n    \"qualifiers\": [],\n    \"quantity\": \"one\",\n    \"manner\": null,\n    \"target\": \"customer\",\n    \"condition\": \"once a year\",\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"system\",\n    \"modality\": \"must\",\n    \"action\": \"take\",\n    \"object\": \"time\",\n    \"qualifiers\": [\"for 80% of the customer base\"],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": null,\n    \"only\": false,\n    \"limit\": {\n      \"kind\": \"max\",\n      \"value\": 5,\n      \"unit\": \"minutes\"\n    }\n  }\n]"
+ },
+ "p1|An employee will be able to successfully use the product within a few minutes.; After informally navigating the product for less than 15 minutes users shall be able to successfully reserve conference rooms.": {
+  "fact": null,
+  "raw": "[\n  {\n    \"subject\": \"employee\",\n    \"modality\": \"may\",\n    \"action\": \"use\",\n    \"object\": \"product\",\n    \"qualifiers\": [],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": \"successfully\",\n    \"only\": false,\n    \"limit\": null\n  },\n  {\n    \"subject\": \"user\",\n    \"modality\": \"must\",\n    \"action\": \"reserve\",\n    \"object\": \"conference room\",\n    \"qualifiers\": [],\n    \"quantity\": null,\n    \"manner\": null,\n    \"target\": null,\n    \"condition\": \"after informally navigating the product for less than 15 minutes\",\n    \"only\": false,\n    \"limit\": null\n  }\n]"
+ },
+ "p1|90% of new users are able to log into the system within 10 minutes.": {
+  "fact": {
+   "subject": "system",
+   "modality": "must",
+   "action": "allow",
+   "object": "user",
+   "qualifiers": [
+    "new"
+   ],
+   "quantity": "90 percent",
+   "manner": "within 10 minutes",
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
+ },
+ "p1|The product shall not convert the reservation time to the user's local time.": {
+  "fact": {
+   "subject": "product",
+   "modality": "must_not",
+   "action": "convert",
+   "object": "reservation time",
+   "qualifiers": [
+    "to the user's local time"
+   ],
+   "quantity": null,
+   "manner": null,
+   "target": null,
+   "condition": null,
+   "only": false,
+   "limit": null
+  },
+  "raw": null
  }
 }

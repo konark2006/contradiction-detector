@@ -1,4 +1,4 @@
-"""Step 2 of the latest pipeline: the Kev gate. Kev-4B (a decision model) scores every candidate pair.
+"""Step 3 of the LLM pipeline: the Kev gate. Kev-4B (a decision model) scores every candidate pair.
 
 Kev answers one question per pair, "do these two requirements contradict?", with a probability (one quick
 forward pass, no long reasoning). When it is not clear-cut (between 0.05 and 0.95) the pair is also asked the other

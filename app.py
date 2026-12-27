@@ -1,6 +1,6 @@
 """Web app: pick a dataset or upload your own requirement documents, get a contradiction report.
 
-It runs the latest pipeline (./run_all.sh <dataset> pv), one model at a time (they do not fit in 16 GB together):
+It runs the LLM pipeline (./run_all.sh <dataset> pv), one model at a time (they do not fit in 16 GB together):
   split -> Qwen proposes pairs -> Kev gate (decision model) -> gpt-oss checks the pairs -> report
 Jobs wait in a queue and run one after another. The page shows every job with a live progress bar.
 The "Load Kev" button prepares Kev before you start (the first start ever builds its merged weights, ~2 min).
@@ -79,6 +79,8 @@ def list_dataset_folder(folder):
                       "source": (gold or {}).get("source", "hand-written example" if folder == "others" else ""),
                       "answer_key": len(gold["contradictions"]) if gold else None,
                       "saved_result": score(path.name, path.name) if (out_dir(path.name) / "report.json").exists() else None,
+                      "formal_result": (score(path.name, path.name + "-formal")
+                                        if (ROOT / "runs" / (path.name + "-formal") / "report.json").exists() else None),
                       "kev_gate": kev_gate.get(path.name),
                       "claude_f1": claude["f1"].get(path.name)})
     return found

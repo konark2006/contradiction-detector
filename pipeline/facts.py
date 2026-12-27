@@ -1,5 +1,5 @@
-"""Step 3b: Qwen3.5-9B turns every requirement into ONE structured "fact card" (for the Prolog rules and the
-fact filter before Kev).
+"""Formal pipeline, step 2: Qwen3.5-9B turns every requirement into ONE structured "fact card" for the Prolog
+rules (prolog_check.py).
 
 Fields: subject, modality (must / must_not / may), action, object, qualifiers, quantity, manner, target,
 condition, only, limit. 8 sentences are generated at once. Every card is cached by sentence text in

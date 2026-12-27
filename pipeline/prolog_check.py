@@ -1,4 +1,4 @@
-"""Step 6: Prolog rules over the fact cards (facts.py), plus the fact filter used before Kev (same_topic).
+"""Formal pipeline, step 3: Prolog rules over the fact cards (facts.py).
 
 Each fact is normalised (lowercase, singular, synonyms, "not editable" -> not_editable, numbers -> words) and
 written as a Prolog fact req(Id, Subject, Action, Object, Modality, Condition, Qualifiers, Quantity, Manner,
@@ -16,8 +16,6 @@ import time
 from pathlib import Path
 
 from common import dataset_arg, load, out_dir, save
-
-BROAD_SUBJECTS = {"system", "service", "all", "every", "each", "component", "platform"}
 
 ARTICLES = {"a", "an", "the", "its", "their", "uav's", "his", "her"}
 NUMBERS = {"a": "one", "an": "one", "one": "one", "single": "one", "1": "one", "two": "two", "2": "two",
@@ -149,23 +147,6 @@ def normalise(rid_to_fact):
                           only="true" if f.get("only") is True else "false", limit=f.get("limit"),
                           obj_words=set(norm_text(f.get("object")).split())))
     return facts
-
-
-def topic(fact):
-    """What a requirement is about, for the fact filter: its subject and the words of its object."""
-    if not fact:
-        return None
-    return {"subject": subject(fact.get("subject")), "object": set(norm_text(fact.get("object")).split())}
-
-
-def same_topic(ta, tb):
-    """Could two requirements be about the same thing? Lenient on purpose: a missing fact, or a broad subject
-    ("the system", "all services"), always counts as possibly the same."""
-    if ta is None or tb is None:
-        return True
-    if any(w in BROAD_SUBJECTS for w in re.findall(r"[a-z]+", ta["subject"] + " " + tb["subject"])):
-        return True
-    return ta["subject"] == tb["subject"] or bool(ta["object"] & tb["object"])
 
 
 def run_rules(facts_path):

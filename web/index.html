@@ -566,12 +566,13 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(-
       <div class="card" style="padding:6px 8px">
         <table class="ds-table">
           <thead><tr><th>Dataset</th><th>Source</th><th class="num">Requirements</th><th class="num">Known conflicts</th>
-            <th class="num">Our F1</th><th class="num">Claude F1</th><th></th></tr></thead>
+            <th class="num">LLM pipeline F1</th><th class="num">Formal (Prolog) F1</th><th class="num">Claude F1</th><th></th></tr></thead>
           <tbody id="dsRows"></tbody>
         </table>
       </div>
       <p class="footnote">Valid = published by researchers, with their own answer key. Others = written by us.
-        RE'24 = Fazelnia et al., IEEE RE 2024 (Zenodo 11000349, CC-BY-4.0). S3CDA = Malik et al. conflict data.</p>
+        RE'24 = Fazelnia et al., IEEE RE 2024 (Zenodo 11000349, CC-BY-4.0). S3CDA = Malik et al. conflict data.
+        LLM pipeline = Qwen + Kev gate + gpt-oss. Formal = Qwen fact cards checked by Prolog rules (<code>./run_all.sh &lt;dataset&gt; formal</code>).</p>
     </section>
 
     <!-- ============================== NEW RUN ============================== -->
@@ -869,13 +870,14 @@ function drawDatasetTable() {
       <td class="num">${d.lines}</td>
       <td class="num">${d.answer_key ?? "–"}</td>
       <td class="num">${d.saved_result ? d.saved_result.f1.toFixed(2) : "–"}</td>
+      <td class="num">${d.formal_result ? d.formal_result.f1.toFixed(2) : "–"}</td>
       <td class="num">${d.claude_f1 != null ? d.claude_f1.toFixed(2) : "–"}</td>
       <td class="acts">
         <button class="btn small" onclick="preview('${d.name}')">Preview</button>
         ${d.saved_result ? `<button class="btn small" onclick="openSavedReport('${d.name}')">Result</button>` : ""}
         <button class="btn small primary" onclick="runDataset('${d.name}')">Run ▸</button>
       </td>
-    </tr>`).join("") || `<tr><td colspan="7" style="color:var(--muted)">Nothing here.</td></tr>`;
+    </tr>`).join("") || `<tr><td colspan="8" style="color:var(--muted)">Nothing here.</td></tr>`;
 }
 document.querySelectorAll("#dsFilter .tab").forEach((tab) => tab.addEventListener("click", () => {
   datasetFilter = tab.dataset.filter;

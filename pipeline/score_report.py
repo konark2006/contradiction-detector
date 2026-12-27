@@ -1,6 +1,6 @@
 """Grade a finished report against the answer key (data/<dataset>/gold.json).
 
-Prints precision, recall and F1, then every miss and false alarm with the router's reason.
+Prints precision, recall and F1, then every miss and false alarm with the reason it was decided that way.
 Appends one line to runs/scores.md.
 Usage: python pipeline/score_report.py uav [label for the results table]
 """
@@ -12,7 +12,7 @@ from common import ROOT, data_dir, dataset_arg, load, out_dir, pair_key
 
 def main():
     ds = dataset_arg()
-    label = sys.argv[2] if len(sys.argv) > 2 else "v7"
+    label = sys.argv[2] if len(sys.argv) > 2 else "pv"
     run = out_dir(ds)
     gold_raw = load(data_dir(ds) / "gold.json")
     gold = {pair_key(g["a"], g["b"]) for g in gold_raw["contradictions"]}
@@ -29,10 +29,7 @@ def main():
 
     print(f"{ds}: found {len(found)}, correct {len(tp)}/{len(gold)}, false alarms {len(fp)}"
           + (f" ({len(fp & traps)} traps)" if traps else ""))
-    print(f"precision {p:.0%}  recall {r:.0%}  F1 {f1:.2f}  | Kev checked {report['kev_checked']} of "
-          f"{report['pairs']} pairs")
-    for w in report.get("warnings", []):
-        print("warning:", w)
+    print(f"precision {p:.0%}  recall {r:.0%}  F1 {f1:.2f}  | {report['pairs']} candidate pairs")
 
     def show(k):
         (la, ta), (lb, tb) = text[k[0]], text[k[1]]

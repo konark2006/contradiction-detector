@@ -9,19 +9,10 @@ These rules never decide anything: they only ADD pairs for gpt-oss to check.
 Idea from github.com/ParthAgrawal-07/AI-Requirements-Conflict-Detector (backend/app/search/rule_checker.py).
 Chosen on dev: promise-p2 0.64 -> 0.69 (+1 real conflict, no new false alarm); broker, uav, small unchanged.
 
-Used by propose_verify.py. On saved runs:
-  python pipeline/rule_candidates.py uav small promise-p2 broker   # how many new candidates and real conflicts
-  python pipeline/rule_candidates.py --add promise-p6              # add them to a saved run (then tools/reverify.py)
+Used by propose_verify.py (rule_pairs).
 """
-import json
 import re
-import sys
 from itertools import combinations
-from pathlib import Path
-
-from common import data_dir
-
-ROOT = Path(__file__).resolve().parent.parent
 
 MODAL = r"(?:shall|must|will|may|can|should|is able to|are able to|be able to|has to|have to)"
 # "only <actor> <modal> <verb> <rest>"  e.g. "Only the seller agent shall mark the house as sold"
@@ -122,45 +113,3 @@ def rule_pairs(reqs):
                 found[tuple(sorted((x["id"], y["id"])))] = f"{name}: {why}"
                 break
     return found
-
-
-def add(ds):
-    """Add the rule pairs as candidates (flag "rule") to runs/<ds>/pv_qwen.json and pv.json; then run reverify."""
-    run = ROOT / "runs" / ds
-    pairs = rule_pairs(json.loads((run / "requirements.json").read_text()))
-    for name in ("pv_qwen.json", "pv.json"):
-        pv = json.loads((run / name).read_text())
-        have = {tuple(sorted((r["a"], r["b"]))): r for r in pv["results"]}
-        for key, row in have.items():
-            row["rule"] = pairs.get(key)
-        for (a, b), why in sorted(pairs.items()):
-            if (a, b) not in have:
-                pv["results"].append({"a": a, "b": b, "proposed_in": [], "neighbour": False, "rule": why,
-                                      "clash": None, "variant": False, "rules": {}, "verify_ab": None,
-                                      "verify_ba": None, "raw_ab": None, "raw_ba": None})
-        (run / name).write_text(json.dumps(pv, indent=1))
-    print(f"{ds}: {len(pairs)} rule pairs added or marked")
-
-
-def main():
-    if sys.argv[1] == "--add":
-        for ds in sys.argv[2:]:
-            add(ds)
-        return
-    for ds in sys.argv[1:]:
-        run = ROOT / "runs" / ds
-        reqs = json.loads((run / "requirements.json").read_text())
-        gold_rows = json.loads((data_dir(ds) / "gold.json").read_text())["contradictions"]
-        gold = {tuple(sorted((g["a"], g["b"]))) for g in gold_rows}
-        have = {tuple(sorted((r["a"], r["b"]))) for r in json.loads((run / "pv.json").read_text())["results"]}
-        pairs = rule_pairs(reqs)
-        new = set(pairs) - have
-        by_rule = {name: sum(1 for p in new if pairs[p].startswith(name)) for name in ("only_actor", "quantity")}
-        print(f"{ds:12} rule pairs {len(pairs):3} (real {len(set(pairs) & gold)}) | new candidates {len(new):3} "
-              f"{by_rule} -> new real conflicts {len(new & gold)} | still missing {len(gold - have - new)}")
-        for p in sorted(new & gold):
-            print("     NEW REAL:", pairs[p])
-
-
-if __name__ == "__main__":
-    main()

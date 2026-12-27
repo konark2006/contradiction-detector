@@ -1,4 +1,9 @@
-# The pipeline, step by step
+# The pipelines, step by step
+
+This project has two ways of finding contradictions, so that a language model and formal reasoning can be compared
+on the same documents and answer keys:
+- **the LLM pipeline** (default, steps 1–5 below): language models propose and verify pairs;
+- **the formal pipeline** (section "The formal pipeline"): a language model only extracts facts, and Prolog rules decide.
 
 The problem: a document with *n* requirements has n(n-1)/2 pairs. PROMISE p10 has 68 requirements, so 2,278
 pairs, and only 13 of them are real contradictions. Asking a large model about every pair is far too slow on a
@@ -16,7 +21,7 @@ documents
   5. report       decide confirmed / likely / worth a look; text rules have the last word
 ```
 
-Run it with `./run_all.sh <dataset> pv` (or the web app). Each step writes JSON into `runs/<dataset>/`, and only one
+Run it with `./run_all.sh <dataset>` (or the web app). Each step writes JSON into `runs/<dataset>/`, and only one
 model is in memory at a time: Qwen, then Kev, then gpt-oss (16 GB is not enough for two of them together).
 
 One pair from the small example is followed through the steps:
@@ -98,9 +103,9 @@ soft rule (both forbid / narrower copy) needs both orders to agree. Every answer
 Our pair: "R1 requires storing phone numbers in plain text, while R2 requires them to be encrypted at rest." No
 witness, so: conflict.
 
-Speed options we tried and rejected (shorter answers, a prompt cache, one question for both orders, judging whole
-groups at once, skipping pairs by word overlap) are in `tools/experiments/reverify_all_options.py` and
-`docs/speed_plan.md`. Each either lost accuracy on the test files or added false alarms.
+Why both orders: gpt-oss treats R1 as the main rule and tries to fit R2 around it, so swapping them sometimes changes
+its answer. Asking A→B only (on the saved answers of 9 files) would ask 45% fewer questions but lose 15 real
+conflicts (mean F1 0.65 → 0.59). See "What we tried and rejected" below.
 
 ## 5. Report (`pipeline/report_pv.py`)
 
@@ -114,7 +119,7 @@ For every candidate:
   - never a conflict: an exact duplicate, opposite conditions ("if X" vs "if not X"); "both forbid it" and
     "one is a narrower copy" too, unless gpt-oss said conflict in both orders.
 
-These settings were chosen on the dev files only (uav, small) with `tools/ablate_pv.py`.
+These settings were chosen on the dev files only (uav, small), by re-deciding the saved answers with different rules.
 
 Our pair: verified, support 3 → **confirmed**.
 
@@ -130,12 +135,75 @@ false alarm with the reason it was decided that way. One line is added to `runs/
 To avoid tuning on the test data, the files were split once:
 - **dev** (choose settings): uav, small, promise-p2, broker
 - **test** (run once after a choice): promise-p6, promise-p10, library
-- **unseen** (only at the end): coffee, etcs
+- **unseen** (only at the end): coffee, etcs, worldvista, pure
 
 A setting was adopted only if it helped on dev *and* did not hurt on test. Example: skipping pairs by word overlap
 plus shorter answers made dev 31–34% faster with similar F1, but test F1 fell (p10 0.64 → 0.43), so it was reverted.
 
 Note: gpt-oss's answers vary from run to run by about ±0.1 F1 on one file, so small differences are noise.
+
+## What we tried and rejected
+
+Each idea was measured on the saved answers or on the dev files, then checked on test:
+
+| Idea | Result |
+|---|---|
+| Ask gpt-oss A→B only (no B→A) | 45% fewer questions, 15 real conflicts lost, mean F1 0.65 → 0.59 |
+| 2 Qwen readings instead of 3 | missed real conflicts on dev |
+| 1 Qwen reading / no Qwen readings (rules only) | mean F1 0.65 → 0.64 / 0.61; small 1.00 → 0.77 without readings |
+| Both orders in one gpt-oss question | saved ≤ 13%, lost real conflicts |
+| B→A only after "different subjects" | lost real conflicts |
+| Only gpt-oss's yes/no probability, no written witness | F1 0.70 → 0.49 |
+| Skip pairs by word overlap + shorter answers | dev 31–34% faster, but test F1 fell (p10 0.64 → 0.43) |
+| Kev alone as the judge | F1 0.57–0.67: good as a filter, not as the judge |
+
+---
+
+## The formal pipeline
+
+`./run_all.sh <dataset> formal` writes to `runs/<dataset>-formal/` (it never overwrites the LLM pipeline's results).
+
+```
+documents
+  1. split        one requirement per sentence (the same step as above)                no model
+  2. facts        Qwen3.5-9B turns each requirement into ONE fact card                 Qwen, ~5 s per requirement
+                  (cached by sentence in data/facts_cache.json)
+  3. Prolog       the cards become Prolog facts; rules.pl finds the conflicts          SWI-Prolog, < 0.1 s
+  4. report       every pair a rule flagged, with the rule that fired
+```
+
+**Fact card** (`pipeline/facts.py`): subject, modality (must / must not / may), action, object, qualifiers,
+quantity, manner, target, condition, "only", and a numeric limit. The real cards Qwen wrote for our pair:
+
+```
+A: subject notificationservice,   action store,   object phone number, qualifiers [plain text]
+B: subject customer phone number, action encrypt, object phone number, qualifiers [at rest]
+```
+
+**Rules** (`pipeline/rules.pl`, run by `pipeline/prolog_check.py` after normalising words, synonyms and numbers):
+
+Most rules need the same "frame": the same subject, action, object and condition.
+
+| Rule | Fires when (same frame unless noted) |
+|---|---|
+| `modality_clash` | one must, the other must not |
+| `negated_qualifier` | one says "editable", the other "not editable" |
+| `exclusive_values` | mutually exclusive values ("encrypted" vs "plain text", "automatically" vs "manually") |
+| `different_spec` | otherwise different qualifiers, quantity, manner or target |
+| `numeric_limit` | limits that cannot both hold ("at most 3" vs "at least 5") |
+| `only_violation` | (any subject) "only X may do it" and a different subject does it |
+| `forbidden_chain` | (multi-hop) A depends on B, and B must not do what A needs |
+
+Our pair: **missed.** The two cards have different subjects and actions ("store" vs "encrypt"), so they are not
+the same frame and no rule applies. The LLM pipeline reads the sentences themselves and finds it. On the same small
+example the formal pipeline does find two others, e.g. "only the Delivery Service may read addresses" vs "the
+Marketing Service reads addresses" (`only_violation`).
+
+**What it is good and bad at.** Every finding comes with the exact rule, so it is fully explainable, and it is
+very precise when the facts are right (85–100% precision on uav, small and pure). But it only finds conflicts that
+a rule describes, and one wrongly extracted fact hides a conflict, so its recall is low on most files. The rules
+were written while looking at uav and the small example, which is why uav is its best file. Results are in the
+README and `results/scores.md`.
 
 ## Where the settings are
 
