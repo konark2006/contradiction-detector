@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
+from common import data_dir  # noqa: E402
 from report_pv import decide  # noqa: E402
 
 
@@ -16,7 +17,7 @@ def key(a, b):
 
 for ds in sys.argv[1:]:
     pv = json.loads((ROOT / "runs" / ds / "pv.json").read_text())
-    gold = {key(g["a"], g["b"]) for g in json.loads((ROOT / "data" / ds / "gold.json").read_text())["contradictions"]}
+    gold = {key(g["a"], g["b"]) for g in json.loads((data_dir(ds) / "gold.json").read_text())["contradictions"]}
     for label, keep in (("without neighbours", lambda r: r["proposed_in"] or r["variant"]), ("with neighbours", lambda r: True)):
         rows = [r for r in pv["results"] if keep(r)]
         found = {key(r["a"], r["b"]) for r in rows if decide(r) in ("confirmed", "likely")}

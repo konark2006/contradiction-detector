@@ -30,6 +30,8 @@ WEAK_VARIANT = 0.75                   # near-identical pairs below this that Qwe
 # promise-p2 with fresh answers on the same candidates: verify time -31% / -34%, F1 0.70 -> 0.80 / 0.88 -> 0.80.
 SKIP_A = os.environ.get("SKIP_A", "0") == "1"   # skip pairs no Qwen reading proposed with word similarity < 0.30
 DRAFT = os.environ.get("DRAFT", "0") == "1"     # draft-style short reasoning (Chain of Draft, arXiv 2502.18600)
+KEV_T = float(os.environ.get("KEV_T", 0))   # Kev gate: pairs with Kev P(contradicts) < KEV_T are not asked (0 = off);
+#   needs runs/<ds>/kev_scores.json (tools/kev_score.py). 0.02 chosen on dev (broker, p2), lossless on p6/p10/library
 FAST = os.environ.get("FAST") == "1"   # pair at the END of the prompt, the shared start read in once and reused
 ORDERS = os.environ.get("ORDERS", "either")   # "either": b->a only when a->b found nothing; "ab": a->b only;
 #   "smart": b->a only when a->b found nothing AND said "different subjects" (or was unreadable): on the saved dev+test
@@ -88,10 +90,16 @@ def main():
     #    only-list: always reported) are not asked at all
     #  - b->a is only asked when a->b did not already find a conflict
     #  - answers are cached by model + prompt (runs/<ds>/verify_cache.json), so a re-run asks nothing again
+    kev = {}
+    if KEV_T > 0:
+        kev = load(run / "kev_scores.json")["scores"]
+
     def settled(r):
         # near-identical only (never proposed), similarity 0.60-0.75: gpt-oss found no conflict in any of them on
         # the dev files (uav, small), so they are not asked
         ta, tb = text[r["a"]], text[r["b"]]
+        if KEV_T > 0 and kev.get(f"{r['a']}|{r['b']}", 1.0) < KEV_T:
+            return True
         if SKIP_A and not r["proposed_in"] and not r.get("rule") and not r.get("kg") and not r.get("whole") and \
                 not any(k in CONFLICT_RULES for k in r["rules"]) and word_similarity(ta, tb) < 0.30:
             return True

@@ -1,0 +1,19 @@
+[
+{"a": 1, "b": 6, "reason": "British market requires tea vs only coffee in British market"},
+{"a": 1, "b": 10, "reason": "no ring tone in British market vs always play ringtone even for tea"},
+{"a": 1, "b": 17, "reason": "no ring tone in British market vs ringtone on weekdays"},
+{"a": 1, "b": 9, "reason": "tea required in British market vs only coffee on odd days"},
+{"a": 2, "b": 6, "reason": "offer alcoholic beverages vs only coffee in British market"},
+{"a": 2, "b": 9, "reason": "offer alcoholic beverages vs only coffee or tea depending on day"},
+{"a": 4, "b": 16, "reason": "not return to idle vs returns to idle after beverage taken"},
+{"a": 15, "b": 16, "reason": "never return to idle vs returns to idle after beverage taken"},
+{"a": 5, "b": 6, "reason": "offer hot chocolate vs only coffee in British market"},
+{"a": 5, "b": 9, "reason": "offer hot chocolate vs only coffee or tea depending on day"},
+{"a": 6, "b": 9, "reason": "only coffee in British market vs tea on even days"},
+{"a": 9, "b": 18, "reason": "coffee only on odd days vs always offer coffee"},
+{"a": 8, "b": 13, "reason": "select amount of sugar vs cannot select sugar"},
+{"a": 8, "b": 12, "reason": "select sugar vs select cream instead of sugar"},
+{"a": 8, "b": 19, "reason": "choose after inserting coin vs choose before inserting coin"},
+{"a": 13, "b": 19, "reason": "cannot select sugar vs select sugar before inserting coin"},
+{"a": 12, "b": 19, "reason": "cream instead of sugar vs select amount of sugar"}
+]

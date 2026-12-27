@@ -17,6 +17,9 @@ import sys
 from itertools import combinations
 from pathlib import Path
 
+import sys as _s
+_s.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent.parent / 'pipeline'))
+from common import data_dir  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 MODAL = r"(?:shall|must|will|may|can|should|is able to|are able to|be able to|has to|have to)"
 ONLY = re.compile(r"\bonly\s+(?:the\s+|an?\s+)?([a-z][a-z_ \-]{1,40}?)\s+" + MODAL + r"\b\s*(?:be able to\s+)?(?:not\s+)?"
@@ -124,7 +127,7 @@ def main():
         run = ROOT / "runs" / ds
         reqs = json.loads((run / "requirements.json").read_text())
         gold = {tuple(sorted((g["a"], g["b"]))) for g in
-                json.loads((ROOT / "data" / ds / "gold.json").read_text())["contradictions"]}
+                json.loads((data_dir(ds) / "gold.json").read_text())["contradictions"]}
         have = {tuple(sorted((r["a"], r["b"]))) for r in json.loads((run / "pv.json").read_text())["results"]}
         pairs = rule_pairs(reqs)
         new = set(pairs) - have

@@ -6,7 +6,7 @@
 #   ./run_all.sh uav pv              propose and verify: one Qwen process reads topic groups, then checks each pair
 # Results: runs/<dataset>/report.md / .html / .json, the time of every step in runs/<dataset>/timing.tsv,
 # and a score in runs/scores.md if data/<dataset>/gold.json exists.
-# KEV_DIR: where the kev repository is (default: ../kev). PY: the Python to use (default: python).
+# KEV_DIR: where the kev repository is (default: ../test_ckl/kev or ../kev). KEV_GATE=0: pv mode without the Kev gate. PY: the Python to use (default: python).
 # TOPIC_GROUPS=0 skips the topic-group step in quick/thorough mode (the v7 pipeline as it was).
 # JUDGE2=1 also runs Judge 2 (Gärtner's ALICE tree) in quick/thorough mode, for the "confirmed" label.
 set -e
@@ -14,9 +14,11 @@ cd "$(dirname "$0")"
 DS=${1:-small}
 MODE=${2:-quick}
 PY=${PY:-python}
-KEV_DIR=${KEV_DIR:-../kev}
+KEV_DIR=${KEV_DIR:-$( [ -d ../test_ckl/kev ] && echo ../test_ckl/kev || echo ../kev )}
 P=pipeline
 
+# the dataset folder: data/valid/<name> (published datasets) or data/others/<name> (everything else)
+DATA=data/others/$DS; [ -d data/valid/$DS ] && DATA=data/valid/$DS
 mkdir -p runs/$DS
 rm -f runs/$DS/checked.json runs/$DS/doc_llm.json
 TIMING=runs/$DS/timing.tsv
@@ -38,12 +40,26 @@ if [ "$MODE" = pv ]; then
     timed propose_verify $PY $P/propose_verify.py $DS ${K:-3}            # Qwen proposes and verifies
   else
     timed propose env PV_VERIFY=0 $PY $P/propose_verify.py $DS ${K:-3}   # Qwen proposes (topic groups)
-    timed verify $PY tools/reverify.py $DS $VERIFIER low                # the verifier checks each pair
+    # Kev gate (decision model, default; KEV_GATE=0 switches it off): Kev-4B scores every candidate in one pass
+    # (~0.3 s per pair); pairs with P(contradicts) < KEV_T are not sent to gpt-oss. Lossless on all 5 files tested,
+    # 15-42% fewer gpt-oss answers. Kev runs alone (gpt-oss is started after it is stopped).
+    rm -f runs/$DS/kev_scores.json
+    if [ "${KEV_GATE:-1}" = 1 ] && [ -d "$KEV_DIR" ]; then
+      t0=$(date +%s)
+      (cd "$KEV_DIR" && uv run --extra serve python "$OLDPWD/tools/kev_serve_lowmem.py" --run jaredpalmer/kev-4b \
+        --port 8009) > runs/kev_server.log 2>&1 &
+      for i in $(seq 1 300); do grep -q "Uvicorn running" runs/kev_server.log 2>/dev/null && break; sleep 1; done
+      printf "kev_start\t%s\n" $(( $(date +%s) - t0 )) >> $TIMING
+      timed kev_gate $PY tools/kev_score.py $DS
+      pkill -f kev_serve_lowmem || true; sleep 3
+    fi
+    if [ -f runs/$DS/kev_scores.json ]; then GATE=${KEV_T:-0.02}; else GATE=0; fi
+    timed verify env KEV_T=$GATE $PY tools/reverify.py $DS $VERIFIER low   # the verifier checks each pair
   fi
   timed report         $PY $P/report_pv.py $DS
   TOTAL=$(( $(date +%s) - START )); printf "total\t%s\n" $TOTAL >> $TIMING
   echo "time: $(awk -F'\t' 'NR>1 && $1!="total" {printf "%s %ss · ", $1, $2}' $TIMING)total $((TOTAL / 60)) min $((TOTAL % 60)) s"
-  if [ -f data/$DS/gold.json ]; then $PY $P/score_report.py $DS "${LABEL:-pv} ($((TOTAL / 60)) min $((TOTAL % 60)) s)"; fi
+  if [ -f $DATA/gold.json ]; then $PY $P/score_report.py $DS "${LABEL:-pv} ($((TOTAL / 60)) min $((TOTAL % 60)) s)"; fi
   exit 0
 fi
 timed candidates $PY $P/candidates.py $DS 0.3       # 2. pairs about the same thing (MiniLM >= 0.3 or same component)
@@ -87,4 +103,4 @@ fi
 TOTAL=$(( $(date +%s) - START ))
 printf "total\t%s\n" $TOTAL >> $TIMING
 echo "time: $(awk -F'\t' 'NR>1 && $1!="total" {printf "%s %ss · ", $1, $2}' $TIMING)total $((TOTAL / 60)) min $((TOTAL % 60)) s"
-if [ -f data/$DS/gold.json ]; then $PY $P/score_report.py $DS "${LABEL:-v7 $MODE} ($((TOTAL / 60)) min $((TOTAL % 60)) s)"; fi
+if [ -f $DATA/gold.json ]; then $PY $P/score_report.py $DS "${LABEL:-v7 $MODE} ($((TOTAL / 60)) min $((TOTAL % 60)) s)"; fi

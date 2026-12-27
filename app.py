@@ -41,6 +41,9 @@ KEV_URL = "http://127.0.0.1:8009/docs"
 KEV_DIR = Path(os.environ.get("KEV_DIR", ROOT.parent / "kev")).expanduser()
 STEPS = ["Reading documents", "Finding pairs to check", "DeBERTa + fact extraction", "Starting Kev",
          "Kev checks unclear pairs", "Prolog + ALICE check", "Original ALICE tree (Qwen)", "Report"]
+PV_STEPS = ["Reading documents", "Topic groups + Qwen proposes pairs", "Starting Kev", "Kev gate (decision model)",
+            "gpt-oss checks the pairs", "Report"]
+PV_STEP_OF = {"split": 0, "propose": 1, "kev_start": 2, "kev_gate": 3, "verify": 4, "report": 5}   # run_all.sh steps
 kev_proc = None              # the Kev server this app started; kept running between jobs
 
 app = FastAPI()
@@ -57,7 +60,7 @@ class UploadedFile(BaseModel):
 
 class NewJob(BaseModel):
     files: list[UploadedFile]
-    mode: str = "think"       # "think" (thorough) or "fast"
+    mode: str = "pv"          # "pv" (latest: Qwen proposes, Kev gate, gpt-oss verifies), "fast" or "think" (v7)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -84,8 +87,9 @@ def new_job(req: NewJob):
     for f in files:
         name = safe_name(f.name, used)
         (docs / name).write_text(f.text)
-    jobs[ds] = {"id": ds, "state": "waiting", "step": -1, "steps": STEPS, "detail": "", "error": None,
-                "mode": "fast" if req.mode == "fast" else "think", "started": time.time(), "finished": None,
+    mode = req.mode if req.mode in ("pv", "fast", "think") else "pv"
+    jobs[ds] = {"id": ds, "state": "waiting", "step": -1, "steps": PV_STEPS if mode == "pv" else STEPS, "detail": "",
+                "error": None, "mode": mode, "started": time.time(), "finished": None,
                 "files": sorted(used)}
     waiting.put(ds)
     return jobs[ds]
@@ -189,8 +193,9 @@ def ensure_kev():
             raise RuntimeError(kev["error"])
         (ROOT / "runs").mkdir(exist_ok=True)
         log = open(ROOT / "runs" / "kev_server.log", "w")
-        kev_proc = subprocess.Popen(["uv", "run", "--extra", "serve", "python", "-m", "kev.serve", "--run",
-                                     "jaredpalmer/kev-4b", "--port", "8009"], cwd=KEV_DIR, stdout=log, stderr=log)
+        # low-memory merge (8.8 GB peak instead of 15.9 GB) and saved merged weights: later starts take ~5 s
+        kev_proc = subprocess.Popen(["uv", "run", "--extra", "serve", "python", str(ROOT / "tools" / "kev_serve_lowmem.py"),
+                                     "--run", "jaredpalmer/kev-4b", "--port", "8009"], cwd=KEV_DIR, stdout=log, stderr=log)
         while not kev_running():
             if kev_proc.poll() is not None or time.time() - kev["since"] > 900:
                 kev_proc.terminate()
@@ -248,6 +253,7 @@ def stop_kev():
             kev_proc.kill()
         kev_proc = None
     subprocess.run(["pkill", "-f", "python -m kev.serve"], check=False)
+    subprocess.run(["pkill", "-f", "kev_serve_lowmem"], check=False)
     kev.update(state="off", since=time.time())
 
 
@@ -275,8 +281,32 @@ def _try(fn, errors):
         errors.append(str(e))
 
 
+def process_pv(job):
+    """The latest pipeline: ./run_all.sh <ds> pv (it starts and stops Kev and the other models itself)."""
+    ds = job["id"]
+    stop_kev()                                   # run_all.sh loads every model in turn, one at a time
+    timing = out_dir(ds) / "timing.tsv"
+    timing.unlink(missing_ok=True)
+    proc = subprocess.Popen(["./run_all.sh", ds, "pv"], cwd=ROOT, env={**os.environ, "PY": PY, "KEV_DIR": str(KEV_DIR)},
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    job["step"], tail = 0, []
+    for line in proc.stdout:
+        line = line.strip()
+        if timing.exists():                      # a step is finished when run_all.sh writes its time
+            done = [l.split("\t")[0] for l in timing.read_text().splitlines()[1:]]
+            if done and done[-1] in PV_STEP_OF:
+                job["step"] = min(PV_STEP_OF[done[-1]] + 1, len(PV_STEPS) - 1)
+        if line and not line.lower().startswith(("loading", "warning", "fetching")):
+            job["detail"] = line
+            tail = (tail + [line])[-15:]
+    if proc.wait() != 0 or not (out_dir(ds) / "report.json").exists():
+        raise RuntimeError("run_all.sh pv failed:\n" + "\n".join(tail))
+
+
 def process(job):
     ds = job["id"]
+    if job["mode"] == "pv":
+        return process_pv(job)
 
     def step(n, detail=""):
         job["step"], job["detail"] = n, detail

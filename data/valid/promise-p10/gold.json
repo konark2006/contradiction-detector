@@ -1,0 +1,71 @@
+{
+ "source": "RE'24 NLI dataset (Fazelnia et al., IEEE RE 2024), Zenodo 11000349, CC-BY-4.0, task 3",
+ "contradictions": [
+  {
+   "a": "promise-p10-requirements:52",
+   "b": "promise-p10-requirements:58",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "promise-p10-requirements:53",
+   "b": "promise-p10-requirements:58",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "promise-p10-requirements:28",
+   "b": "promise-p10-requirements:59",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "promise-p10-requirements:54",
+   "b": "promise-p10-requirements:60",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "promise-p10-requirements:16",
+   "b": "promise-p10-requirements:61",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "promise-p10-requirements:20",
+   "b": "promise-p10-requirements:62",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "promise-p10-requirements:55",
+   "b": "promise-p10-requirements:63",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "promise-p10-requirements:56",
+   "b": "promise-p10-requirements:64",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "promise-p10-requirements:14",
+   "b": "promise-p10-requirements:65",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "promise-p10-requirements:28",
+   "b": "promise-p10-requirements:66",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "promise-p10-requirements:18",
+   "b": "promise-p10-requirements:51",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "promise-p10-requirements:47",
+   "b": "promise-p10-requirements:67",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "promise-p10-requirements:57",
+   "b": "promise-p10-requirements:68",
+   "type": "labelled_conflict"
+  }
+ ],
+ "traps": []
+}

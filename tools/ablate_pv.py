@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
+from common import data_dir  # noqa: E402
 from report_pv import decide  # noqa: E402
 
 
@@ -22,7 +23,7 @@ def main():
     data = {}
     for ds in sets:
         pv = json.loads((ROOT / "runs" / ds / "pv.json").read_text())
-        gold = {key(g["a"], g["b"]) for g in json.loads((ROOT / "data" / ds / "gold.json").read_text())["contradictions"]}
+        gold = {key(g["a"], g["b"]) for g in json.loads((data_dir(ds) / "gold.json").read_text())["contradictions"]}
         data[ds] = (pv, gold)
         cands = {key(r["a"], r["b"]) for r in pv["results"]}
         print(f"{ds}: {len(cands)} candidates cover {len(cands & gold)}/{len(gold)} real conflicts (recall ceiling)")

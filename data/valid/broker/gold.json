@@ -1,0 +1,71 @@
+{
+ "source": "RE'24 NLI dataset (Fazelnia et al., IEEE RE 2024), Zenodo 11000349, CC-BY-4.0, task 3",
+ "contradictions": [
+  {
+   "a": "broker-requirements:2",
+   "b": "broker-requirements:4",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "broker-requirements:3",
+   "b": "broker-requirements:4",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "broker-requirements:10",
+   "b": "broker-requirements:11",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "broker-requirements:35",
+   "b": "broker-requirements:36",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "broker-requirements:12",
+   "b": "broker-requirements:13",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "broker-requirements:13",
+   "b": "broker-requirements:37",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "broker-requirements:14",
+   "b": "broker-requirements:15",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "broker-requirements:40",
+   "b": "broker-requirements:42",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "broker-requirements:32",
+   "b": "broker-requirements:45",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "broker-requirements:5",
+   "b": "broker-requirements:6",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "broker-requirements:33",
+   "b": "broker-requirements:34",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "broker-requirements:39",
+   "b": "broker-requirements:44",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "broker-requirements:41",
+   "b": "broker-requirements:43",
+   "type": "labelled_conflict"
+  }
+ ],
+ "traps": []
+}

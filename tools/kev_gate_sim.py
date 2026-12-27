@@ -1,6 +1,7 @@
 # Offline: Kev scores (tools/kev_score.py) joined with saved gpt-oss answers: gate / rescue / Kev-alone curves.
 # Run from the repo root; the "fresh" runs live in the job tmp folder.
 import json,sys; sys.path.insert(0,'pipeline')
+from common import data_dir
 from report_pv import decide
 key=lambda a,b:tuple(sorted((a,b)))
 J='/Users/Konark/.claude/jobs/8789dd71/tmp/'
@@ -12,7 +13,7 @@ def auc(pos,neg):
     if not pos or not neg: return float('nan')
     return sum((p>n)+0.5*(p==n) for p in pos for n in neg)/(len(pos)*len(neg))
 for ds,vs in runs.items():
-    gold={key(g['a'],g['b']) for g in json.load(open(f'data/{ds}/gold.json'))['contradictions']}
+    gold={key(g['a'],g['b']) for g in json.load(open(data_dir(ds) / 'gold.json'))['contradictions']}
     ks=json.load(open(f'runs/{ds}/kev_scores.json'))['scores']; kev={key(*k.split('|')):v for k,v in ks.items()}
     pos=[v for k,v in kev.items() if k in gold]; neg=[v for k,v in kev.items() if k not in gold]
     print(f"\n== {ds}: Kev AUC on candidates {auc(pos,neg):.2f} | real conflicts' Kev scores: {sorted(round(p,2) for p in pos)}")

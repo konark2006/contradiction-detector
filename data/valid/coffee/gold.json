@@ -1,0 +1,136 @@
+{
+ "source": "RE'24 NLI dataset (Fazelnia et al., IEEE RE 2024), Zenodo 11000349, CC-BY-4.0, task 3",
+ "contradictions": [
+  {
+   "a": "coffee-requirements:1",
+   "b": "coffee-requirements:6",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:14",
+   "b": "coffee-requirements:2",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:3",
+   "b": "coffee-requirements:6",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:16",
+   "b": "coffee-requirements:4",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:18",
+   "b": "coffee-requirements:9",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:15",
+   "b": "coffee-requirements:16",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:13",
+   "b": "coffee-requirements:8",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:2",
+   "b": "coffee-requirements:6",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:3",
+   "b": "coffee-requirements:5",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:14",
+   "b": "coffee-requirements:6",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:13",
+   "b": "coffee-requirements:19",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:19",
+   "b": "coffee-requirements:8",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:12",
+   "b": "coffee-requirements:19",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:20",
+   "b": "coffee-requirements:4",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:15",
+   "b": "coffee-requirements:20",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:16",
+   "b": "coffee-requirements:20",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:1",
+   "b": "coffee-requirements:10",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:2",
+   "b": "coffee-requirements:9",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:6",
+   "b": "coffee-requirements:9",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:14",
+   "b": "coffee-requirements:9",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:12",
+   "b": "coffee-requirements:8",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:10",
+   "b": "coffee-requirements:11",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:14",
+   "b": "coffee-requirements:7",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:5",
+   "b": "coffee-requirements:6",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:3",
+   "b": "coffee-requirements:7",
+   "type": "labelled_conflict"
+  },
+  {
+   "a": "coffee-requirements:14",
+   "b": "coffee-requirements:3",
+   "type": "labelled_conflict"
+  }
+ ],
+ "traps": []
+}

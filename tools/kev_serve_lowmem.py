@@ -6,9 +6,30 @@ import json, runpy, sys
 from pathlib import Path
 import mlx.core as mx
 from mlx.utils import tree_flatten
+import os
 import kev.mlx_model as km
+from mlx_lm.utils import load_model
+
+# Merged weights are saved once and read back on later starts (no base read + merge): ~8.4 GB on disk
+CACHE = Path(os.environ.get("KEV_MERGED", Path.home() / ".cache" / "kev-merged" / "kev-4b-merged.safetensors"))
+_from_cache = []
+
+def load_base_cached(base_dir):
+    if CACHE.exists():
+        lm = load_model(Path(base_dir), lazy=True)[0]          # architecture only; base weights never read
+        lm.load_weights(list(mx.load(str(CACHE)).items()), strict=False)
+        mx.eval(lm.parameters())
+        _from_cache.append(1)
+        print(f"kev: merged weights read from {CACHE}, peak {mx.get_peak_memory()/1e9:.2f} GB", flush=True)
+        return lm
+    return _orig_load_base(base_dir)
+
+_orig_load_base = km.load_base
+km.load_base = load_base_cached
 
 def merge_lora_lowmem(lm, adapter_dir, scale=1.0):
+    if _from_cache:
+        return 0
     adapter_dir = Path(adapter_dir)
     cfg = json.loads((adapter_dir / "adapter_config.json").read_text(encoding="utf-8"))
     if cfg.get("trainable_token_indices"):
@@ -33,6 +54,11 @@ def merge_lora_lowmem(lm, adapter_dir, scale=1.0):
     del params, weights
     mx.clear_cache()
     print(f"low-memory merge: {n} tensors, peak {mx.get_peak_memory()/1e9:.2f} GB", flush=True)
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CACHE.with_suffix(".partial.safetensors")
+    mx.save_safetensors(str(tmp), dict(tree_flatten(lm.parameters())))
+    tmp.rename(CACHE)
+    print(f"kev: merged weights saved to {CACHE} (later starts read them directly)", flush=True)
     return n
 
 km.merge_lora = merge_lora_lowmem
