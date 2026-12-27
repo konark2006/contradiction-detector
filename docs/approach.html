@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Finding contradictions in requirements: how we got here</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  body { font: 10.5pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1d1d1f; margin: 0; }
+  h1 { font-size: 21pt; line-height: 1.15; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: #666; margin: 0 0 18px; }
+  h2 { font-size: 13.5pt; margin: 22px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #6d4aff; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 14px 0 4px; break-after: avoid; }
+  p { margin: 5px 0; }
+  ul { margin: 4px 0 6px; padding-left: 20px; } li { margin: 2px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-size: 9.5pt; }
+  tr { break-inside: avoid; }
+  th { text-align: left; background: #f1eefe; padding: 5px 7px; font-weight: 600; }
+  td { padding: 5px 7px; border-bottom: 1px solid #e5e5e5; vertical-align: top; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .box { background: #f7f7f9; border-left: 4px solid #6d4aff; padding: 8px 12px; margin: 10px 0; break-inside: avoid; }
+  .flow { font: 9pt/1.45 ui-monospace, Menlo, monospace; background: #f7f7f9; padding: 10px 12px; border-radius: 6px;
+          white-space: pre; margin: 8px 0; break-inside: avoid; }
+  .tl { border-left: 2px solid #d9d2ff; margin: 6px 0 6px 6px; padding-left: 14px; }
+  .tl div { margin: 0 0 9px; position: relative; break-inside: avoid; }
+  .tl div::before { content: ""; position: absolute; left: -20px; top: 6px; width: 10px; height: 10px; border-radius: 50%;
+                    background: #6d4aff; }
+  .tl b { color: #3c2aa8; }
+  .muted { color: #666; font-size: 9.5pt; }
+  .page-break { break-before: page; }
+  code { font: 9pt ui-monospace, Menlo, monospace; background: #f1f1f4; padding: 0 3px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<h1>Finding contradictions in requirements:<br>how we got to the final pipeline</h1>
+<p class="sub">Konark · Constructor Student Labs, Topic 7 · December 2026</p>
+
+<h2>1. The task</h2>
+<p>A large software system is described by many requirement documents, written by different people at different
+times. Over time they start to contradict each other: one document says phone numbers are stored in plain text,
+another says they must always be encrypted. The goal: find such pairs automatically, compare a <b>language model</b>
+with a <b>formal engine</b> (Prolog or a knowledge graph), and measure how well each does against answer keys.</p>
+<p>Our constraints from the start: <b>free</b> models only, running <b>locally</b> on a 16 GB MacBook (requirement
+documents are often confidential), and every finding must say <b>where</b> it comes from (file and line) and
+<b>why</b> it was flagged.</p>
+
+<div class="box"><b>Why this is hard.</b> A document with 68 requirements has 2,278 possible pairs, and only about
+13 of them are real contradictions. Asking a big model about every pair takes hours on a laptop, and most "looks
+similar" pairs are not contradictions at all ("passwords need at least 8 characters" vs "at least 12" can both
+be true).</div>
+
+<h2>2. The journey, step by step</h2>
+<div class="tl">
+  <div><b>Pilot.</b> Two small models (Qwen3.5-4B and Kev-4B) filled in structured fields for each requirement,
+  and simple graph rules (NetworkX) compared them. It showed the idea works, but also that the extracted fields are
+  often slightly wrong.</div>
+  <div><b>v1–v2: "just ask a model".</b> Kev-4B, a small <i>decision model</i> (trained to answer one question with a
+  probability), judged every pair; unclear ones went to Qwen. F1 0.94–0.97 on a test set we wrote ourselves, which
+  turned out to be far too easy.</div>
+  <div><b>v3: filters and logic.</b> Only pairs about the same thing (MiniLM similarity), DeBERTa (an NLI model)
+  clears obvious non-conflicts, Qwen writes a "fact card" per sentence, and Prolog rules check the cards.</div>
+  <div><b>v4–v6: ALICE.</b> From Gärtner's PhD thesis (TU Berlin, 2024): instead of one vague "contradiction?"
+  question, ask small logical ones (same thing? do the demands clash?) and combine them. Two judges: our ALICE score
+  (Kev) and Gärtner's original decision tree (Qwen).</div>
+  <div><b>v7: the demo (11 Dec).</b> Plus four precise text rules (flipped comparison, "only" cutting a list,
+  opposite conditions, duplicates). F1 0.77–0.88 on the S3CDA files, but only 0.40 on an unseen file (ETCS).</div>
+  <div><b>Feedback from the professor.</b> The dataset we used was not credible enough (0 stars on GitHub). We
+  switched the main tests to the <b>RE'24 NLI dataset</b> (IEEE RE 2024, on Zenodo). There, v7 reached only
+  <b>F1 0.17</b> on PROMISE p10: it had been tuned to the conventions of one dataset.</div>
+  <div><b>Topic groups (24 Dec).</b> Qwen reads groups of related requirements at once, like a person reading a
+  section, instead of one pair at a time: p10 0.17 → 0.22. Better, but the pipeline was too complicated.</div>
+  <div><b>Propose and verify (25 Dec).</b> A complete redesign in two roles. Qwen <i>proposes</i> every pair that
+  <i>could</i> conflict (3 readings per group); a verifier must find <b>one system behaviour that satisfies both</b>
+  requirements, and if there is none, it is a contradiction. With gpt-oss-20b as the verifier: small 1.00, p10 0.55.</div>
+  <div><b>More candidates (25–26 Dec).</b> Near-copies, each requirement's closest neighbours with "only / never" or
+  different numbers, and two text patterns. p2 0.64 → 0.69 without new false alarms.</div>
+  <div><b>Speed (26 Dec).</b> Many speed-ups were tried and measured; most lost real conflicts on the test files and
+  were reverted. The one that worked: the <b>Kev gate</b>. Kev scores every candidate in one quick pass and the
+  clearly harmless pairs are never sent to the slow verifier.</div>
+  <div><b>Final version (27 Dec).</b> Cleaned code, a web app with a job queue and live progress, and the formal
+  approach moved to its own folder with its results.</div>
+</div>
+
+<h2>3. The final pipeline</h2>
+<div class="flow">documents
+  1. split      one requirement per sentence, with file and line                     no model
+  2. propose    MiniLM groups requirements by topic; Qwen3.5-9B reads each group     Qwen
+                3 times and lists every pair that COULD conflict
+                + near-copies, close neighbours, different numbers                   no model
+  3. Kev gate   Kev-4B scores each pair; below 0.02 it is not checked further        Kev
+  4. verify     gpt-oss-20b must find ONE behaviour that satisfies both;             gpt-oss
+                none = contradiction (asked A→B, and B→A when needed)
+  5. report     confirmed / likely / worth a look; text rules decide clear cases</div>
+<p>One pair from our small example: <i>"The Notification Service stores customer phone numbers in plain text"</i> vs
+<i>"Customer phone numbers must always be encrypted at rest"</i>. Qwen proposed it in all 3 readings, Kev scored it
+0.99 (so it passes the gate), and gpt-oss found no behaviour that satisfies both: <b>confirmed</b>.</p>
+<p>Only one model is in memory at a time: Qwen, then Kev, then gpt-oss. A run takes about 7–10 seconds per
+requirement.</p>
+
+<h2>4. Problems we hit and how we fixed them</h2>
+<table>
+<tr><th style="width:34%">Problem</th><th>Fix</th></tr>
+<tr><td>Our own test set was too easy (F1 0.97 meant nothing)</td><td>Use published datasets with hand-made answer keys
+(RE'24 and S3CDA)</td></tr>
+<tr><td>The first dataset was not credible enough</td><td>Switched to the RE'24 NLI dataset (IEEE RE 2024, CC-BY-4.0)
+as the main test data</td></tr>
+<tr><td>Tuning settings on the files we report would make the scores look better than they are</td><td>Split the files
+once: <b>dev</b> (choose settings), <b>test</b> (check once), <b>unseen</b> (only at the end). A change was kept only
+if it helped on dev and did not hurt on test</td></tr>
+<tr><td>The Mac froze and crashed (kernel panic) with two models in memory</td><td>Strictly one model at a time; memory
+caps for Qwen (a batch had grown to 12.5 GB); a job queue in the web app</td></tr>
+<tr><td>Loading Kev needed 15.9 GB and 2 minutes</td><td>Our own loader merges one weight at a time (8.8 GB peak) and
+saves the result: later starts take about 5 seconds</td></tr>
+<tr><td>Too many pairs to check (2,278 in one file)</td><td>Qwen proposes a short list first (about 90 pairs)</td></tr>
+<tr><td>Many false alarms from the vague question "do these contradict?"</td><td>The witness question: describe one
+behaviour that passes both requirements. If there is one, it is not a contradiction</td></tr>
+<tr><td>gpt-oss's answer changed when the two requirements were swapped</td><td>Ask B→A whenever A→B found nothing.
+Asking only one order would lose 15 real conflicts (F1 0.65 → 0.59)</td></tr>
+<tr><td>Fine-tuning Kev (three times, on a cloud GPU) beat the original on its own test split but was worse on new
+files</td><td>Dropped it. The datasets disagree on what a contradiction is, and training cannot fix that; the
+original Kev is used as a filter, not as the judge</td></tr>
+<tr><td>The verifier is slow (about 4.5 s per answer)</td><td>The Kev gate (31% fewer answers, 0 real conflicts lost),
+a cache of every answer, and skipping pairs a text rule already decides</td></tr>
+<tr><td>The formal approach found few conflicts</td><td>Kept its best ideas (the logical definition of a contradiction,
+deterministic rules for clear cases) and moved the rest to its own folder (next section)</td></tr>
+<tr><td>One run proves little</td><td>We report precision and recall per file, and treat differences under about 0.1
+F1 as noise</td></tr>
+</table>
+
+<h2>5. Language model versus formal reasoning</h2>
+<p>The formal approach: Qwen writes a fact card per requirement (subject, must / must not, action, object, limits,
+"only"), and Prolog rules look for clashes. We also tried a knowledge graph and the Z3 solver. On the same answer
+keys:</p>
+<table>
+<tr><th></th><th class="num">uav</th><th class="num">small</th><th class="num">p2</th><th class="num">broker</th>
+<th class="num">p6</th><th class="num">p10</th><th class="num">library</th><th class="num">etcs</th>
+<th class="num">worldvista</th><th class="num">pure</th><th class="num">mean</th></tr>
+<tr><td>Formal (Prolog)</td><td class="num"><b>0.73</b></td><td class="num">0.40</td><td class="num">0.12</td>
+<td class="num">0.24</td><td class="num">0.10</td><td class="num">0.05</td><td class="num">0.20</td><td class="num">0.11</td>
+<td class="num">0.33</td><td class="num"><b>0.50</b></td><td class="num">0.28</td></tr>
+<tr><td>Our pipeline</td><td class="num">0.67</td><td class="num"><b>1.00</b></td><td class="num"><b>0.69</b></td>
+<td class="num"><b>0.70</b></td><td class="num"><b>0.33</b></td><td class="num"><b>0.64</b></td><td class="num"><b>0.84</b></td>
+<td class="num"><b>0.33</b></td><td class="num"><b>0.50</b></td><td class="num">0.38</td><td class="num"><b>0.61</b></td></tr>
+</table>
+<p>The formal approach is very precise when a rule fires, and fully explainable. We did not continue with it because:</p>
+<ul>
+  <li><b>One wrong fact hides a conflict.</b> For the phone-number pair, Qwen wrote the actions as "store" and
+  "encrypt", so no rule could match, even though the conflict is obvious in the sentences.</li>
+  <li><b>Rules only cover what we thought of</b>, and they were written while looking at some files: uav (where they
+  were written) scores 0.73, the other files 0.05–0.50.</li>
+  <li><b>Its main promise did not show up</b>: the knowledge graph found no multi-hop conflict chain in any dataset.</li>
+</ul>
+
+<h2>6. Results</h2>
+<table>
+<tr><th>Dataset</th><th>Role</th><th class="num">Our pipeline</th><th class="num">Plain Claude</th><th>Dataset</th>
+<th>Role</th><th class="num">Our pipeline</th><th class="num">Plain Claude</th></tr>
+<tr><td>uav</td><td>dev</td><td class="num">0.67</td><td class="num">0.59</td><td>library</td><td>test</td><td class="num">0.84</td><td class="num">0.97</td></tr>
+<tr><td>small</td><td>dev</td><td class="num">1.00</td><td class="num">1.00</td><td>coffee</td><td>unseen</td><td class="num">0.67</td><td class="num">0.65</td></tr>
+<tr><td>promise-p2</td><td>dev</td><td class="num">0.69</td><td class="num">0.89</td><td>etcs</td><td>unseen</td><td class="num">0.33</td><td class="num">0.37</td></tr>
+<tr><td>broker</td><td>dev</td><td class="num">0.70</td><td class="num">0.86</td><td>worldvista</td><td>unseen</td><td class="num">0.50</td><td class="num">0.69</td></tr>
+<tr><td>promise-p6</td><td>test</td><td class="num">0.33</td><td class="num">0.64</td><td>pure</td><td>unseen</td><td class="num">0.38</td><td class="num">0.71</td></tr>
+<tr><td>promise-p10</td><td>test</td><td class="num">0.64</td><td class="num">0.64</td><td><b>Mean</b></td><td></td><td class="num"><b>0.61</b></td><td class="num"><b>0.73</b></td></tr>
+</table>
+<p>Honest summary: for a small public document, a strong online LLM reading everything at once (plain Claude) is
+more accurate. Our pipeline's value is that it runs <b>offline and free</b>, that every step can be <b>inspected and
+measured</b> on its own, and that the Kev decision model makes the expensive check about <b>16% faster</b> without
+losing a single real conflict.</p>
+
+<h2>7. What we learned</h2>
+<ul>
+  <li><b>Measure on data you did not tune on.</b> Scores on the files we looked at were always higher than on new
+  files, for every version.</li>
+  <li><b>A precise question beats a vague one.</b> "Find one behaviour that satisfies both" removed many false alarms
+  that "do these contradict?" produced.</li>
+  <li><b>Small decision models are good filters, not good judges.</b> Kev ranks pairs very well (AUC 0.90–1.00) but
+  alone reaches only F1 0.57–0.67.</li>
+  <li><b>The answer keys disagree</b> on what a contradiction is (some count near-duplicates), which limits every
+  method, and makes single scores less meaningful than they look.</li>
+</ul>
+
+<h2>8. Resources we used</h2>
+<h3>Models</h3>
+<ul>
+  <li>Qwen3.5-9B (Alibaba), 4-bit MLX version from mlx-community: proposer and fact cards</li>
+  <li>gpt-oss-20b (OpenAI), MXFP4 MLX version from mlx-community: verifier</li>
+  <li>Kev-4B decision model (Jared Palmer, github.com/jaredpalmer/kev): the gate</li>
+  <li>all-MiniLM-L6-v2 (Sentence-Transformers): topic groups and similarity</li>
+  <li>Earlier versions: DeBERTa-v3-large NLI cross-encoder, Qwen3.5-4B</li>
+</ul>
+<h3>Datasets and papers</h3>
+<ul>
+  <li>Fazelnia, Koscinski, Herzog, Mirakhorli: "Lessons from the Use of Natural Language Inference (NLI) in
+  Requirements Engineering Tasks", IEEE RE 2024. Data: Zenodo record 11000349 (CC-BY-4.0)</li>
+  <li>Malik, Cevik, Parikh, Basar: S3CDA (arXiv 2206.13690) and transfer learning for conflict and duplicate
+  detection in requirement pairs (arXiv 2301.03709)</li>
+  <li>A. E. Gärtner and D. Göhlich: "Automated requirement contradiction detection through formal logic and LLMs",
+  Automated Software Engineering, 2024; and Gärtner's PhD thesis (TU Berlin, 2024): the ALICE method</li>
+  <li>The rule-candidate patterns were inspired by github.com/ParthAgrawal-07/AI-Requirements-Conflict-Detector</li>
+</ul>
+<h3>Software and tools</h3>
+<ul>
+  <li>MLX and mlx-lm (Apple) to run the models on the Mac; PyTorch and Hugging Face Transformers; FastAPI for the
+  web app</li>
+  <li>SWI-Prolog and the Z3 solver for the formal approach; NetworkX in the pilot</li>
+  <li>Modal (cloud GPU) for the Kev fine-tuning experiments</li>
+  <li>Claude (Anthropic): as a coding assistant while building the project, and as the "plain LLM" baseline</li>
+</ul>
+
+<p class="muted" style="margin-top:16px">Code, data and every report: github.com/konark2006/contradiction-detector.
+Step-by-step details: docs/pipeline.md. The formal approach: formal/README.md.</p>
+</body>
+</html>

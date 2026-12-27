@@ -1,6 +1,6 @@
 """Web app: pick a dataset or upload your own requirement documents, get a contradiction report.
 
-It runs the LLM pipeline (./run_all.sh <dataset> pv), one model at a time (they do not fit in 16 GB together):
+It runs the pipeline (./run_all.sh <dataset>), one model at a time (they do not fit in 16 GB together):
   split -> Qwen proposes pairs -> Kev gate (decision model) -> gpt-oss checks the pairs -> report
 Jobs wait in a queue and run one after another. The page shows every job with a live progress bar.
 The "Load Kev" button prepares Kev before you start (the first start ever builds its merged weights, ~2 min).
@@ -38,7 +38,7 @@ KEV_URL = "http://127.0.0.1:8009/docs"
 KEV_DIR = Path(os.environ.get("KEV_DIR") or (ROOT.parent / "test_ckl" / "kev" if (ROOT.parent / "test_ckl" / "kev").exists()
                                              else ROOT.parent / "kev")).expanduser()
 
-# The steps of ./run_all.sh <ds> pv, as shown on the page. "key" is the name run_all.sh writes in timing.tsv.
+# The steps of ./run_all.sh <ds>, as shown on the page. "key" is the name run_all.sh writes in timing.tsv.
 STEPS = [
     {"key": "split", "label": "Reading documents"},
     {"key": "propose", "label": "Qwen proposes pairs"},
@@ -79,8 +79,6 @@ def list_dataset_folder(folder):
                       "source": (gold or {}).get("source", "hand-written example" if folder == "others" else ""),
                       "answer_key": len(gold["contradictions"]) if gold else None,
                       "saved_result": score(path.name, path.name) if (out_dir(path.name) / "report.json").exists() else None,
-                      "formal_result": (score(path.name, path.name + "-formal")
-                                        if (ROOT / "runs" / (path.name + "-formal") / "report.json").exists() else None),
                       "kev_gate": kev_gate.get(path.name),
                       "claude_f1": claude["f1"].get(path.name)})
     return found
@@ -306,11 +304,11 @@ def finished_steps(job):
 
 
 def run_pipeline(job):
-    """./run_all.sh <id> pv, reading its output to show the progress."""
+    """./run_all.sh <id>, reading its output to show the progress."""
     stop_kev()                                    # run_all.sh loads every model in turn: nothing else may be loaded
     (out_dir(job["id"]) / "timing.tsv").unlink(missing_ok=True)
     env = {**os.environ, "PY": PY, "KEV_DIR": str(KEV_DIR), "NO_SCORE": "1"}
-    process = subprocess.Popen(["./run_all.sh", job["id"], "pv"], cwd=ROOT, env=env, text=True,
+    process = subprocess.Popen(["./run_all.sh", job["id"]], cwd=ROOT, env=env, text=True,
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
     processes[job["id"]] = process
     job["step"], job["step_started"] = 0, time.time()

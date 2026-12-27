@@ -7,15 +7,17 @@ Target, Only). rules.pl then finds conflicts, each with the rule that fired:
   forbidden_chain (multi-hop)
 The rules run in well under a second. Needs SWI-Prolog (brew install swi-prolog); without it the step is skipped.
 Output: runs/<dataset>/prolog.json
-Usage:  python pipeline/prolog_check.py uav
+Usage:  python formal/prolog_check.py uav
 """
 import re
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
-from common import dataset_arg, load, out_dir, save
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline"))   # shared helpers of the main pipeline
+from common import dataset_arg, load, out_dir, save  # noqa: E402
 
 ARTICLES = {"a", "an", "the", "its", "their", "uav's", "his", "her"}
 NUMBERS = {"a": "one", "an": "one", "one": "one", "single": "one", "1": "one", "two": "two", "2": "two",

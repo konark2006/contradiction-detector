@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FACTS_CACHE = ROOT / "data" / "facts_cache.json"   # Qwen's fact cards (formal pipeline), by sentence text
 KEV_URL = "http://127.0.0.1:8009/v1/systemone"      # the Kev server (see README)
 
 
@@ -36,7 +35,7 @@ def data_dir(name: str) -> Path:
 
 
 def out_dir(name: str) -> Path:
-    """runs/<name>; the formal pipeline sets OUT_SUFFIX=-formal, so it writes to runs/<name>-formal."""
+    """runs/<name>; formal/run_formal.sh sets OUT_SUFFIX=-formal, so the formal approach writes to runs/<name>-formal."""
     d = ROOT / "runs" / (name + os.environ.get("OUT_SUFFIX", ""))
     d.mkdir(parents=True, exist_ok=True)
     return d

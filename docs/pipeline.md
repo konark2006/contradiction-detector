@@ -1,9 +1,6 @@
-# The pipelines, step by step
+# The pipeline, step by step
 
-This project has two ways of finding contradictions, so that a language model and formal reasoning can be compared
-on the same documents and answer keys:
-- **the LLM pipeline** (default, steps 1–5 below): language models propose and verify pairs;
-- **the formal pipeline** (section "The formal pipeline"): a language model only extracts facts, and Prolog rules decide.
+(The formal approach we tried, Prolog over extracted facts, is described in [`../formal/README.md`](../formal/README.md).)
 
 The problem: a document with *n* requirements has n(n-1)/2 pairs. PROMISE p10 has 68 requirements, so 2,278
 pairs, and only 13 of them are real contradictions. Asking a large model about every pair is far too slow on a
@@ -156,54 +153,6 @@ Each idea was measured on the saved answers or on the dev files, then checked on
 | Only gpt-oss's yes/no probability, no written witness | F1 0.70 → 0.49 |
 | Skip pairs by word overlap + shorter answers | dev 31–34% faster, but test F1 fell (p10 0.64 → 0.43) |
 | Kev alone as the judge | F1 0.57–0.67: good as a filter, not as the judge |
-
----
-
-## The formal pipeline
-
-`./run_all.sh <dataset> formal` writes to `runs/<dataset>-formal/` (it never overwrites the LLM pipeline's results).
-
-```
-documents
-  1. split        one requirement per sentence (the same step as above)                no model
-  2. facts        Qwen3.5-9B turns each requirement into ONE fact card                 Qwen, ~5 s per requirement
-                  (cached by sentence in data/facts_cache.json)
-  3. Prolog       the cards become Prolog facts; rules.pl finds the conflicts          SWI-Prolog, < 0.1 s
-  4. report       every pair a rule flagged, with the rule that fired
-```
-
-**Fact card** (`pipeline/facts.py`): subject, modality (must / must not / may), action, object, qualifiers,
-quantity, manner, target, condition, "only", and a numeric limit. The real cards Qwen wrote for our pair:
-
-```
-A: subject notificationservice,   action store,   object phone number, qualifiers [plain text]
-B: subject customer phone number, action encrypt, object phone number, qualifiers [at rest]
-```
-
-**Rules** (`pipeline/rules.pl`, run by `pipeline/prolog_check.py` after normalising words, synonyms and numbers):
-
-Most rules need the same "frame": the same subject, action, object and condition.
-
-| Rule | Fires when (same frame unless noted) |
-|---|---|
-| `modality_clash` | one must, the other must not |
-| `negated_qualifier` | one says "editable", the other "not editable" |
-| `exclusive_values` | mutually exclusive values ("encrypted" vs "plain text", "automatically" vs "manually") |
-| `different_spec` | otherwise different qualifiers, quantity, manner or target |
-| `numeric_limit` | limits that cannot both hold ("at most 3" vs "at least 5") |
-| `only_violation` | (any subject) "only X may do it" and a different subject does it |
-| `forbidden_chain` | (multi-hop) A depends on B, and B must not do what A needs |
-
-Our pair: **missed.** The two cards have different subjects and actions ("store" vs "encrypt"), so they are not
-the same frame and no rule applies. The LLM pipeline reads the sentences themselves and finds it. On the same small
-example the formal pipeline does find two others, e.g. "only the Delivery Service may read addresses" vs "the
-Marketing Service reads addresses" (`only_violation`).
-
-**What it is good and bad at.** Every finding comes with the exact rule, so it is fully explainable, and it is
-very precise when the facts are right (85–100% precision on uav, small and pure). But it only finds conflicts that
-a rule describes, and one wrongly extracted fact hides a conflict, so its recall is low on most files. The rules
-were written while looking at uav and the small example, which is why uav is its best file. Results are in the
-README and `results/scores.md`.
 
 ## Where the settings are
 

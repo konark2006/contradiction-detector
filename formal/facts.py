@@ -3,15 +3,21 @@ rules (prolog_check.py).
 
 Fields: subject, modality (must / must_not / may), action, object, qualifiers, quantity, manner, target,
 condition, only, limit. 8 sentences are generated at once. Every card is cached by sentence text in
-data/facts_cache.json, so a sentence is never extracted twice, even across uploads.
+formal/facts_cache.json, so a sentence is never extracted twice, even across uploads.
 Output: runs/<dataset>/facts.json  {requirement id: fact or null}
-Usage:  python pipeline/facts.py uav
+Usage:  python formal/facts.py uav   (or formal/run_formal.sh uav)
 """
 import json
 import re
 import time
+import sys
+from pathlib import Path
 
-from common import FACTS_CACHE, QWEN, dataset_arg, limit_mlx_memory, load, out_dir, save
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline"))   # shared helpers of the main pipeline
+
+from common import QWEN, dataset_arg, limit_mlx_memory, load, out_dir, save  # noqa: E402
+
+FACTS_CACHE = Path(__file__).resolve().parent / "facts_cache.json"   # every card, by sentence text
 
 PROMPT_VERSION = "p1"
 BATCH = 8                    # 16 at once grew too large on a 16 GB Mac

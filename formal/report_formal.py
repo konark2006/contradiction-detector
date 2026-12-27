@@ -4,12 +4,16 @@ There is no language model in the decision: Qwen only wrote the fact cards (fact
 decide. Every finding is "likely" (the rules give no confidence).
 Output: runs/<dataset>/report.md / .html / .json (same format as the LLM pipeline, so the web app and
 score_report.py read both)
-Usage:  python pipeline/report_formal.py uav
+Usage:  python formal/report_formal.py uav
 """
 from datetime import datetime
+import sys
+from pathlib import Path
 
-from common import dataset_arg, load, out_dir, save
-from report_writer import cite, write_html, write_markdown
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline"))   # shared helpers of the main pipeline
+
+from common import dataset_arg, load, out_dir, save  # noqa: E402
+from report_writer import cite, write_html, write_markdown  # noqa: E402
 
 
 def main():
